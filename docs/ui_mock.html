@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kasanepdf (Web UI Mockup)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            overscroll-behavior: none;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #4a5568;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- ヘッダー -->
+    <header class="flex items-center justify-between p-4 bg-gray-900 border-b border-gray-700">
+        <div class="flex items-center space-x-4">
+            <div class="text-xl font-bold text-white">kasanepdf</div>
+            <label class="inline-flex items-center cursor-pointer">
+                <input type="file" multiple class="hidden" id="file-input">
+                <button id="add-file-btn" class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white transition-colors bg-blue-600 rounded-md shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    ファイル追加
+                </button>
+            </label>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex flex-grow overflow-hidden bg-gray-900">
+        <!-- 左サイドバー（サムネイル一覧） -->
+        <aside id="left-sidebar" class="w-64 p-4 overflow-y-auto bg-gray-800 border-r border-gray-700 shrink-0">
+            <h2 class="mb-4 text-sm font-semibold text-gray-400 uppercase">ページサムネイル</h2>
+            <div id="thumbnail-container" class="grid grid-cols-2 gap-4">
+                <!-- サムネイルはここに表示されます -->
+                <div class="p-2 transition-transform bg-gray-700 rounded-md cursor-pointer hover:bg-gray-600 active:scale-95">
+                    <div class="flex items-center justify-center w-full h-24 mb-1 text-xs text-gray-500 bg-gray-600 rounded-md">Page 1</div>
+                    <p class="text-xs text-center text-gray-400">Page 1</p>
+                </div>
+                <div class="p-2 transition-transform bg-gray-700 rounded-md cursor-pointer hover:bg-gray-600 active:scale-95">
+                    <div class="flex items-center justify-center w-full h-24 mb-1 text-xs text-gray-500 bg-gray-600 rounded-md">Page 2</div>
+                    <p class="text-xs text-center text-gray-400">Page 2</p>
+                </div>
+                <div class="p-2 transition-transform bg-gray-700 rounded-md cursor-pointer hover:bg-gray-600 active:scale-95">
+                    <div class="flex items-center justify-center w-full h-24 mb-1 text-xs text-gray-500 bg-gray-600 rounded-md">Page 3</div>
+                    <p class="text-xs text-center text-gray-400">Page 3</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 中央（ページプレビュー） -->
+        <section id="center-preview" class="flex-grow p-8 overflow-hidden bg-gray-900">
+            <div class="flex flex-col items-center justify-center w-full h-full bg-gray-800 rounded-lg shadow-inner">
+                <p class="text-gray-500">
+                    PDFプレビューエリア
+                </p>
+                <div class="mt-4 flex items-center space-x-4 text-gray-400">
+                    <button class="p-2 transition-colors rounded-full hover:bg-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <span>100%</span>
+                    <button class="p-2 transition-colors rounded-full hover:bg-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右サイドバー（ツール） -->
+        <aside id="right-sidebar" class="w-80 p-4 overflow-y-auto bg-gray-800 border-l border-gray-700 shrink-0">
+            <h2 class="mb-4 text-sm font-semibold text-gray-400 uppercase">ツール</h2>
+
+            <div class="space-y-6">
+
+                <!-- ページ操作 -->
+                <div class="p-4 bg-gray-700 rounded-md shadow-lg">
+                    <h3 class="mb-2 font-semibold">ページ操作</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button class="flex items-center justify-center px-3 py-2 text-sm text-center transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M19 13.5l-7 7-7-7"/></svg>
+                            並べ替え
+                        </button>
+                        <button class="flex items-center justify-center px-3 py-2 text-sm text-center transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12l-7-7v14l7-7zM3 12h10"/></svg>
+                            回転
+                        </button>
+                        <button class="flex items-center justify-center px-3 py-2 text-sm text-center text-red-400 transition-colors bg-gray-600 rounded-md hover:bg-red-900/40">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2m-4 5v6m-4 0v6"/></svg>
+                            削除
+                        </button>
+                        <button class="flex items-center justify-center px-3 py-2 text-sm text-center transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2zM9 13l3 3 3-3m-3-3v6"/></svg>
+                            抽出
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ファイル結合 -->
+                <div class="p-4 bg-gray-700 rounded-md shadow-lg">
+                    <h3 class="mb-2 font-semibold">結合</h3>
+                    <div class="flex items-center space-x-2">
+                        <input type="text" class="flex-grow min-w-0 px-3 py-2 text-sm text-gray-900 bg-gray-300 rounded-md focus:outline-none" placeholder="結合するファイル...">
+                        <button class="inline-flex items-center justify-center w-9 h-9 text-sm font-medium text-white transition-colors bg-blue-600 rounded-md hover:bg-blue-700 flex-shrink-0" aria-label="追加" title="追加">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H7a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V9z"/>
+                                <path d="M14 2v7h7"/>
+                            </svg>
+                            <span class="sr-only">追加</span>
+                        </button>
+                    </div>
+                    <div class="w-full h-16 p-2 mt-2 text-sm text-center text-gray-500 border-2 border-gray-600 border-dashed rounded-md">
+                        結合するPDFファイルをここにドラッグ＆ドロップ
+                    </div>
+                    <button class="w-full px-4 py-2 mt-4 text-sm font-bold text-white transition-colors bg-green-600 rounded-md hover:bg-green-700">結合を実行</button>
+                </div>
+
+                <!-- メタデータ -->
+                <div class="p-4 bg-gray-700 rounded-md shadow-lg">
+                    <h3 class="mb-2 font-semibold">メタデータ</h3>
+                    <div class="mb-2 text-xs text-gray-400">
+                        <p>タイトル: <span class="text-gray-200">文書のタイトル</span></p>
+                        <p>作成者: <span class="text-gray-200">ユーザー名</span></p>
+                        <p>作成日: <span class="text-gray-200">2023-01-01</span></p>
+                    </div>
+                    <button class="w-full px-4 py-2 mb-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">メタデータをクリーン</button>
+                    <button class="w-full px-4 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">任意編集</button>
+                </div>
+
+                <!-- 軽量化 -->
+                <div class="p-4 bg-gray-700 rounded-md shadow-lg">
+                    <h3 class="mb-2 font-semibold">軽量化</h3>
+                    <label for="quality-slider" class="block mb-1 text-sm">画質: <span id="quality-value">80</span>%</label>
+                    <input type="range" id="quality-slider" min="10" max="100" value="80" class="w-full accent-blue-500">
+                    <div class="mt-2 text-xs text-gray-400">
+                        <p>長辺ピクセル: <span class="text-gray-200">2048px</span></p>
+                        <p>DPI目安: <span class="text-gray-200">150DPI</span></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <button class="px-3 py-1 text-xs transition-colors bg-gray-600 rounded-full hover:bg-gray-500">Web用</button>
+                        <button class="px-3 py-1 text-xs transition-colors bg-gray-600 rounded-full hover:bg-gray-500">印刷用</button>
+                        <button class="px-3 py-1 text-xs transition-colors bg-gray-600 rounded-full hover:bg-gray-500">最小サイズ</button>
+                    </div>
+                </div>
+
+                <!-- 配布用最適化（Pro） -->
+                <div class="p-4 bg-gray-700 rounded-md shadow-lg">
+                    <h3 class="mb-2 font-semibold flex items-center gap-2">配布用最適化 <span class="text-xs px-2 py-0.5 rounded-full bg-yellow-600/30 text-yellow-300">Pro</span></h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button data-pro-feature="flatten" class="pro-btn flex items-center justify-between px-3 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <span class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v6H3zM3 15h18v6H3z"/></svg>
+                                注釈/フォームをFlatten
+                            </span>
+                            <span title="Pro" aria-label="Pro">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                        </button>
+                        <button data-pro-feature="sanitize_embeds" class="pro-btn flex items-center justify-between px-3 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <span class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                                埋込ファイルを除去
+                            </span>
+                            <span title="Pro" aria-label="Pro">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                        </button>
+                        <button data-pro-feature="strip_js" class="pro-btn flex items-center justify-between px-3 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <span class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg>
+                                スクリプトを除去
+                            </span>
+                            <span title="Pro" aria-label="Pro">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                        </button>
+                        <button data-pro-feature="batch_process" class="pro-btn flex items-center justify-between px-3 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">
+                            <span class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+                                バッチ処理
+                            </span>
+                            <span title="Pro" aria-label="Pro">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-yellow-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                        </button>
+                    </div>
+                    <p class="mt-2 text-xs text-gray-400">Pro機能は近日公開予定です。</p>
+                </div>
+
+                <!-- 書き出し -->
+                <div class="p-4 bg-gray-700 rounded-md shadow-lg">
+                    <h3 class="mb-2 font-semibold">書き出し</h3>
+                    <label class="block mb-1 text-sm">保存名</label>
+                    <input type="text" value="edited-document" class="w-full px-3 py-2 text-sm text-gray-900 bg-gray-300 rounded-md focus:outline-none mb-2">
+                    <div class="w-full h-2 mb-2 bg-gray-600 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-blue-500" style="width: 0%;"></div>
+                    </div>
+                    <p id="progress-text" class="mb-4 text-xs text-center text-gray-400">進捗: 0%</p>
+                    <button id="export-btn" class="w-full px-4 py-2 text-sm font-bold text-white transition-colors bg-purple-600 rounded-md hover:bg-purple-700">
+                        保存
+                    </button>
+                </div>
+
+            </div>
+        </aside>
+    </main>
+
+    <!-- フッター -->
+    <footer class="flex items-center justify-between p-4 text-xs text-gray-400 bg-gray-900 border-t border-gray-700">
+        <div class="flex items-center space-x-4">
+            <p><strong>ファイルは端末内処理されます</strong></p>
+            <a href="#" id="license-link" class="hover:underline">ライセンス</a>
+            <a href="#" class="hover:underline">プライバシーポリシー</a>
+            <button id="consent-link" class="hover:underline text-left">同意管理</button>
+        </div>
+        <div class="w-32 h-8 bg-gray-800 rounded-md flex items-center justify-center text-gray-500">
+            広告枠
+        </div>
+    </footer>
+
+    <!-- 同意管理モーダル -->
+    <div id="consent-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60" data-consent-overlay></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="w-full max-w-md p-6 bg-gray-800 border border-gray-700 rounded-lg shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-lg font-semibold">同意管理</h4>
+                    <button id="consent-close" class="p-2 rounded hover:bg-gray-700" aria-label="閉じる">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p class="mb-4 text-sm text-gray-300">解析と広告に関する同意を選択できます。ファイル内容やページ内容は送信されません。</p>
+                <div class="mb-4 space-y-2 text-sm">
+                    <label class="flex items-center space-x-2">
+                        <input id="consent-analytics" type="checkbox" class="accent-blue-500">
+                        <span>匿名の操作イベント送信に同意（任意）</span>
+                    </label>
+                    <label class="flex items-center space-x-2">
+                        <input id="consent-ads" type="checkbox" class="accent-blue-500">
+                        <span>広告の読み込みに同意（任意）</span>
+                    </label>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button id="consent-decline" class="px-4 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">すべて拒否</button>
+                    <button id="consent-accept" class="px-4 py-2 text-sm font-semibold text-white transition-colors bg-blue-600 rounded-md hover:bg-blue-700">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paywallモーダル（Pro機能の案内・通知登録） -->
+    <div id="paywall-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60" data-paywall-overlay></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="w-full max-w-md p-6 bg-gray-800 border border-gray-700 rounded-lg shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-lg font-semibold">Pro機能（近日公開）</h4>
+                    <button id="paywall-close" class="p-2 rounded hover:bg-gray-700" aria-label="閉じる">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p class="mb-2 text-sm text-gray-300">選択した機能は <span class="font-semibold text-yellow-300" id="paywall-feature-name">Pro</span> 専用です。</p>
+                <p class="mb-4 text-sm text-gray-300">公開時にメールでお知らせします。あわせて要望も送れます。</p>
+                <div class="space-y-3">
+                    <label class="block text-sm">
+                        通知メール（任意）
+                        <input id="waitlist-email" type="email" placeholder="you@example.com" class="w-full px-3 py-2 mt-1 text-sm text-gray-900 bg-gray-200 rounded-md focus:outline-none" />
+                    </label>
+                    <label class="block text-sm">
+                        追加要望（任意）
+                        <textarea id="waitlist-feedback" rows="3" placeholder="具体的な用途や困りごとがあれば" class="w-full px-3 py-2 mt-1 text-sm text-gray-900 bg-gray-200 rounded-md focus:outline-none"></textarea>
+                    </label>
+                </div>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button id="paywall-cancel" class="px-4 py-2 text-sm transition-colors bg-gray-600 rounded-md hover:bg-gray-500">閉じる</button>
+                    <button id="waitlist-submit" class="px-4 py-2 text-sm font-semibold text-white transition-colors bg-blue-600 rounded-md hover:bg-blue-700">通知を受け取る</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ライセンス（近日公開）モーダル -->
+    <div id="license-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60" data-license-overlay></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="w-full max-w-md p-6 bg-gray-800 border border-gray-700 rounded-lg shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-lg font-semibold">ライセンス（近日公開）</h4>
+                    <button id="license-close" class="p-2 rounded hover:bg-gray-700" aria-label="閉じる">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p class="mb-2 text-sm text-gray-300">ここにライセンス文字列（JWS）を貼り付けてインポート（v1.1 で実装）</p>
+                <textarea id="license-raw" rows="4" placeholder="JWS（ES256）" class="w-full px-3 py-2 text-sm text-gray-900 bg-gray-200 rounded-md focus:outline-none" disabled></textarea>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button id="license-import" class="px-4 py-2 text-sm font-semibold text-white transition-colors bg-blue-600 rounded-md opacity-60 cursor-not-allowed" title="近日公開">インポート</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // UIのインタラクティブ性をシミュレートするためのJavaScript
+    const fileInput = document.getElementById('file-input');
+    const addFileBtn = document.getElementById('add-file-btn');
+    const qualitySlider = document.getElementById('quality-slider');
+    const qualityValue = document.getElementById('quality-value');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const exportBtn = document.getElementById('export-btn');
+    const mainContent = document.querySelector('main');
+    const consentLink = document.getElementById('consent-link');
+    const consentModal = document.getElementById('consent-modal');
+    const consentOverlay = document.querySelector('[data-consent-overlay]');
+    const consentClose = document.getElementById('consent-close');
+    const consentAccept = document.getElementById('consent-accept');
+    const consentDecline = document.getElementById('consent-decline');
+    const consentAnalytics = document.getElementById('consent-analytics');
+    const consentAds = document.getElementById('consent-ads');
+    // Pro/Paywall/Entitlements elements
+    const paywallModal = document.getElementById('paywall-modal');
+    const paywallOverlay = document.querySelector('[data-paywall-overlay]');
+    const paywallClose = document.getElementById('paywall-close');
+    const paywallCancel = document.getElementById('paywall-cancel');
+    const waitlistSubmit = document.getElementById('waitlist-submit');
+    const paywallFeatureName = document.getElementById('paywall-feature-name');
+    const licenseLink = document.getElementById('license-link');
+    const licenseModal = document.getElementById('license-modal');
+    const licenseOverlay = document.querySelector('[data-license-overlay]');
+    const licenseClose = document.getElementById('license-close');
+    const licenseImport = document.getElementById('license-import');
+    let currentPaywallFeature = null;
+
+    // ボタンをクリックすると非表示のinput[type="file"]をトリガー
+    addFileBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // ファイル選択イベント
+    fileInput.addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (files.length > 0) {
+            console.log(`${files.length} 個のファイルが選択されました。`);
+            // ここにファイル処理ロジックを実装します
+        }
+    });
+
+    // 設定ボタンは現状未使用（UI非搭載のため削除）
+
+    // 品質スライダーの値変更イベント
+    qualitySlider.addEventListener('input', (e) => {
+        qualityValue.textContent = e.target.value;
+    });
+
+    // 書き出しボタンのクリックイベント（進捗バーをシミュレート）
+    exportBtn.addEventListener('click', () => {
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 10;
+            if (progress > 100) {
+                progress = 100;
+                clearInterval(interval);
+                progressText.textContent = '完了！';
+            } else {
+                progressText.textContent = `進捗: ${progress}%`;
+            }
+            progressBar.style.width = `${progress}%`;
+        }, 200);
+    });
+
+    // 画面サイズ変更時にメインコンテンツの高さを調整
+    window.addEventListener('resize', () => {
+        const headerHeight = document.querySelector('header').offsetHeight;
+        const footerHeight = document.querySelector('footer').offsetHeight;
+        const mainHeight = window.innerHeight - headerHeight - footerHeight;
+        mainContent.style.height = `${mainHeight}px`;
+    });
+
+    window.onload = () => {
+      // ページの読み込みが完了したら、メインコンテンツの高さを設定します
+      const headerHeight = document.querySelector('header').offsetHeight;
+      const footerHeight = document.querySelector('footer').offsetHeight;
+      const mainHeight = window.innerHeight - headerHeight - footerHeight;
+      mainContent.style.height = `${mainHeight}px`;
+
+            // 同意状態の読み込み（擬似）
+            try {
+                const saved = JSON.parse(localStorage.getItem('kasanepdf_consent') || '{}');
+                consentAnalytics.checked = !!saved.analytics;
+                consentAds.checked = !!saved.ads;
+            } catch {}
+
+            // エンタイトルメントの既定（MVP=Free）を初期化（未設定時のみ）
+            const ENT_KEY = 'entitlements@v1';
+            if (!localStorage.getItem(ENT_KEY)) {
+                localStorage.setItem(ENT_KEY, JSON.stringify({ plan: 'free', features: [], ver: 1 }));
+            }
+    };
+
+        // 同意管理モーダルの表示/非表示
+        function openConsent() {
+            consentModal.classList.remove('hidden');
+        }
+        function closeConsent() {
+            consentModal.classList.add('hidden');
+        }
+        consentLink.addEventListener('click', (e) => { e.preventDefault(); openConsent(); });
+        consentOverlay.addEventListener('click', closeConsent);
+        consentClose.addEventListener('click', closeConsent);
+        consentAccept.addEventListener('click', () => {
+            const payload = { analytics: consentAnalytics.checked, ads: consentAds.checked };
+            localStorage.setItem('kasanepdf_consent', JSON.stringify(payload));
+            console.log('同意を保存: ', payload);
+            closeConsent();
+        });
+        consentDecline.addEventListener('click', () => {
+            const payload = { analytics: false, ads: false };
+            localStorage.setItem('kasanepdf_consent', JSON.stringify(payload));
+            consentAnalytics.checked = false; consentAds.checked = false;
+            console.log('同意を拒否: ', payload);
+            closeConsent();
+        });
+
+        // --- エンタイトルメント/ガード（MVP: 常にFree） ---
+        const ENT_KEY = 'entitlements@v1';
+        function getEntitlements() {
+            try { return JSON.parse(localStorage.getItem(ENT_KEY)) || { plan: 'free', features: [], ver: 1 }; }
+            catch { return { plan: 'free', features: [], ver: 1 }; }
+        }
+        function hasFeature(tag) { return (getEntitlements().features || []).includes(tag); }
+        function openPaywall(feature) {
+            currentPaywallFeature = feature;
+            const labelMap = {
+                flatten: '注釈/フォームのFlatten',
+                sanitize_embeds: '埋込ファイルの除去',
+                strip_js: 'スクリプトの除去',
+                batch_process: 'バッチ処理'
+            };
+            paywallFeatureName.textContent = labelMap[feature] || feature;
+            paywallModal.classList.remove('hidden');
+        }
+        function closePaywall() {
+            paywallModal.classList.add('hidden');
+            currentPaywallFeature = null;
+        }
+        function guard(feature, onOk) {
+            if (hasFeature(feature)) { onOk && onOk(); }
+            else { openPaywall(feature); }
+        }
+
+    // Proボタンのクリック処理は現在未実装（無効）
+
+        // Paywallモーダルのイベント
+        paywallOverlay.addEventListener('click', closePaywall);
+        paywallClose.addEventListener('click', closePaywall);
+        paywallCancel.addEventListener('click', closePaywall);
+        waitlistSubmit.addEventListener('click', () => {
+            // 送信処理・検証・ログはMVPでは行わない。単に閉じる。
+            closePaywall();
+        });
+
+        // ライセンス（近日公開）モーダル
+        function openLicense() { licenseModal.classList.remove('hidden'); }
+        function closeLicense() { licenseModal.classList.add('hidden'); }
+        licenseLink.addEventListener('click', (e) => { e.preventDefault(); openLicense(); });
+        licenseOverlay.addEventListener('click', closeLicense);
+        licenseClose.addEventListener('click', closeLicense);
+        licenseImport.addEventListener('click', () => {
+            alert('ライセンスのインポートは v1.1 で提供予定です');
+        });
+
+</script>
+</body>
+</html>
