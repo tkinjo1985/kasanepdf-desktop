@@ -4,7 +4,8 @@
 ---
 
 ## 1. 目的 / 背景
-PDFの「ちょっと直したい」（ページ回転・並べ替え・結合・抜き出し・メタデータ削除・軽量化）を**ブラウザ内のみ**で安全に完結させる。ファイルはサーバーへ送信しない。PWA化によりオフラインでも動作させ、Amplify Hosting 上で低コスト運用する。
+PDFの「ちょっと直したい」（ページ回転・並べ替え・結合・抜き出し・メタデータ削除・軽量化）を**ブラウザ内のみ**で安全に完結させる。
+ファイルはサーバーへ送信しない。PWA化によりオフラインでも動作させ、Amplify Hosting 上で低コスト運用する。
 
 ## 2. 提供価値（ユーザーベネフィット）
 - **安全性**: 完全ローカル処理。社外秘・個人情報でもアップロード不要。
@@ -52,7 +53,7 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
    - 注釈は維持（座標はページ座標系のため再計算不要）。JSアクションは動作保証外。
    - フォーム（AcroForm）は1つに統合。フィールド名衝突は`f{インデックス}.`を付与し一意化。NeedAppearances=true を設定し外観再生成を許容。外観ストリームがあれば保持。XFAは保持のみ（保証外）。
    - 添付/埋め込みファイルは維持。重名は (2),(3)… の連番で改名。
-   - ページラベルは先頭PDFのみ採用しオフセット調整。複雑な不整合時はラベルを落とす場合あり。
+   - ページラベルは先頭PDFのみ採用しオフセット調整。複雑な不整合時は、ラベルを落とす前に確認ダイアログを表示（続行=ラベル削除して結合／キャンセル=結合を中止）。
 4) **メタデータ一括クリーン**
    - Title/Author/Subject/Keywords/Producer/CreationDate/ModDate を取得・上書き・削除。
    - クリーン時は Info を空にし、XMP は削除。Producer は "kasanepdf v1" に上書き（オプションで空）。
@@ -86,8 +87,8 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
 
 - Pro（v1.1 以降）
    - 機能: 配布用最適化（注釈/フォームのFlatten、埋込/スクリプト除去）、バッチ処理。
-   - UI: Pro候補機能はMVPから表示（鍵アイコン）。
-   - 解錠: ライセンス取り込み（オフライン検証）後は即時UI反映、再読込不要。
+   - UI: Pro候補機能はMVP（v1.0）から表示（鍵アイコン）。v1.0では押下時に共通Paywallモーダルのみを表示し、機能自体は実行不可。
+   - 解錠: v1.1でライセンス取り込み（オフライン検証）により即時UI反映・実行可能（再読込不要）。
 
 - 機能タグ（feature tags）: `flatten`, `sanitize_embeds`, `strip_js`, `batch_process`
    - 命名規約: 半角英小文字+アンダースコア。i18nキーは `feature.flatten.*` のように名前空間化。
@@ -160,7 +161,7 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
 
 - 取り扱い詳細（仕様確定）
    - XMPの扱い:
-      - クリーンON時はカタログの/Metadata参照を削除し、対応するストリームを解放（ガーベジ対象）。失敗時は最小XMPで上書きするか、XMP更新をスキップしてInfoのみ更新にフォールバック（結果ダイアログに軽警告）。
+      - クリーンON時はカタログの/Metadata参照を削除し、対応するストリームを解放（ガーベジ対象）。失敗時は最小XMPで上書き（デフォルト）。それも失敗した場合のみ、XMP更新をスキップしてInfoのみ更新にフォールバック（結果ダイアログに軽警告）。
       - クリーンOFF時は原則XMPを保持。UIでメタデータを編集した場合は、Infoと（存在する場合の）XMPを同値で同期更新。XMPが存在しない場合は新規作成しない（サイズ最小化）。
    - 日付（CreationDate/ModDate）:
       - 書式: PDF日時文字列「D:YYYYMMDDHHmmSS+00'00'」で書き込み（UTC固定、ミリ秒なし、各桁ゼロ埋め）。
@@ -209,7 +210,8 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
  - メモリ管理: 高解像度ビットマップの同時保持は最大2枚（現在/直前）。
 
 ### 7.5 互換性/フォールバック
-- 推奨ブラウザ: 最新版の Chrome/Edge/Firefox/Safari。
+- 推奨ブラウザ: 最新版の Chrome/Edge/Firefox と Safari。
+- 最小バージョン: Safari 18（macOS）/ iOS Safari 18。
 - OffscreenCanvas 非対応環境: メインスレッド描画 + 進捗表示でフォールバック。
  - ビューワ互換性: Acrobat/Reader、主要ブラウザ内蔵ビューワ、iOS/Android標準ビューワでの閲覧を想定。
 
@@ -297,15 +299,10 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
    - E2E は `ja-JP`/`en-US` の代表画面でスナップショット差分を確認。
 
 ### 7.8 ログ/計測
-- 端末内イベントのみ。外部送信は**デフォルトOFF**（初回同意ダイアログで同意時のみ有効。フッターのリンクから同意ダイアログを再表示して変更可）。
- - 送信する場合もページ/ファイル内容は一切収集しない（操作種別と処理時間の匿名集計）。
-
-- プロバイダ/送信条件（確定）:
-   - 解析は Cloudflare Web Analytics（クッキーレス）を採用。
-   - スクリプトは同意ON時のみロード・送信（同意OFF時は一切のリクエストを発行しない。Service Workerでもバイパス/ブロック）。
-   - キャッシュは行わない（network-only）。
-
-- イベント設計（最小セット）:
+- MVP（v1.0）は完全OFF（外部送信なし・解析スクリプトも未読込）。
+- v1.1以降の候補: 同意時のみ匿名イベント送信（ページ/ファイル内容は一切収集しない）。
+- プロバイダ候補: Cloudflare Web Analytics（クッキーレス）。同意ON時のみロード・送信（同意OFF時は一切のリクエストなし）。Service Workerでも不要な外部リクエストはブロック。
+- 参考イベント設計（将来用・MVPでは未実装）:
    - セッション: `app_open`, `consent_update`
    - ドキュメント: `pdf_load_success|fail` { pages, size_mb, parse_ms, error_code? }
    - エクスポート: `export_success|fail` { pages, size_in_mb, size_out_mb, reduce_ratio, elapsed_ms, mode: ['none'|'hybrid'|'dct'], skipped_pages, error_code? }
@@ -313,7 +310,7 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
    - Paywall: `paywall_open` { feature }, `waitlist_submit` { feature }
    - ライセンス: `license_import_success|fail` { error_code? }
    - 共通付帯: { locale, device_class:['mobile'|'desktop'], build_version }
-   - サンプリング: 既定100%（同意ON時）。将来、高頻度イベントは50%へ切替可能なフラグを用意。
+   - サンプリング: 将来導入時は既定100%（高頻度イベントは最大50%に制御可）。
 
 ### 7.9 収益化方針
 - MVPでは広告枠（1枠）。v1.1でPro買い切り（端末ローカル解錠）を実装する。
@@ -402,7 +399,7 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
 
 ## 8. 技術仕様
 ### 8.1 使用ライブラリ（目安）
-- **PDF表示/解析**: PDF.js（表示/レンダリング）、pdf-lib（編集/生成）。PDF.js は worker/cmaps を同梱配信。
+- **PDF表示/解析**: PDF.js（表示/レンダリング）、pdf-lib（編集/生成）。PDF.js は worker/cmaps を同梱配信（確定）。
 - **画像処理**: Canvas API / OffscreenCanvas / ImageBitmap。必要に応じて WASM コーデック（mozjpeg 等、シングルスレッド）。
 - **UI**: Vite + React + TypeScript、Tailwind CSS。状態管理は Zustand、D&D は dnd-kit。
 - **国際化**: i18next + i18next-icu（ICU MessageFormat）。辞書は `public/locales/{locale}/{namespace}.json` に配置、コード分割で遅延ロード。
@@ -411,15 +408,16 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
 - **ユーティリティ**: JSZip（複数書き出し時など）。
 
 ### 8.2 セキュリティ/プライバシー
-- ネットワークI/Oは既定で無効（広告・計測を除く）。
-- CSP 例（概略）:
+- ネットワークI/OはMVPでは完全無効（広告・計測もなし）。
+- CSP 例（概略／MVP）:
    - `default-src 'self'`
-   - `script-src 'self' https://static.cloudflareinsights.com`（解析を有効にする場合の許可先。WASMコーデック使用ビルドのみ `'wasm-unsafe-eval'` を追加）
+   - `script-src 'self'`（WASMコーデック使用ビルドのみ `'wasm-unsafe-eval'` を追加）
    - `style-src 'self'`
    - `img-src 'self' blob: data:`
    - `worker-src 'self' blob:`
    - `font-src 'self'`
    - `frame-ancestors 'none'`
+- 備考: v1.1以降で計測を有効にする場合は `script-src` に計測プロバイダ（例: Cloudflare Web Analytics）を追加する。
 - クリアテキスト送信なし。Service Worker で不必要な外部リクエストをブロック。
 
 ### 8.3 ファイル処理の方針
@@ -549,8 +547,8 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
    - ライセンス取り込み後は再読込不要でUIが解錠される（BroadcastChannel/observerで反映）。
 
 ### 8.8 対応ブラウザ下限
-- デスクトップ: Chrome/Edge 114+, Firefox 115+, Safari 16+
-- モバイル: iOS Safari 16+（FS Access非対応のためダウンロード方式にフォールバック）、Android Chrome 同等
+- デスクトップ: Chrome/Edge 114+, Firefox 115+, Safari 18+
+- モバイル: iOS Safari 18+（FS Access非対応のためダウンロード方式にフォールバック）、Android Chrome 同等
 - OffscreenCanvas/ImageBitmap 非対応ではフォールバックパスを使用。
 
 ### 8.9 Vite 設定要点
@@ -625,8 +623,8 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
 ---
 
 ## 12. テレメトリ/モニタリング（任意）
-- 同意時のみ匿名イベント（処理時間・失敗率）を送信。エンドポイント/ツールは要検討。
-- 例: Plausible/Cloudflare Web Analytics（クッキーレス）。
+- MVP（v1.0）は送信なし。将来版で同意時のみ匿名イベント（処理時間・失敗率）送信を検討。
+- 候補ツール: Plausible / Cloudflare Web Analytics（クッキーレス）。
  - 送信イベントに `locale` と `timezone`（例: IANA TZ）を付与（PIIは含めない）。
 
 ---
@@ -664,6 +662,7 @@ PDFの「ちょっと直したい」（ページ回転・並べ替え・結合�
    - ヘッダーの言語切替メニューで ja⇄en を切替えた際、ページリロードなしで全UI文言が更新される。再訪時にも選択が保持される（`localStorage.locale`）。
    - 未翻訳キーがある場合、英語にフォールバックし、キーそのものは表示されない（開発時は警告が出る）。
    - 日付/数値/リスト表示はロケールに応じたフォーマット（例: 日付 2025/09/01 vs Sep 1, 2025）。
+   - リリース要件: MVP（v1.0）で ja/en 両言語を必須対応（片言語のみの出荷は不可）。
 
 - **プラン/ライセンス（v1.1 受け入れ）**:
    - 機内モードでライセンス取り込み済み状態→`flatten` が実行できる。
