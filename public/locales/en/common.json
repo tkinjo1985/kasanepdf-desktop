@@ -36,6 +36,7 @@
   "right.meta.field.keywords": "Keywords",
   "right.meta.field.keywords_hint": "Comma-separated",
   "right.meta.load_from_doc": "Load from current PDF",
+  "right.meta.loading": "Reading metadata…",
   "right.meta.clear": "Clear",
   "right.meta.note_apply_on_export": "Metadata above will be applied on export (with Clean ON, only overrides are written)",
 

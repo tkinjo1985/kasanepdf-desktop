@@ -8,7 +8,7 @@ import { useExport } from '../state/export'
 import { sliderToJpegQ } from '../utils/quality'
 
 export function SidebarRight() {
-  const { t } = useTranslation('common')
+  const { t, i18n } = useTranslation('common')
   const rotateSelected = useStore(s => s.rotateSelected)
   const deleteSelected = useStore(s => s.deleteSelected)
   const pages = useStore(s => s.pages)
@@ -26,6 +26,7 @@ export function SidebarRight() {
   const [metaAuthor, setMetaAuthor] = useState('')
   const [metaSubject, setMetaSubject] = useState('')
   const [metaKeywords, setMetaKeywords] = useState('')
+  const [metaLoading, setMetaLoading] = useState(false)
   const exp = useExport()
   // 参考: 値から推測する関数（未使用）
   const inferPreset = (L:number,Q:number,mode:typeof lwMode) => {
@@ -52,7 +53,10 @@ export function SidebarRight() {
     const p=(n:number,w=2)=>String(n).padStart(w,'0')
     return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`
   }
-  const parsed = useMemo(() => (pages.length ? parseRanges(ranges, pages.length) : null), [ranges, pages.length])
+  const parsed = useMemo(() => {
+    const hasInput = ranges.trim().length > 0
+    return hasInput && pages.length ? parseRanges(ranges, pages.length) : null
+  }, [ranges, pages.length])
   const canExport = !!(parsed && parsed.ok && parsed.pages.length > 0)
   const fileOrder = useMemo(() => {
     const firstIndex: Record<string, number> = {}
@@ -88,6 +92,73 @@ export function SidebarRight() {
             <button className={`px-2 py-1 rounded ${history.past.length? 'bg-gray-600 hover:bg-gray-500':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>Undo</button>
             <button className={`px-2 py-1 rounded ${history.future.length? 'bg-gray-600 hover:bg-gray-500':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>Redo</button>
             {history.last ? <span className="text-slate-400">grouping: {history.last.type}</span> : null}
+          </div>
+        </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.meta.title')}</h3>
+          <div className="grid grid-cols-1 gap-2 text-sm">
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.title')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" value={metaTitle} onChange={e=>setMetaTitle(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.author')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" value={metaAuthor} onChange={e=>setMetaAuthor(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.subject')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" value={metaSubject} onChange={e=>setMetaSubject(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.keywords')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" placeholder={t('right.meta.field.keywords_hint') as string} value={metaKeywords} onChange={e=>setMetaKeywords(e.target.value)} />
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                className={`px-2 py-1 rounded ${metaLoading ? 'bg-gray-600/60 cursor-wait' : 'bg-gray-600 hover:bg-gray-500'}`}
+                disabled={metaLoading}
+                aria-busy={metaLoading}
+                onClick={async ()=>{
+                  const fid = pages[0]?.srcFileId
+                  const buf = fid ? files[fid]?.data : null
+                  if (!buf) return
+                  setMetaLoading(true)
+                  try{
+                    const { PDFDocument } = await import('pdf-lib')
+                    const doc = await PDFDocument.load(buf, { updateMetadata: false })
+                    const t0 = (doc as any).getTitle?.() || ''
+                    const a0 = (doc as any).getAuthor?.() || ''
+                    const s0 = (doc as any).getSubject?.() || ''
+                    const k0 = (doc as any).getKeywords?.() || ''
+                    setMetaTitle(String(t0||''))
+                    setMetaAuthor(String(a0||''))
+                    setMetaSubject(String(s0||''))
+                    setMetaKeywords(Array.isArray(k0) ? k0.join(', ') : String(k0||''))
+                  }catch{
+                    // noop
+                  } finally {
+                    setMetaLoading(false)
+                  }
+                }}
+              >
+                {metaLoading ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="inline-block h-3 w-3 rounded-full border-2 border-slate-300 border-t-transparent animate-spin" aria-hidden="true"></span>
+                    {t('right.meta.loading', i18n.language.startsWith('ja') ? 'メタデータを読み取り中…' : 'Reading metadata…')}
+                  </span>
+                ) : (
+                  t('right.meta.load_from_doc')
+                )}
+              </button>
+              <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ setMetaTitle(''); setMetaAuthor(''); setMetaSubject(''); setMetaKeywords('') }}>{t('right.meta.clear')}</button>
+            </div>
+            <div className="text-xs text-slate-400">{t('right.meta.note_apply_on_export')}</div>
+            {metaLoading ? (
+              <div className="mt-1 text-xs text-slate-400 flex items-center gap-2" role="status" aria-live="polite">
+                <span className="inline-block h-3 w-3 rounded-full border-2 border-slate-400 border-t-transparent animate-spin" aria-hidden="true"></span>
+                {t('right.meta.loading', i18n.language.startsWith('ja') ? 'メタデータを読み取り中…' : 'Reading metadata…')}
+              </div>
+            ) : null}
           </div>
         </section>
         <section className="p-3 bg-gray-700 rounded">
@@ -187,49 +258,6 @@ export function SidebarRight() {
               exp.finish()
             }
           }}>{t('right.extract.run')}</button>
-        </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.meta.title')}</h3>
-          <div className="grid grid-cols-1 gap-2 text-sm">
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.title')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" value={metaTitle} onChange={e=>setMetaTitle(e.target.value)} />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.author')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" value={metaAuthor} onChange={e=>setMetaAuthor(e.target.value)} />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.subject')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" value={metaSubject} onChange={e=>setMetaSubject(e.target.value)} />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.keywords')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" placeholder={t('right.meta.field.keywords_hint') as string} value={metaKeywords} onChange={e=>setMetaKeywords(e.target.value)} />
-            </label>
-            <div className="flex items-center gap-2">
-              <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={async ()=>{
-                try{
-                  const fid = pages[0]?.srcFileId
-                  if (!fid) return
-                  const buf = files[fid]?.data
-                  if (!buf) return
-                  const { PDFDocument } = await import('pdf-lib')
-                  const doc = await PDFDocument.load(buf, { updateMetadata: false })
-                  const t0 = (doc as any).getTitle?.() || ''
-                  const a0 = (doc as any).getAuthor?.() || ''
-                  const s0 = (doc as any).getSubject?.() || ''
-                  const k0 = (doc as any).getKeywords?.() || ''
-                  setMetaTitle(String(t0||''))
-                  setMetaAuthor(String(a0||''))
-                  setMetaSubject(String(s0||''))
-                  setMetaKeywords(Array.isArray(k0) ? k0.join(', ') : String(k0||''))
-                }catch{}
-              }}>{t('right.meta.load_from_doc')}</button>
-              <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ setMetaTitle(''); setMetaAuthor(''); setMetaSubject(''); setMetaKeywords('') }}>{t('right.meta.clear')}</button>
-            </div>
-            <div className="text-xs text-slate-400">{t('right.meta.note_apply_on_export')}</div>
-          </div>
         </section>
         <section className="p-3 bg-gray-700 rounded">
           <h3 className="font-semibold mb-2">{t('right.lw.title')}</h3>

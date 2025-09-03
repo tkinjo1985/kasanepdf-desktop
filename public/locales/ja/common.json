@@ -42,6 +42,7 @@
   "right.meta.field.keywords": "キーワード",
   "right.meta.field.keywords_hint": "カンマ区切り",
   "right.meta.load_from_doc": "現在のPDFから読み込み",
+  "right.meta.loading": "メタデータを読み取り中…",
   "right.meta.clear": "クリア",
   "right.meta.note_apply_on_export": "上記メタデータは書き出し時に適用されます（クリーンON時は上書きのみ）",
 
