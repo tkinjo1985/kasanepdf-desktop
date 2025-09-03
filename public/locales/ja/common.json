@@ -86,5 +86,15 @@
   "about.close": "閉じる",
   "about.license.title": "PDF.js のライセンス",
   "about.contact.title": "バグ報告/機能要望",
-  "about.contact.twitter": "連絡先 (Twitter): @{{handle}}"
+  "about.contact.twitter": "連絡先 (Twitter): @{{handle}}",
+  "pro.title": "Pro 機能 (ロック中)",
+  "pro.desc": "以下の機能は今後提供予定です。現在のバージョンではプレビューのみです。",
+  "pro.feature.flatten": "注釈/フォームのフラット化",
+  "pro.feature.sanitize_embeds": "埋め込みのサニタイズ",
+  "pro.feature.strip_js": "JavaScriptの除去",
+  "pro.feature.batch_process": "バッチ処理",
+  "paywall.title": "Pro 機能のご案内",
+  "paywall.message": "この機能は今後のバージョンで提供予定です。ご要望・不具合のご連絡は以下までお願いします。",
+  "paywall.contact": "Twitter: @{{handle}}",
+  "paywall.close": "閉じる"
 }

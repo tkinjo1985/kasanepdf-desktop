@@ -149,7 +149,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 ## 18) ライセンス/Pro（v1.1 実装、MVPはUIのみ）
 - [ ] 機能タグ: `flatten`, `sanitize_embeds`, `strip_js`, `batch_process`
 - [ ] `hasFeature(tag)` ガード、`guard(featureTag, onOk)` 共通関数
-- [ ] v1.0: Pro候補UIは鍵表示、押下でPaywallモーダルのみ
+- [x] v1.0: Pro候補UIは鍵表示、押下でPaywallモーダルのみ
 - [ ] v1.1: ライセンス取り込みUI、オフライン検証、BroadcastChannelで即時反映
 
 ## 19) エラーハンドリング/コード

@@ -6,6 +6,7 @@ import { exportExtracted, exportAllPages, exportLightweightHybrid } from '../pdf
 import { prepareSaveHandle } from '../utils/saveFile'
 import { useExport } from '../state/export'
 import { useToast } from '../state/toast'
+import { PaywallOverlay } from './PaywallOverlay'
 import { sliderToJpegQ } from '../utils/quality'
 
 export function SidebarRight() {
@@ -24,6 +25,7 @@ export function SidebarRight() {
   const [lwLongEdge, setLwLongEdge] = useState(1600)
   const [lwMode, setLwMode] = useState<'hybrid'|'raster_all'>('hybrid')
   const toast = useToast()
+  const [paywallOpen, setPaywallOpen] = useState(false)
   // metadata edit state
   const [metaTitle, setMetaTitle] = useState('')
   const [metaAuthor, setMetaAuthor] = useState('')
@@ -78,6 +80,7 @@ export function SidebarRight() {
   }, [fileOrder, files])
   const canMerge = fileOrder.length >= 2 && pages.length > 0
   return (
+    <>
     <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700 bg-gray-800 p-3" role="complementary" aria-label="ツール">
       <div className="space-y-3">
         <section className="p-3 bg-gray-700 rounded">
@@ -308,7 +311,27 @@ export function SidebarRight() {
             }
           }}>{t('right.lw.run')}</button>
         </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('pro.title')}</h3>
+          <div className="text-xs text-slate-400 mb-2">{t('pro.desc')}</div>
+          <div className="grid grid-cols-1 gap-2 text-sm">
+            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
+              <span>{t('pro.feature.flatten')}</span><span aria-hidden>🔒</span>
+            </button>
+            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
+              <span>{t('pro.feature.sanitize_embeds')}</span><span aria-hidden>🔒</span>
+            </button>
+            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
+              <span>{t('pro.feature.strip_js')}</span><span aria-hidden>🔒</span>
+            </button>
+            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
+              <span>{t('pro.feature.batch_process')}</span><span aria-hidden>🔒</span>
+            </button>
+          </div>
+        </section>
       </div>
     </aside>
+    <PaywallOverlay open={paywallOpen} onClose={()=>setPaywallOpen(false)} />
+    </>
   )
 }

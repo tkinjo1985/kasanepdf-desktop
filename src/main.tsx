@@ -4,6 +4,7 @@ import './index.css'
 import { App } from './ui/App'
 import { initI18n } from './i18n'
 import './sw-register'
+import './analytics'
 
 async function bootstrap() {
   await initI18n()
