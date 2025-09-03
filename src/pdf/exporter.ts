@@ -38,31 +38,49 @@ export async function exportExtracted(
 
   // cache src docs by fileId (pdf-lib docs)
   const cache = new Map<string, PDFDocument>()
-  let added = 0
-  const total = indices1based.length
+  // ビルド: ソースごとのページシーケンス（出力順に並べる）
+  const seqBySrc = new Map<string, number[]>() // 0-based indices in source
+  const fidsInOrder: string[] = []
+  const validIndices: number[] = []
   const within = (n: number, min: number, max: number) => n >= min && n <= max
-
-  for (const [i, idx] of indices1based.entries()) {
+  for (const idx of indices1based) {
+    if (!within(idx, 1, currentPages.length)) continue
+    const item = currentPages[idx - 1]
+    if (!item) continue
+    fidsInOrder.push(item.srcFileId)
+    validIndices.push(idx)
+    const arr = seqBySrc.get(item.srcFileId) || []
+    arr.push(item.pageIndex - 1)
+    seqBySrc.set(item.srcFileId, arr)
+  }
+  // ソースごとに一括コピーしてキュー化
+  const queues = new Map<string, import('pdf-lib').PDFPage[]>()
+  for (const [fid, seq] of seqBySrc.entries()) {
+    const f = files[fid]
+    if (!f) { queues.set(fid, []); continue }
+    let src = cache.get(fid)
+    if (!src) { src = await PDFDocument.load(f.data, { updateMetadata: false }); cache.set(fid, src) }
+    const copied = await out.copyPages(src, seq)
+    queues.set(fid, copied)
+  }
+  // 出力順にページ追加
+  let added = 0
+  const total = validIndices.length
+  for (let i = 0; i < validIndices.length; i++) {
     if (opts?.shouldCancel?.()) throw new Error('CANCELLED')
+    const idx1 = validIndices[i]
+    const item = currentPages[idx1 - 1]
+    if (!item) continue
     try {
-      if (!within(idx, 1, currentPages.length)) continue
-      const item = currentPages[idx - 1]
-      if (!item) continue
-      const f = files[item.srcFileId]
-      if (!f) continue
-      let src = cache.get(item.srcFileId)
-      if (!src) {
-        src = await PDFDocument.load(f.data, { updateMetadata: false })
-        cache.set(item.srcFileId, src)
-      }
-      const [copied] = await out.copyPages(src, [item.pageIndex - 1])
+      const q = queues.get(item.srcFileId) || []
+      const copied = q.shift()
+      if (!copied) continue
       if (item.rotate) copied.setRotation(degrees(item.rotate))
       out.addPage(copied)
       added++
       opts?.onPage?.(i + 1, total)
     } catch (e) {
-      console.error('export: failed page', { idx, error: e })
-      continue
+      console.error('export: failed page', { idx: idx1, error: e })
     }
   }
   if (added === 0) throw new Error('No pages exported')
@@ -106,20 +124,34 @@ export async function exportAllPages(
   const srcCache = cache
   const pageRefMap = new Map<string, PDFRef>()
   const outPageMeta: { fid: string; idx: number; ref: PDFRef }[] = []
+  // ソースごとに出力順でのページシーケンスを構築
+  const seqBySrc = new Map<string, number[]>()
+  for (let i = 0; i < currentPages.length; i++) {
+    const item = currentPages[i]
+    const arr = seqBySrc.get(item.srcFileId) || []
+    arr.push(item.pageIndex - 1)
+    seqBySrc.set(item.srcFileId, arr)
+  }
+  // 一括コピーしてキュー化
+  const queues = new Map<string, import('pdf-lib').PDFPage[]>()
+  for (const [fid, seq] of seqBySrc.entries()) {
+    const f = files[fid]
+    if (!f) { queues.set(fid, []); continue }
+    let src = cache.get(fid)
+    if (!src) { src = await PDFDocument.load(f.data, { updateMetadata: false }); cache.set(fid, src) }
+    const copied = await out.copyPages(src, seq)
+    queues.set(fid, copied)
+  }
+  // 出力順に追加しつつマッピングを記録
   let added = 0
   const total = currentPages.length
   for (let i = 0; i < currentPages.length; i++) {
     if (opts?.shouldCancel?.()) throw new Error('CANCELLED')
     const item = currentPages[i]
     try {
-      const f = files[item.srcFileId]
-      if (!f) continue
-      let src = cache.get(item.srcFileId)
-      if (!src) {
-        src = await PDFDocument.load(f.data, { updateMetadata: false })
-        cache.set(item.srcFileId, src)
-      }
-      const [copied] = await out.copyPages(src, [item.pageIndex - 1])
+      const q = queues.get(item.srcFileId) || []
+      const copied = q.shift()
+      if (!copied) continue
       if (item.rotate) copied.setRotation(degrees(item.rotate))
       out.addPage(copied)
       added++
@@ -130,7 +162,8 @@ export async function exportAllPages(
           pageRefMap.set(`${item.srcFileId}:${item.pageIndex}`, ref)
           outPageMeta.push({ fid: item.srcFileId, idx: item.pageIndex, ref })
         }
-        srcCache.set(item.srcFileId, src)
+        const src = cache.get(item.srcFileId)
+        if (src) srcCache.set(item.srcFileId, src)
       } catch {}
       opts?.onPage?.(i + 1, total)
     } catch (e) {
@@ -357,14 +390,13 @@ export async function generateLightweightPdfBytes(
   const mode = opts.mode ?? 'hybrid'
   const pdfjsDocs = new Map<string, any>()
   for (const fid of Object.keys(files)) { const f = files[fid]; if (f.doc) pdfjsDocs.set(fid, f.doc) }
+  // 第1パス: ベクター/ラスタの分類と、ベクター対象のシーケンス収集
+  const isVector: boolean[] = new Array(currentPages.length).fill(false)
+  const seqBySrc = new Map<string, number[]>()
   for (let i = 0; i < currentPages.length; i++) {
     if (opts.shouldCancel?.()) throw new Error('CANCELLED')
     const item = currentPages[i]
     const file = files[item.srcFileId]; if (!file) continue
-    let src = cache.get(item.srcFileId)
-    if (!src) { src = await PDFDocument.load(file.data, { updateMetadata: false }); cache.set(item.srcFileId, src) }
-    const srcPage = src.getPage(item.pageIndex - 1)
-    const srcSize = srcPage.getSize()
     let shouldRaster = mode === 'raster_all'
     if (!shouldRaster) {
       try {
@@ -378,14 +410,44 @@ export async function generateLightweightPdfBytes(
         shouldRaster = imgCount >= 5
       } catch { shouldRaster = false }
     }
-    if (!shouldRaster) {
-      const [copied] = await out.copyPages(src, [item.pageIndex - 1])
+    const vector = !shouldRaster
+    isVector[i] = vector
+    if (vector) {
+      const arr = seqBySrc.get(item.srcFileId) || []
+      arr.push(item.pageIndex - 1)
+      seqBySrc.set(item.srcFileId, arr)
+    }
+  }
+  // ソースごとに一括コピー（ベクターのみ）
+  const queues = new Map<string, import('pdf-lib').PDFPage[]>()
+  for (const [fid, seq] of seqBySrc.entries()) {
+    const f = files[fid]
+    if (!f) { queues.set(fid, []); continue }
+    let src = cache.get(fid)
+    if (!src) { src = await PDFDocument.load(f.data, { updateMetadata: false }); cache.set(fid, src) }
+    const copied = await out.copyPages(src, seq)
+    queues.set(fid, copied)
+  }
+  // 第2パス: 出力順に追加
+  for (let i = 0; i < currentPages.length; i++) {
+    if (opts.shouldCancel?.()) throw new Error('CANCELLED')
+    const item = currentPages[i]
+    const file = files[item.srcFileId]; if (!file) continue
+    if (isVector[i]) {
+      const q = queues.get(item.srcFileId) || []
+      const copied = q.shift()
+      if (!copied) continue
       if (item.rotate) copied.setRotation(degrees(item.rotate))
       out.addPage(copied)
       opts.onPage?.(i + 1, total)
       continue
     }
+    // ラスタライズ経路
     try {
+      let src = cache.get(item.srcFileId)
+      if (!src) { src = await PDFDocument.load(file.data, { updateMetadata: false }); cache.set(item.srcFileId, src) }
+      const srcPage = src.getPage(item.pageIndex - 1)
+      const srcSize = srcPage.getSize()
       let doc = pdfjsDocs.get(item.srcFileId)
       if (!doc) { doc = await (pdfjs as any).getDocument({ data: file.data, cMapUrl: '/pdfjs/cmaps/', cMapPacked: true }).promise; pdfjsDocs.set(item.srcFileId, doc) }
       const page = await doc.getPage(item.pageIndex)
@@ -418,9 +480,13 @@ export async function generateLightweightPdfBytes(
       pageOut.drawImage(img, { x: 0, y: 0, width: outW, height: outH })
     } catch (e) {
       console.error('rasterize failed; fallback to vector', e)
-      const [copied] = await out.copyPages(src, [item.pageIndex - 1])
-      if (item.rotate) copied.setRotation(degrees(item.rotate))
-      out.addPage(copied)
+      try {
+        let src = cache.get(item.srcFileId)
+        if (!src) { src = await PDFDocument.load(file.data, { updateMetadata: false }); cache.set(item.srcFileId, src) }
+        const [copied] = await out.copyPages(src, [item.pageIndex - 1])
+        if (item.rotate) copied.setRotation(degrees(item.rotate))
+        out.addPage(copied)
+      } catch {}
     }
     opts.onPage?.(i + 1, total)
   }
