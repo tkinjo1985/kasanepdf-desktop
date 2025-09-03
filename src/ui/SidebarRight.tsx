@@ -16,6 +16,7 @@ export function SidebarRight() {
   const history = useStore(s => s.history)
   const undo = useStore(s => s.undo)
   const redo = useStore(s => s.redo)
+  const commitHistory = useStore(s => s.commitHistory)
   const [ranges, setRanges] = useState('')
   const [clean, setClean] = useState(true)
   const [lwQuality, setLwQuality] = useState(75)
@@ -176,9 +177,11 @@ export function SidebarRight() {
               : (t('right.merge.confirm.default') as string)
             const ok = window.confirm(msg)
             if (!ok) return
+            // 履歴に結合確定を1ステップで登録（スナップショット）
+            try { commitHistory('merge') } catch {}
             const suggested = `${(fileOrder[0]?.name || 'merged').replace(/\.pdf$/i,'')}-merged-${tsStamp(new Date())}.pdf`
-            const handle = await prepareSaveHandle(suggested)
             try {
+              const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, '結合して書き出し')
               await exportAllPages(pages as any, files as any, {
                 filename: suggested,
@@ -189,7 +192,8 @@ export function SidebarRight() {
                 shouldCancel: () => useExport.getState().cancel,
               })
               exp.finish()
-            } catch (e) {
+            } catch (e: any) {
+              if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
               if (String((e as any)?.message) !== 'CANCELLED') alert('書き出しに失敗しました')
               exp.finish()

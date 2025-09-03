@@ -8,7 +8,7 @@ export type PageItem = {
   rotate: 0 | 90 | 180 | 270
 }
 
-type OpType = 'reorder' | 'rotate' | 'delete'
+type OpType = 'reorder' | 'rotate' | 'delete' | 'merge'
 
 type HistFull = { kind: 'full'; type: OpType; pages: PageItem[]; selection: string[] }
 type HistDiffReorder = { kind: 'diff'; type: 'reorder'; prevSelection: string[]; order: string[] }
@@ -156,7 +156,8 @@ export const useStore = create<State & Actions>((set, get) => ({
       // skip adding new snapshot to group
       return { history: { ...state.history, last: { type, ts: now } } }
     }
-    const doFull = state.history.sinceFull % 5 === 0
+    // For non-page-modifying actions like 'merge', always take a full snapshot once
+    const doFull = type === 'merge' ? true : (state.history.sinceFull % 5 === 0)
     let entry: HistEntry
     if (doFull) {
       entry = { kind: 'full', type, pages: state.pages.map(p => ({ ...p })), selection: [...state.selection] }

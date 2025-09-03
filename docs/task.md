@@ -45,7 +45,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - [x] Pageエンティティ: { uid, srcFileId, pageIndex, rotate, labels? }
 - [x] 並び/選択/回転/削除を表す操作API
 - [x] 履歴（最大50）: 500ms内の連続操作をグルーピング、5ステップ毎にフルスナップショット、約10MB上限
-- [ ] 結合確定は1ステップで履歴登録
+- [x] 結合確定は1ステップで履歴登録
 
 ## 5) UIスケルトン（A11y対応）
 - [x] レイアウト: 左サムネlistbox、中央プレビュー（role=main）、右ツール、ヘッダー/フッター
@@ -53,7 +53,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - [x] サムネlistbox（複数選択・roving tabindex・ライブリージョン）
 - [x] D&D（dnd-kit）+ キーボード操作（↑↓/Alt+↑↓/Home/End/PageUp/Down/Space/範囲）
 - [x] 書き出し進捗ダイアログ（role=dialog/aria-modal/progressbar）
-- [ ] モーダルのフォーカストラップ/Esc/inert 背景
+- [x] モーダルのフォーカストラップ/Esc/inert 背景
 - [x] フッター表示（端末内処理の明示、ライセンス/プライバシー、同意管理リンク）
 
 ## 6) サムネイル/プレビュー

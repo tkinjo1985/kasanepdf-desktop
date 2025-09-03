@@ -1,6 +1,7 @@
 import { useSwUpdate } from './state/swUpdate'
 
-if ('serviceWorker' in navigator) {
+// 開発時はSWを登録しない（予期せぬキャッシュ/Fetch干渉を回避）
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   let reloading = false
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloading) return

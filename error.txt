@@ -1,0 +1,38 @@
+chunk-OXKSXUBP.js?v=386b0aab:521 Warning: React has detected a change in the order of Hooks called by ExportOverlay. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://reactjs.org/link/rules-of-hooks
+
+   Previous render            Next render
+   ------------------------------------------------------
+1. useContext                 useContext
+2. useState                   useState
+3. useRef                     useRef
+4. useEffect                  useEffect
+5. useRef                     useRef
+6. useEffect                  useEffect
+7. useRef                     useRef
+8. useEffect                  useEffect
+9. useRef                     useRef
+10. useMemo                   useMemo
+11. useSyncExternalStore      useSyncExternalStore
+12. useEffect                 useEffect
+13. useDebugValue             useDebugValue
+14. useDebugValue             useDebugValue
+15. undefined                 useRef
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    at ExportOverlay (http://localhost:5174/src/ui/ExportOverlay.tsx:23:17)
+    at div
+    at App (http://localhost:5174/src/ui/App.tsx:28:16)
+printWarning	@	chunk-OXKSXUBP.js?v=386b0aab:521
+
+Uncaught Error: Rendered more hooks than during the previous render.
+    at ExportOverlay (ExportOverlay.tsx:10:24)
+
+
+chunk-OXKSXUBP.js?v=386b0aab:14032 The above error occurred in the <ExportOverlay> component:
+
+    at ExportOverlay (http://localhost:5174/src/ui/ExportOverlay.tsx:23:17)
+    at div
+    at App (http://localhost:5174/src/ui/App.tsx:28:16)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.

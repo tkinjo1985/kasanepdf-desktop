@@ -21,19 +21,14 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim())
 })
 
-// Placeholder: runtime caching can be added later per spec
-// Block cross-origin requests; allow same-origin only
 self.addEventListener('fetch', (event) => {
   const req = event.request
   const url = new URL(req.url)
+  // Allow cross-origin requests to pass through (no interception)
   const sameOrigin = url.origin === self.location.origin
-  if (!sameOrigin) {
-    event.respondWith(new Response('Blocked by Service Worker', { status: 403, statusText: 'Forbidden' }))
-    return
-  }
 
   // App Shell for navigations
-  if (req.mode === 'navigate') {
+  if (sameOrigin && req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(APP_SHELL_CACHE)
       const cached = await cache.match('/index.html')
@@ -48,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Static/runtime cache for assets (same-origin)
-  if (req.method === 'GET') {
+  if (sameOrigin && req.method === 'GET') {
     const pathname = url.pathname
     const cacheable = pathname.startsWith('/assets/') || pathname.startsWith('/pdfjs/') || pathname.startsWith('/locales/') || pathname.endsWith('.webmanifest')
     if (cacheable) {
