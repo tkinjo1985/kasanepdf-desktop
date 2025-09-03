@@ -4,6 +4,7 @@ import { SidebarRight } from './SidebarRight'
 import { Preview } from './Preview'
 import { ExportOverlay } from './ExportOverlay'
 import { UpdateToast } from './UpdateToast'
+import { Toast } from './Toast'
 import { useEffect } from 'react'
 import { useStore } from '../state/store'
 
@@ -38,6 +39,7 @@ export function App() {
       </footer>
       <ExportOverlay />
       <UpdateToast />
+      <Toast />
     </div>
   )
 }

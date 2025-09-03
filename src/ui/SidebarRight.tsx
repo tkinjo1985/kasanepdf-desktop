@@ -5,6 +5,7 @@ import { parseRanges } from '../utils/rangeParser'
 import { exportExtracted, exportAllPages, exportLightweightHybrid } from '../pdf/exporter'
 import { prepareSaveHandle } from '../utils/saveFile'
 import { useExport } from '../state/export'
+import { useToast } from '../state/toast'
 import { sliderToJpegQ } from '../utils/quality'
 
 export function SidebarRight() {
@@ -22,6 +23,7 @@ export function SidebarRight() {
   const [lwQuality, setLwQuality] = useState(75)
   const [lwLongEdge, setLwLongEdge] = useState(1600)
   const [lwMode, setLwMode] = useState<'hybrid'|'raster_all'>('hybrid')
+  const toast = useToast()
   // metadata edit state
   const [metaTitle, setMetaTitle] = useState('')
   const [metaAuthor, setMetaAuthor] = useState('')
@@ -195,7 +197,7 @@ export function SidebarRight() {
             } catch (e: any) {
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
-              if (String((e as any)?.message) !== 'CANCELLED') alert('書き出しに失敗しました')
+              if (String((e as any)?.message) !== 'CANCELLED') toast.error(t('error.export_failed') as string)
               exp.finish()
             }
           }}>{t('right.merge.run')}</button>
@@ -225,7 +227,7 @@ export function SidebarRight() {
             } catch (e: any) {
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
-              if (String(e?.message) !== 'CANCELLED') alert(String((t('error.export_failed') as string)))
+              if (String(e?.message) !== 'CANCELLED') toast.error(t('error.export_failed') as string)
               exp.finish()
             }
           }}>{t('right.export.all')}</button>
@@ -301,7 +303,7 @@ export function SidebarRight() {
             }catch(e: any){
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
-              if (String((e as any)?.message) !== 'CANCELLED') alert(String((t('error.export_failed') as string)))
+              if (String((e as any)?.message) !== 'CANCELLED') toast.error(t('error.export_failed') as string)
               exp.finish()
             }
           }}>{t('right.lw.run')}</button>

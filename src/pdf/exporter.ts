@@ -1,4 +1,4 @@
-import { PDFDocument, degrees, PDFName, PDFDict, PDFArray, PDFString, PDFNumber, PDFRef } from 'pdf-lib'
+import { PDFDocument, degrees, PDFName, PDFDict, PDFArray, PDFString, PDFNumber, PDFRef, PDFHexString } from 'pdf-lib'
 import type { PageItem } from '../state/store'
 import { saveBytes } from '../utils/saveFile'
 import * as pdfjs from 'pdfjs-dist/build/pdf.mjs'
@@ -462,6 +462,7 @@ export async function generateLightweightPdfBytes(
       if (useOff) {
         const canvas = new (globalThis as any).OffscreenCanvas(wpx, hpx)
         const ctx = canvas.getContext('2d')!
+        try { (ctx as any).fillStyle = '#ffffff'; (ctx as any).fillRect(0, 0, wpx, hpx) } catch {}
         await page.render({ canvasContext: ctx as any, viewport }).promise
         blob = await canvas.convertToBlob({ type: 'image/jpeg', quality })
       } else {
@@ -469,6 +470,7 @@ export async function generateLightweightPdfBytes(
         if (!canvas) throw new Error('CANVAS_ALLOCATION_FAIL')
         canvas.width = wpx; canvas.height = hpx
         const ctx = canvas.getContext('2d')!
+        try { (ctx as any).fillStyle = '#ffffff'; (ctx as any).fillRect(0, 0, wpx, hpx) } catch {}
         await page.render({ canvasContext: ctx as any, viewport }).promise
         blob = await new Promise<Blob>((resolve) => { canvas.toBlob((b: Blob|null) => resolve(b || new Blob()), 'image/jpeg', quality) })
       }
@@ -540,6 +542,29 @@ export function applyMetaOverrides(out: PDFDocument, meta?: { title?: string; au
   const author = trim(meta.author)
   const subject = trim(meta.subject)
   const keywords = trim(meta.keywords)
+  // Prefer explicit Info dictionary writes with UTF-16BE+BOM for non-ASCII
+  try {
+    const ctx: any = (out as any).context
+    const trailer = ctx.trailer
+    if (trailer) {
+      let infoRef = trailer.get(PDFName.of('Info'))
+      if (!infoRef) { const infoDict = ctx.obj({}); infoRef = (infoDict as any).ref; trailer.set(PDFName.of('Info'), infoRef) }
+      const info = ctx.lookup(infoRef, PDFDict) as any
+      const setField = (key: string, val: string) => {
+        if (!val) return
+        const ascii = /^[\x00-\x7F]*$/.test(val)
+        const obj = ascii ? PDFString.of(val) : PDFHexString.fromText(val)
+        info.set(PDFName.of(key), obj)
+      }
+      setField('Title', title)
+      setField('Author', author)
+      setField('Subject', subject)
+      if (keywords) setField('Keywords', keywords)
+      return
+    }
+  } catch {
+    // fall through to pdf-lib helpers
+  }
   if (title) (out as any).setTitle?.(title)
   if (author) (out as any).setAuthor?.(author)
   if (subject) (out as any).setSubject?.(subject)
