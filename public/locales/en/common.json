@@ -71,5 +71,12 @@
   ,
   "error.export_failed": "Export failed",
   "error.encrypted_pdf_unsupported": "Encrypted/password-protected PDF is not supported: {{name}}",
-  "error.pdf_open_failed": "Failed to open PDF: {{name}}"
+  "error.pdf_open_failed": "Failed to open PDF: {{name}}",
+  "footer.local_only": "All processing happens in your browser. No uploads.",
+  "ui.about": "About",
+  "about.title": "About",
+  "about.close": "Close",
+  "about.license.title": "PDF.js License",
+  "about.contact.title": "Bug reports / Feature requests",
+  "about.contact.twitter": "Contact (Twitter): @{{handle}}"
 }

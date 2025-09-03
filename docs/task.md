@@ -22,7 +22,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - [x] PDF.js をローカル同梱（`public/pdfjs/pdf.worker.min.mjs` と `public/pdfjs/cmaps/**`）
 - [x] pdf-lib 追加、型設定
 - [x] Vitest 導入（ユニットテスト実行）
-- [ ] Playwright / axe-core 導入（最小セット）
+- [x] Playwright / axe-core 導入（最小セット）
 - [x] Service Worker 設定（App Shell、更新通知トースト、同一オリジン制限）※Workbox未使用（カスタムSW）
 - [x] CSP（MVP）: `default-src 'self'`, `script-src 'self'` 等をmeta/headersに反映
 

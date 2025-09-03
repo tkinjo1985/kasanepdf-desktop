@@ -5,12 +5,16 @@ import { Preview } from './Preview'
 import { ExportOverlay } from './ExportOverlay'
 import { UpdateToast } from './UpdateToast'
 import { Toast } from './Toast'
-import { useEffect } from 'react'
+import { AboutOverlay } from './AboutOverlay'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
 
 export function App() {
+  const { t } = useTranslation('common')
   const undo = useStore(s => s.undo)
   const redo = useStore(s => s.redo)
+  const [aboutOpen, setAboutOpen] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -34,12 +38,14 @@ export function App() {
         <Preview />
         <SidebarRight />
       </main>
-      <footer role="contentinfo" className="text-xs text-slate-400 border-t border-gray-700 px-3 py-2">
-        All processing happens in your browser. No uploads.
+      <footer role="contentinfo" className="text-xs text-slate-400 border-t border-gray-700 px-3 py-2 flex items-center justify-between gap-3">
+        <div>{t('footer.local_only')}</div>
+        <button className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700" onClick={()=>setAboutOpen(true)}>{t('ui.about')}</button>
       </footer>
       <ExportOverlay />
       <UpdateToast />
       <Toast />
+      <AboutOverlay open={aboutOpen} onClose={()=>setAboutOpen(false)} />
     </div>
   )
 }
