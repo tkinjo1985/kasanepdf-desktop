@@ -1,0 +1,74 @@
+{
+  "ui.app_title": "kasanepdf",
+  "ui.add_file": "Add Files",
+  "ui.undo": "Undo",
+  "ui.redo": "Redo",
+  "ui.version": "v{{version}}",
+
+  "sidebar_left.title": "Page Thumbnails",
+
+  "right.pages.title": "Page Tools",
+  "right.rotate_left": "Rotate -90°",
+  "right.rotate_right": "Rotate +90°",
+  "right.delete": "Delete",
+
+  "right.merge.title": "Merge",
+  "right.merge.loaded": "Loaded files: {{count}}",
+  "right.merge.run": "Merge and Save",
+  "right.merge.confirm.default": "Proceed to merge. Only the first PDF's page labels will be kept. Continue?",
+  "right.merge.confirm.inconsistent": "Proceed to merge. Inconsistent page labels detected. Only the first PDF's labels will be kept; others will be discarded. Continue?",
+
+  "right.export.title": "Export",
+  "right.export.clean": "Clean metadata (Producer=\"kasanepdf v1\", update ModDate)",
+  "right.export.all": "Export All Pages",
+
+  "right.extract.title": "Extract",
+  "right.extract.placeholder": "e.g. 1,3-5,8 (1–{{pages}})",
+  "right.extract.target": "Target pages: {{count}} (normalized: {{norm}})",
+  "right.extract.error": "Error: {{message}}",
+  "right.extract.run": "Extract and Save",
+
+  "right.meta.title": "Metadata",
+  "right.meta.desc": "Clean / Edit",
+  "right.meta.field.title": "Title",
+  "right.meta.field.author": "Author",
+  "right.meta.field.subject": "Subject",
+  "right.meta.field.keywords": "Keywords",
+  "right.meta.field.keywords_hint": "Comma-separated",
+  "right.meta.load_from_doc": "Load from current PDF",
+  "right.meta.clear": "Clear",
+  "right.meta.note_apply_on_export": "Metadata above will be applied on export (with Clean ON, only overrides are written)",
+
+  "right.lw.title": "Lightweight",
+  "right.lw.preset.quality": "Quality First",
+  "right.lw.preset.size": "Size First",
+  "right.lw.current": "Current preset: {{name}}",
+  "right.lw.preset_name.quality": "Quality First",
+  "right.lw.preset_name.size": "Size First",
+  "right.lw.preset_name.custom": "Custom",
+  "right.lw.quality": "Quality: {{value}} (preset: {{preset}})",
+  "right.lw.mode.hybrid": "Hybrid",
+  "right.lw.mode.raster_all": "Raster All",
+  "right.lw.long_edge": "Long edge (px):",
+  "right.lw.run": "Compress and Export",
+  "right.lw.warn_maybe_no_gain": "Note: File size may not decrease.\n(e.g. already highly compressed images/single JPEG page, vector-heavy pages).\nProceed?",
+
+  "overlay.export.title": "Export Progress",
+  "overlay.export.message": "Exporting",
+  "overlay.cancel": "Cancel",
+
+  "preview.zoom_in": "Zoom in",
+  "preview.zoom_out": "Zoom out",
+  "preview.load_prompt": "Please load a PDF",
+
+  "lang.ja": "日本語",
+  "lang.en": "English",
+  "lang.switch": "Language",
+  "update.available": "A new version is available. Update now?",
+  "update.now": "Update Now",
+  "update.later": "Later"
+  ,
+  "error.export_failed": "Export failed",
+  "error.encrypted_pdf_unsupported": "Encrypted/password-protected PDF is not supported: {{name}}",
+  "error.pdf_open_failed": "Failed to open PDF: {{name}}"
+}

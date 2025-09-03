@@ -1,0 +1,280 @@
+import { useStore } from '../state/store'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { parseRanges } from '../utils/rangeParser'
+import { exportExtracted, exportAllPages, exportLightweightHybrid } from '../pdf/exporter'
+import { prepareSaveHandle } from '../utils/saveFile'
+import { useExport } from '../state/export'
+import { sliderToJpegQ } from '../utils/quality'
+
+export function SidebarRight() {
+  const { t } = useTranslation('common')
+  const rotateSelected = useStore(s => s.rotateSelected)
+  const deleteSelected = useStore(s => s.deleteSelected)
+  const pages = useStore(s => s.pages)
+  const files = useStore(s => s.files)
+  const history = useStore(s => s.history)
+  const undo = useStore(s => s.undo)
+  const redo = useStore(s => s.redo)
+  const [ranges, setRanges] = useState('')
+  const [clean, setClean] = useState(true)
+  const [lwQuality, setLwQuality] = useState(75)
+  const [lwLongEdge, setLwLongEdge] = useState(1600)
+  const [lwMode, setLwMode] = useState<'hybrid'|'raster_all'>('hybrid')
+  // metadata edit state
+  const [metaTitle, setMetaTitle] = useState('')
+  const [metaAuthor, setMetaAuthor] = useState('')
+  const [metaSubject, setMetaSubject] = useState('')
+  const [metaKeywords, setMetaKeywords] = useState('')
+  const exp = useExport()
+  // 参考: 値から推測する関数（未使用）
+  const inferPreset = (L:number,Q:number,mode:typeof lwMode) => {
+    if (mode !== 'hybrid') return 'custom'
+    if (L===4096 && Q===85) return 'quality'
+    if (L===2048 && Q===70) return 'size'
+    return 'custom'
+  }
+
+  // UIプリセット適用の単一路
+  const applyPreset = (p: 'quality'|'size') => {
+    if (p === 'quality') { setLwLongEdge(4096); setLwQuality(85); setLwMode('hybrid') }
+    else if (p === 'size') { setLwLongEdge(2048); setLwQuality(70); setLwMode('hybrid') }
+  }
+
+  // 現在値からの推定プリセット（表示用・同期崩れ防止）
+  const displayPreset = useMemo(() => inferPreset(lwLongEdge, lwQuality, lwMode), [lwLongEdge, lwQuality, lwMode])
+  function firstBaseName(files: typeof files, pages: typeof pages) {
+    const fid = pages[0]?.srcFileId
+    const name = (fid && files[fid]?.name) || 'document.pdf'
+    return name.replace(/\.pdf$/i, '')
+  }
+  function tsStamp(d: Date) {
+    const p=(n:number,w=2)=>String(n).padStart(w,'0')
+    return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`
+  }
+  const parsed = useMemo(() => (pages.length ? parseRanges(ranges, pages.length) : null), [ranges, pages.length])
+  const canExport = !!(parsed && parsed.ok && parsed.pages.length > 0)
+  const fileOrder = useMemo(() => {
+    const firstIndex: Record<string, number> = {}
+    const counts: Record<string, number> = {}
+    pages.forEach((p, idx) => {
+      if (!(p.srcFileId in firstIndex)) firstIndex[p.srcFileId] = idx
+      counts[p.srcFileId] = (counts[p.srcFileId] || 0) + 1
+    })
+    const ids = Object.keys(firstIndex).sort((a,b) => firstIndex[a] - firstIndex[b])
+    return ids.map(id => ({ id, name: files[id]?.name || id, count: counts[id] || 0 }))
+  }, [pages, files])
+  const hasLabelInconsistency = useMemo(() => {
+    if (fileOrder.length < 2) return false
+    const firstId = fileOrder[0]?.id
+    return fileOrder.some(f => f.id !== firstId && (files as any)[f.id]?.hasPageLabels)
+  }, [fileOrder, files])
+  const canMerge = fileOrder.length >= 2 && pages.length > 0
+  return (
+    <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700 bg-gray-800 p-3" role="complementary" aria-label="ツール">
+      <div className="space-y-3">
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.pages.title')}</h3>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <button className="px-2 py-1 bg-gray-600 rounded" onClick={() => rotateSelected(-90)}>{t('right.rotate_left')}</button>
+            <button className="px-2 py-1 bg-gray-600 rounded" onClick={() => rotateSelected(90)}>{t('right.rotate_right')}</button>
+            <button className="px-2 py-1 bg-gray-600 rounded col-span-2" onClick={deleteSelected}>{t('right.delete')}</button>
+          </div>
+        </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">履歴</h3>
+          <div className="text-xs text-slate-300 mb-2">{`ステップ: ${history.past.length}/50`} {history.future.length>0?`(redo:${history.future.length})`:''}</div>
+          <div className="flex items-center gap-2 text-xs">
+            <button className={`px-2 py-1 rounded ${history.past.length? 'bg-gray-600 hover:bg-gray-500':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>Undo</button>
+            <button className={`px-2 py-1 rounded ${history.future.length? 'bg-gray-600 hover:bg-gray-500':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>Redo</button>
+            {history.last ? <span className="text-slate-400">grouping: {history.last.type}</span> : null}
+          </div>
+        </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.merge.title')}</h3>
+          <div className="text-xs text-slate-300 mb-2">{t('right.merge.loaded', { count: fileOrder.length })}</div>
+          <ul className="max-h-24 overflow-auto text-xs text-slate-400 mb-2 list-disc pl-5">
+            {fileOrder.map(f => (
+              <li key={f.id}>{f.name}（{f.count}ページ）</li>
+            ))}
+          </ul>
+          <button disabled={!canMerge} className={`w-full px-2 py-1 rounded ${canMerge ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 cursor-not-allowed'}`} onClick={async () => {
+            if (!canMerge) return
+            const msg = hasLabelInconsistency
+              ? (t('right.merge.confirm.inconsistent') as string)
+              : (t('right.merge.confirm.default') as string)
+            const ok = window.confirm(msg)
+            if (!ok) return
+            const suggested = `${(fileOrder[0]?.name || 'merged').replace(/\.pdf$/i,'')}-merged-${tsStamp(new Date())}.pdf`
+            const handle = await prepareSaveHandle(suggested)
+            try {
+              exp.start(pages.length, '結合して書き出し')
+              await exportAllPages(pages as any, files as any, {
+                filename: suggested,
+                handle,
+                clean,
+                meta: { title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords },
+                onPage: (done, total) => exp.onPage(done, total),
+                shouldCancel: () => useExport.getState().cancel,
+              })
+              exp.finish()
+            } catch (e) {
+              console.error(e)
+              if (String((e as any)?.message) !== 'CANCELLED') alert('書き出しに失敗しました')
+              exp.finish()
+            }
+          }}>{t('right.merge.run')}</button>
+        </section>
+        
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.export.title')}</h3>
+          <label className="flex items-center gap-2 text-sm mb-2">
+            <input type="checkbox" checked={clean} onChange={e => setClean(e.target.checked)} />
+            {t('right.export.clean')}
+          </label>
+          <button className="w-full px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded" onClick={async () => {
+            if (!pages.length) return
+            const suggested = `${firstBaseName(files, pages)}-edited-${tsStamp(new Date())}.pdf`
+            try {
+              const handle = await prepareSaveHandle(suggested)
+              exp.start(pages.length, t('right.export.all') as string)
+              await exportAllPages(pages as any, files as any, {
+                filename: suggested,
+                handle,
+                clean,
+                meta: { title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords },
+                onPage: (done, total) => exp.onPage(done, total),
+                shouldCancel: () => useExport.getState().cancel,
+              })
+              exp.finish()
+            } catch (e: any) {
+              if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
+              console.error(e)
+              if (String(e?.message) !== 'CANCELLED') alert(String((t('error.export_failed') as string)))
+              exp.finish()
+            }
+          }}>{t('right.export.all')}</button>
+        </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.extract.title')}</h3>
+          <input value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-2 py-1 rounded bg-gray-600 outline-none" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
+          <div id="extract-help" className="mt-1 text-xs" aria-live="polite">
+            {parsed == null ? null : parsed.ok ? (
+              <span className="text-slate-300">{t('right.extract.target', { count: parsed.pages.length, norm: parsed.norm || '—' })}</span>
+            ) : (
+              <span className="text-red-300">{t('right.extract.error', { message: parsed.message })}</span>
+            )}
+          </div>
+          <button disabled={!canExport} className={`mt-2 w-full px-2 py-1 rounded ${canExport ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 cursor-not-allowed'}`} onClick={async () => {
+            if (!parsed || !parsed.ok) return
+            const suggested = `${firstBaseName(files, pages)}-p${parsed.norm}.pdf`
+            try {
+              const handle = await prepareSaveHandle(suggested)
+              exp.start(parsed.pages.length, t('right.extract.run') as string)
+              await exportExtracted(pages as any, parsed.pages, files as any, {
+                filename: suggested,
+                handle,
+                clean,
+                meta: { title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords },
+                onPage: (done, total) => exp.onPage(done, total),
+                shouldCancel: () => useExport.getState().cancel,
+              })
+              exp.finish()
+            } catch (e: any) {
+              if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
+              console.error(e)
+              if (String(e?.message) !== 'CANCELLED') alert(String((t('error.export_failed') as string)))
+              exp.finish()
+            }
+          }}>{t('right.extract.run')}</button>
+        </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.meta.title')}</h3>
+          <div className="grid grid-cols-1 gap-2 text-sm">
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.title')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" value={metaTitle} onChange={e=>setMetaTitle(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.author')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" value={metaAuthor} onChange={e=>setMetaAuthor(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.subject')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" value={metaSubject} onChange={e=>setMetaSubject(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-slate-300">{t('right.meta.field.keywords')}</span>
+              <input className="px-2 py-1 rounded bg-gray-600" placeholder={t('right.meta.field.keywords_hint') as string} value={metaKeywords} onChange={e=>setMetaKeywords(e.target.value)} />
+            </label>
+            <div className="flex items-center gap-2">
+              <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={async ()=>{
+                try{
+                  const fid = pages[0]?.srcFileId
+                  if (!fid) return
+                  const buf = files[fid]?.data
+                  if (!buf) return
+                  const { PDFDocument } = await import('pdf-lib')
+                  const doc = await PDFDocument.load(buf, { updateMetadata: false })
+                  const t0 = (doc as any).getTitle?.() || ''
+                  const a0 = (doc as any).getAuthor?.() || ''
+                  const s0 = (doc as any).getSubject?.() || ''
+                  const k0 = (doc as any).getKeywords?.() || ''
+                  setMetaTitle(String(t0||''))
+                  setMetaAuthor(String(a0||''))
+                  setMetaSubject(String(s0||''))
+                  setMetaKeywords(Array.isArray(k0) ? k0.join(', ') : String(k0||''))
+                }catch{}
+              }}>{t('right.meta.load_from_doc')}</button>
+              <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ setMetaTitle(''); setMetaAuthor(''); setMetaSubject(''); setMetaKeywords('') }}>{t('right.meta.clear')}</button>
+            </div>
+            <div className="text-xs text-slate-400">{t('right.meta.note_apply_on_export')}</div>
+          </div>
+        </section>
+        <section className="p-3 bg-gray-700 rounded">
+          <h3 className="font-semibold mb-2">{t('right.lw.title')}</h3>
+          <div className="flex flex-wrap gap-2 mb-2 text-xs">
+            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ applyPreset('quality') }}>{t('right.lw.preset.quality')}</button>
+            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ applyPreset('size') }}>{t('right.lw.preset.size')}</button>
+          </div>
+          <div className="text-xs text-slate-400 mb-2">{t('right.lw.current', { name: displayPreset === 'quality' ? t('right.lw.preset_name.quality') : displayPreset === 'size' ? t('right.lw.preset_name.size') : t('right.lw.preset_name.custom') })}</div>
+          <div className="text-xs text-slate-300 mb-1">{t('right.lw.quality', { value: lwQuality, preset: displayPreset })}</div>
+          <input type="range" min={10} max={100} value={lwQuality} onChange={e=>{ setLwQuality(parseInt(e.target.value)) }} className="w-full" aria-label="品質" />
+          <div className="flex items-center gap-2 mt-2 text-sm">
+            <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='hybrid'} onChange={()=>setLwMode('hybrid')} /> {t('right.lw.mode.hybrid')}</label>
+            <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='raster_all'} onChange={()=>setLwMode('raster_all')} /> {t('right.lw.mode.raster_all')}</label>
+          </div>
+          <div className="mt-2 text-xs text-slate-300">{t('right.lw.long_edge')} <input className="w-24 bg-gray-600 rounded px-1" type="number" min={512} max={4096} value={lwLongEdge} onChange={e=>{ setLwLongEdge(parseInt(e.target.value||'0')||2048) }} /></div>
+          <button className="mt-3 w-full px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded" onClick={async ()=>{
+            if (!pages.length) return
+            const suggested = `${firstBaseName(files, pages)}-compressed-${tsStamp(new Date())}.pdf`
+            try{
+              const ok = window.confirm(t('right.lw.warn_maybe_no_gain') as string)
+              if (!ok) return
+              const handle = await prepareSaveHandle(suggested)
+              exp.start(pages.length, t('right.lw.run') as string)
+              const q = sliderToJpegQ(lwQuality)
+              await exportLightweightHybrid(pages as any, files as any, {
+                filename: suggested,
+                handle,
+                clean,
+                longEdgePx: lwLongEdge,
+                quality: q,
+                mode: lwMode,
+                meta: { title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords },
+                onPage: (d,t)=>exp.onPage(d,t),
+                shouldCancel: ()=>useExport.getState().cancel
+              })
+              exp.finish()
+            }catch(e: any){
+              if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
+              console.error(e)
+              if (String((e as any)?.message) !== 'CANCELLED') alert(String((t('error.export_failed') as string)))
+              exp.finish()
+            }
+          }}>{t('right.lw.run')}</button>
+        </section>
+      </div>
+    </aside>
+  )
+}

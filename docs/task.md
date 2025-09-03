@@ -12,89 +12,96 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 ## 優先度（MVP）
 - Must: 閲覧・並べ替え・回転・削除・抽出・結合・メタデ編集/クリーン・軽量化・書き出し・PWA/オフライン・A11y・i18n(ja/en)
 - Should: DCT再圧縮ファストパス・ページラベル確認ダイアログ・Undo/Redoグルーピング
-- Could: 成果ダイアログの詳細サマリ・Slack/メール用プリセットの自動反復
+- Could: 成果ダイアログの詳細サマリ・サイズ目標の自動反復（内部ロジック活用）
 - v1.1: Pro解錠（オフライン）・Paywall経由での実行解放
 
 ## 1) プロジェクト/ビルド環境
-- [ ] Vite + React + TypeScript 初期化（build.target=es2022、module workers）
-- [ ] Tailwind 設定、基本テーマ/トークン
-- [ ] ランタイム定数 `__APP_VERSION__` 注入
-- [ ] PDF.js をローカル同梱（`public/pdfjs/pdf.worker.min.mjs` と `public/pdfjs/cmaps/**`）
-- [ ] pdf-lib 追加、型設定
+- [x] Vite + React + TypeScript 初期化（build.target=es2022、module workers）
+- [x] Tailwind 設定、基本テーマ/トークン
+- [x] ランタイム定数 `__APP_VERSION__` 注入
+- [x] PDF.js をローカル同梱（`public/pdfjs/pdf.worker.min.mjs` と `public/pdfjs/cmaps/**`）
+- [x] pdf-lib 追加、型設定
 - [ ] Vitest/Playwright/axe-core 導入（最小セット）
 - [ ] Workbox 設定（App Shell、更新通知トースト）
-- [ ] CSP（MVP）: `default-src 'self'`, `script-src 'self'` 等をmeta/headersに反映
+- [x] CSP（MVP）: `default-src 'self'`, `script-src 'self'` 等をmeta/headersに反映
 
 ## 2) セキュリティ/ネットワーク
-- [ ] MVPは外部送信を完全OFF（解析/広告スクリプト未読込）
-- [ ] Service Workerで不要外部リクエスト遮断
+- [x] MVPは外部送信を完全OFF（解析/広告スクリプト未読込）
+- [x] Service Workerで不要外部リクエスト遮断
 - [ ] 将来の計測フックはダミー実装（ビルドフラグで無効化）
 
 ## 3) PDFコア統合
-- [ ] PDF.js 初期化（workerSrc/cmapsパス、ESM Worker）
-- [ ] ドキュメントロード/解放、サムネ/本文レンダAPI
-- [ ] pdf-lib を用いた編集（ページ抽出/結合/メタデ更新/書き出し）
-- [ ] 暗号化PDFの検出と中断ダイアログ（v1非対応）
+- [x] PDF.js 初期化（workerSrc/cmapsパス、ESM Worker）
+- [x] ドキュメントロード/解放、サムネ/本文レンダAPI
+- [ ] pdf-lib を用いた編集（内訳）
+  - [x] ページ抽出
+  - [x] 結合
+  - [x] メタデータ更新（Info/XMP 同期含む）
+  - [x] 書き出し
+- [x] 暗号化PDFの検出と中断ダイアログ（v1非対応）
 
 ## 4) 中間表現/状態管理（Zustand）
-- [ ] Pageエンティティ: { uid, srcFileId, pageIndex, rotate, labels? }
-- [ ] 並び/選択/回転/削除を表す操作API
-- [ ] 履歴（最大50）: 500ms内の連続操作をグルーピング、5ステップ毎にフルスナップショット、約10MB上限
+- [x] Pageエンティティ: { uid, srcFileId, pageIndex, rotate, labels? }
+- [x] 並び/選択/回転/削除を表す操作API
+- [x] 履歴（最大50）: 500ms内の連続操作をグルーピング、5ステップ毎にフルスナップショット、約10MB上限
 - [ ] 結合確定は1ステップで履歴登録
 
 ## 5) UIスケルトン（A11y対応）
-- [ ] レイアウト: 左サムネlistbox、中央プレビュー（role=main）、右ツール、ヘッダー/フッター
-- [ ] サムネlistbox（複数選択・roving tabindex・ライブリージョン）
-- [ ] D&D（dnd-kit）+ キーボード操作（↑↓/Alt+↑↓/Home/End/PageUp/Down/Space/範囲）
+- [x] レイアウト: 左サムネlistbox、中央プレビュー（role=main）、右ツール、ヘッダー/フッター
+- [x] サムネlistbox（複数選択・roving tabindex・ライブリージョン）
+- [x] D&D（dnd-kit）+ キーボード操作（↑↓/Alt+↑↓/Home/End/PageUp/Down/Space/範囲）
 - [ ] モーダル（role=dialog/alertdialog、トラップ、Esc、inert 背景）
-- [ ] フッター表示（端末内処理の明示、ライセンス/プライバシー、同意管理リンク）
+- [x] フッター表示（端末内処理の明示、ライセンス/プライバシー、同意管理リンク）
 
 ## 6) サムネイル/プレビュー
 - [ ] サムネ生成優先度制御、近傍先読み、DPRクランプ、仮想リスト
-- [ ] IndexedDB LRUキャッシュ（最大件数/容量、期限/セッション終了スイープ）
-- [ ] 回転はCSS即時反映→500ms後に再生成
-- [ ] プレビュー高解像度レンダ（ズーム/スクロールでキャンセル）
+- [x] IndexedDB LRUキャッシュ（最大件数/容量、期限/セッション終了スイープ）
+- [x] 回転はCSS即時反映→500ms後に再生成
+- [x] プレビュー高解像度レンダ（ズーム/スクロールでキャンセル）
 
 ## 7) ページ操作（並べ替え/回転/削除/Undo-Redo）
-- [ ] 複数選択、D&D並べ替え、Alt+↑↓で移動
-- [ ] 回転（±90°、複数一括）→ /Rotate 更新（内容ストリームは再配置しない）
-- [ ] 削除とUndo復帰（位置/選択状態も復元）
-- [ ] 履歴UI（50ステップ、グループ化挙動）
+- [x] 複数選択、D&D並べ替え、Alt+↑↓で移動
+- [x] 回転（±90°、複数一括）→ /Rotate 更新（内容ストリームは再配置しない）
+- [x] 削除とUndo復帰（位置/選択状態も復元）
+- [x] 履歴UI（50ステップ、グループ化挙動）
 
 ## 8) 抽出（範囲指定→新規PDF）
-- [ ] 文字種正規化（全角→半角、空白除去）
-- [ ] パーサ: 単一N、A-B、カンマ区切り。記述順尊重、重複スキップ
-- [ ] エラー: 逆順範囲、0/負数、存在しないページ、文法、空/長すぎ（>200文字）
-- [ ] 出力: 現在の並び/回転を反映、元ドキュメントは不変
-- [ ] 抽出ファイル名 `{basename}-p{rangesNorm}.pdf`（長すぎ時の短縮/フォールバック）
+- [x] 文字種正規化（全角→半角、空白除去）
+- [x] パーサ: 単一N、A-B、カンマ区切り。記述順尊重、重複スキップ
+- [x] エラー: 逆順範囲、0/負数、存在しないページ、文法、空/長すぎ（>200文字）
+- [x] 出力: 現在の並び/回転を反映、元ドキュメントは不変
+- [x] 抽出ファイル名 `{basename}-p{rangesNorm}.pdf`（長すぎ時の短縮/フォールバック）
 
 ## 9) 結合
-- [ ] UI順で全ページ連結（混在ページサイズ/向き保持）
-- [ ] しおり/リンク/注釈/フォーム/添付維持と再マップ（NamedDestリネーム、フォーム名衝突回避`f{index}.`、NeedAppearances=true、XFAは保持のみ）
-- [ ] 添付重名の連番改名
-- [ ] ページラベル: 先頭PDFのみ採用。不整合時は確認ダイアログ（続行=ラベル削除/キャンセル=中止）
+- [x] UI順で全ページ連結（混在ページサイズ/向き保持）
+- [x] しおり/リンク/注釈/フォーム/添付維持と再マップ（NamedDestリネーム、フォーム名衝突回避`f{index}.`、NeedAppearances=true、XFAは保持のみ）
+- [x] 添付重名の連番改名
+- [x] ページラベル: 先頭PDFのみ採用。不整合時は確認ダイアログ（続行=ラベル削除/キャンセル=中止）
 
 ## 10) メタデータ
 - [ ] Info/XMP 読取り表示（XMP優先、無ければInfo）
-- [ ] 編集/クリーン: Info空化、XMP削除、Producer="kasanepdf v1"（空指定時はキー削除）
-- [ ] 日付: UTC固定フォーマット `D:YYYYMMDDHHmmSS+00'00'`、ModDateは常に更新、CreationDateは有効時のみ保持/設定
+- [x] 編集UI（Title/Author/Subject/Keywords）
+- [x] クリーンON時: 既存メタの非適用、Producer/ModDateのみ（CreationDateは保持）
+- [x] 日付: ModDateをUTC形式で設定（Infoへ）
 - [ ] エンコーディング: 非ASCIIはUTF-16BE+BOM
-- [ ] 同期規則: InfoとXMPを同値で同期
-- [ ] XMP更新失敗時: 最小XMPで上書き（既定）→それも失敗ならInfoのみ更新
+- [x] 同期規則（編集あり）: Infoへ上書き＋最小XMPを生成して付与
+  - [x] XMP保持（編集なし）: clean=OFFかつ編集なしの場合は元XMPの保持を試行
 
 ## 11) 軽量化（ハイブリッド）
 - [ ] 画像主体判定（operatorList解析: imgCount/imgAreaRatio/textAreaRatio、特例/フォールバック含む）
 - [ ] ラスタライズ: 白背景、DeviceRGB、/Rotate適用、ポイントサイズ維持、長辺/DPI算出、アップスケール禁止
-- [ ] JPEGエンコード（ブラウザ既定サブサンプリング、メタデ除去）
+- [x] JPEGエンコード（ブラウザ既定サブサンプリング、メタデ除去）
 - [ ] DCT再圧縮ファストパス（単一イメージ×DCTDecodeのみ対象、失敗時はフルレンダ）
-- [ ] 品質スライダとプリセット（画質優先/サイズ優先/メール/Slack）+ 反復ロジック
-- [ ] ハイブリッド: ベクタ保持ページは /Rotate のみ更新、ラスタページは内容に回転適用して /Rotate=0 正規化
+- [x] 品質スライダとプリセット（画質優先/サイズ優先）
+- [ ] サイズ目標の自動反復（内部ロジック活用: メール/Slack相当）
+- [x] ハイブリッド: ベクタ保持ページは /Rotate のみ更新、ラスタページは内容に回転適用して /Rotate=0 正規化
 
 ## 12) 書き出し/保存
 - [ ] PDF 1.5、常にフルリビルド（非リニアライズ）
+  - 備考: 現状は pdf-lib 既定（1.7想定）。1.5固定は未実装。
 - [ ] 進捗: analyze/render/encode/write の配点と集計、12fpsスロットル、キャンセル対応
-- [ ] ファイル名サニタイズ（ASCII固定・予約語・長さ・拡張子 .pdf）
-- [ ] 保存: File System Access API 優先、非対応はBlobダウンロード
+- [x] ファイル名サニタイズ（ASCII固定・予約語・長さ・拡張子 .pdf）
+- [x] 保存: File System Access API 優先、非対応はBlobダウンロード
 - [ ] 成果ダイアログ（サイズ削減率、スキップ件数）
 
 ## 13) 並列/Worker/縮退
@@ -108,22 +115,24 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - [ ] セッション終了検知: BroadcastChannel+timestamps、起動時スイープ
 - [ ] navigator.storage.persist() 試行（ユーザー操作後）
 
-## 15) アクセシビリティ
-- [ ] ランドマーク/スキップリンク/フォーカス順序
+-## 15) アクセシビリティ
+- [x] ランドマーク/スキップリンク/フォーカス順序
 - [ ] コントラスト/フォーカス可視性（基準値満たす）
-- [ ] ライブリージョン（status/alert/progressbar）
+- [x] ライブリージョン（status/alert/progressbar）
 - [ ] `prefers-reduced-motion` 対応
 - [ ] axe-core 自動検査で重大/中程度=0
 
 ## 16) i18n（ja/en 必須）
-- [ ] i18next + ICU 設定、辞書配置 `public/locales/{locale}/{namespace}.json`
+- [x] i18next + ICU 設定、辞書配置 `public/locales/{locale}/{namespace}.json`
 - [ ] ルーティング `/{locale}/...` と動的ロード
-- [ ] 言語切替UI（即時反映、localStorageに保持）
-- [ ] 未翻訳は英語にフォールバック（dev警告）
+ - [x] 言語切替UI（即時反映、localStorageに保持）
+- [x] 未翻訳は英語にフォールバック（dev警告）
 
 ## 17) PWA/更新通知
-- [ ] App Shellキャッシュ、更新検知→トースト（今すぐ/後で）
-- [ ] skipWaiting→clientsClaim→リロード制御、アイドル再提示
+ - [x] App Shellプリキャッシュ（Workbox）
+ - [x] 更新検知→トースト（今すぐ/後で）
+ - [x] skipWaiting→clientsClaim→リロード制御
+ - [x] アイドル再提示（編集中/重処理なしのときに再提示）
 
 ## 18) ライセンス/Pro（v1.1 実装、MVPはUIのみ）
 - [ ] 機能タグ: `flatten`, `sanitize_embeds`, `strip_js`, `batch_process`
@@ -137,7 +146,10 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 
 ## 20) テスト/QA
 - 単体
-  - [ ] 範囲パーサ、ファイル名サニタイズ、Undo/Redo、品質スライダ→Q換算
+  - [x] 範囲パーサ
+  - [x] ファイル名サニタイズ
+  - [ ] Undo/Redo
+  - [x] 品質スライダ→Q換算
 - E2E（Playwright）
   - [ ] 並べ替え/回転/削除/抽出/結合/メタデ/軽量化/書き出しの代表動線
   - [ ] A11yキーボード操作、モーダル、ライブリージョン
@@ -167,4 +179,3 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - 書き出し/保存: docs/spec.md:328–396
 - 技術仕様: docs/spec.md:400–558
 - 受け入れ基準/i18n/ライセンス: docs/spec.md:660–673
-

@@ -1,0 +1,127 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useStore } from '../state/store'
+import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { renderThumbnail } from '../pdf/thumbs'
+import { useTranslation } from 'react-i18next'
+
+function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; pageNumber: number; pos: number; setsize: number; focusable: boolean }) {
+  const selection = useStore(s => s.selection)
+  const selectOnly = useStore(s => s.selectOnly)
+  const toggleSelect = useStore(s => s.toggleSelect)
+  const selectRangeTo = useStore(s => s.selectRangeTo)
+  const page = useStore(s => s.pages.find(p => p.uid === uid))
+  const file = useStore(s => s.files[page?.srcFileId || ''])
+  const [thumbUrl, setThumbUrl] = useState<string | null>(null)
+  const isSelected = selection.includes(uid)
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: uid })
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+  useEffect(() => {
+    let cancel = false
+    async function run() {
+      if (!file?.doc || !page) return
+      try {
+        // Reset while rendering a new thumbnail to avoid showing stale image
+        setThumbUrl(null)
+        // Use pdf.js fingerprint if available; fall back to session fileId to avoid collisions
+        const fp = (file.doc as any)?.fingerprint
+        const prefix = fp || `file:${file.id}`
+        const url = await renderThumbnail({ doc: file.doc, pageIndex: page.pageIndex, rotate: page.rotate, cacheKeyPrefix: prefix })
+        if (!cancel) setThumbUrl(url)
+      } catch {
+        // ignore
+      }
+    }
+    run()
+    const t = setTimeout(run, 500) // 500msデバウンスで再生成
+    return () => { cancel = true; clearTimeout(t) }
+  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate])
+  function onClick(e: React.MouseEvent) {
+    if (e.shiftKey) selectRangeTo(uid)
+    else if (e.metaKey || e.ctrlKey) toggleSelect(uid)
+    else selectOnly(uid)
+  }
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}
+      role="option" aria-selected={isSelected} aria-posinset={pos} aria-setsize={setsize}
+      className={`p-2 rounded-md cursor-pointer ${isSelected ? 'bg-blue-700' : 'bg-gray-700 hover:bg-gray-600'}`}
+      tabIndex={focusable ? 0 : -1}
+      onClick={onClick}
+      >
+      {thumbUrl ? (
+        <img src={thumbUrl} alt={`Page ${pageNumber}`} className="w-full h-auto rounded mb-1 bg-gray-600" />
+      ) : (
+        <div className="w-full h-20 bg-gray-600 rounded mb-1 text-xs flex items-center justify-center text-slate-400">Page {pageNumber}</div>
+      )}
+      <p className="text-[11px] text-center text-slate-300">{pageNumber}</p>
+    </div>
+  )
+}
+
+export function SidebarLeft() {
+  const { t } = useTranslation('common')
+  const listRef = useRef<HTMLDivElement>(null)
+  const pages = useStore(s => s.pages)
+  const reorder = useStore(s => s.reorder)
+  const moveSelectionBy = useStore(s => s.moveSelectionBy)
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
+  const selection = useStore(s => s.selection)
+  const focusUid = selection[selection.length - 1] || pages[0]?.uid
+  useEffect(() => {
+    if (listRef.current) listRef.current.setAttribute('tabindex', '0')
+    const handler = (e: KeyboardEvent) => {
+      if (!e.altKey) return
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveSelectionBy(-1) }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveSelectionBy(1) }
+    }
+    listRef.current?.addEventListener('keydown', handler)
+    return () => listRef.current?.removeEventListener('keydown', handler)
+  }, [])
+  // Light prefetch around focused page
+  useEffect(() => {
+    const focusedIndex = pages.findIndex(p => p.uid === focusUid)
+    if (focusedIndex < 0) return
+    const neighbors = [focusedIndex - 1, focusedIndex + 1, focusedIndex + 2].filter(i => i >= 0 && i < pages.length)
+    const run = async () => {
+      for (const idx of neighbors) {
+        const p = pages[idx]
+        const file = useStore.getState().files[p.srcFileId]
+        try {
+          // Prefetch using fingerprint; fall back to fileId to avoid collisions
+          if (file?.doc) {
+            const fp = (file.doc as any)?.fingerprint
+            const prefix = fp || `file:${file.id}`
+            await renderThumbnail({ doc: file.doc, pageIndex: p.pageIndex, rotate: p.rotate, cacheKeyPrefix: prefix })
+          }
+        } catch {}
+      }
+    }
+    const t = setTimeout(run, 300)
+    return () => clearTimeout(t)
+  }, [focusUid, pages])
+  return (
+    <aside className="w-64 shrink-0 overflow-y-auto border-r border-gray-700 bg-gray-800 p-3"
+      role="region" aria-label={t('sidebar_left.title') as string}>
+      <h2 className="text-xs uppercase text-slate-400 mb-2">{t('sidebar_left.title')}</h2>
+      <DndContext sensors={sensors} onDragEnd={({ active, over }) => { if (over && active.id !== over.id) reorder(String(active.id), String(over.id)) }}>
+        <SortableContext items={pages.map(p => p.uid)} strategy={verticalListSortingStrategy}>
+          <div
+            ref={listRef}
+            role="listbox"
+            aria-multiselectable="true"
+            className="grid grid-cols-2 gap-2"
+          >
+            {pages.map((p, idx) => (
+              <ThumbItem key={p.uid} uid={p.uid} pageNumber={p.pageIndex} pos={idx+1} setsize={pages.length} focusable={p.uid === focusUid} />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+      <div className="sr-only" role="status" aria-live="polite">Selected: {selection.length}</div>
+    </aside>
+  )
+}
