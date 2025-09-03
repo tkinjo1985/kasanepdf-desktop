@@ -14,11 +14,20 @@ declare global {
 }
 
 const ENABLED = String(import.meta.env.VITE_ENABLE_ANALYTICS || '').toLowerCase() === 'true'
-const GA_ID = (import.meta.env.VITE_GA_ID as string) || 'G-043WKN8C5S'
+const DEBUG = String(import.meta.env.VITE_GA_DEBUG || '').toLowerCase() === 'true'
+const GA_ID = (import.meta.env.VITE_GA_ID as string) || ''
 
 export function initAnalytics() {
-  if (!ENABLED) return
-  if (!GA_ID) return
+  if (!ENABLED) {
+    // eslint-disable-next-line no-console
+    console.debug('[analytics] disabled (set VITE_ENABLE_ANALYTICS=true to enable)')
+    return
+  }
+  if (!GA_ID) {
+    // eslint-disable-next-line no-console
+    console.warn('[analytics] GA measurement ID missing (set VITE_GA_ID=G-XXXXXXXXXX)')
+    return
+  }
 
   // Avoid double-initialization
   if (window.gtag) return
@@ -35,7 +44,7 @@ export function initAnalytics() {
     window.dataLayer.push(arguments)
   }
   window.gtag('js', new Date())
-  window.gtag('config', GA_ID)
+  window.gtag('config', GA_ID, { debug_mode: DEBUG })
 }
 
 // Auto-init as a side effect of import

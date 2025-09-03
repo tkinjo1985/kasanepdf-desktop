@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
 import { loadPdf } from '../pdf/pdfLoader'
+import { navigateToLocale, type Locale } from '../i18n'
 
 let fileCounter = 0
 
@@ -53,8 +54,10 @@ export function Header() {
   }
 
   function switchLang(lang: 'ja'|'en') {
-    localStorage.setItem('locale', lang)
+    try { localStorage.setItem('locale', lang) } catch {}
     i18n.changeLanguage(lang)
+    // Update URL prefix and push state
+    navigateToLocale(lang as Locale)
   }
 
   return (
