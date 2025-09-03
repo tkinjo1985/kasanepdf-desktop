@@ -61,6 +61,8 @@
   "preview.zoom_in": "Zoom in",
   "preview.zoom_out": "Zoom out",
   "preview.load_prompt": "Please load a PDF",
+  "preview.prev_page": "Previous page",
+  "preview.next_page": "Next page",
 
   "lang.ja": "日本語",
   "lang.en": "English",

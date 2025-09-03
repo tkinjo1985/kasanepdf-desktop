@@ -8,9 +8,13 @@ export function Preview() {
   const pages = useStore(s => s.pages)
   const selection = useStore(s => s.selection)
   const files = useStore(s => s.files)
+  const selectOnly = useStore(s => s.selectOnly)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [zoom, setZoom] = useState(1)
   const current = pages.find(p => selection.includes(p.uid)) ?? pages[0]
+  const ids = pages.map(p => p.uid)
+  const curUid = selection[selection.length - 1] || ids[0]
+  const curIndex = Math.max(0, ids.indexOf(curUid))
 
   useEffect(() => {
     let cancelled = false
@@ -35,16 +39,56 @@ export function Preview() {
     return () => { cancelled = true }
   }, [current?.uid, current?.rotate, zoom, files])
 
+  // PageUp/PageDown で1ページ送り（連続スクロールではなく、選択ページを変更）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const tag = (target?.tagName || '').toLowerCase()
+      const isTyping = tag === 'input' || tag === 'textarea' || (target as any)?.isContentEditable
+      if (isTyping) return
+      if (!pages.length) return
+      const move = (delta: number) => {
+        const state = useStore.getState()
+        const ids = state.pages.map(p => p.uid)
+        const focusUid = state.selection[state.selection.length - 1] || ids[0]
+        const idx = Math.max(0, ids.indexOf(focusUid))
+        const next = Math.max(0, Math.min(ids.length - 1, idx + delta))
+        if (next !== idx) selectOnly(ids[next])
+      }
+      if (e.key === 'PageDown') { e.preventDefault(); move(1) }
+      else if (e.key === 'PageUp') { e.preventDefault(); move(-1) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [pages.length, selectOnly])
+
   return (
-    <section className="flex-1 min-h-0 overflow-hidden p-6 bg-gray-900" role="main" aria-label="PDF Preview">
+    <section className="relative flex-1 min-h-0 overflow-hidden p-6 bg-gray-900" role="main" aria-label="PDF Preview">
       <div className="h-full w-full flex items-center justify-center">
         <div className="bg-gray-800 rounded-lg min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center border border-gray-700 p-3">
           {current ? <canvas ref={canvasRef} /> : <p className="text-slate-400">{t('preview.load_prompt')}</p>}
-          <div className="mt-3 flex items-center gap-3 text-slate-400">
-            <button className="p-2 rounded-full hover:bg-gray-700" aria-label={t('preview.zoom_in') as string} onClick={() => setZoom(z => Math.min(3, z + 0.1))}>＋</button>
-            <span>{Math.round(zoom * 100)}%</span>
-            <button className="p-2 rounded-full hover:bg-gray-700" aria-label={t('preview.zoom_out') as string} onClick={() => setZoom(z => Math.max(0.2, z - 0.1))}>−</button>
-          </div>
+        </div>
+      </div>
+      <div className="absolute bottom-4 right-4 z-10 flex flex-col items-center gap-2">
+        <div className="flex items-center gap-3 text-slate-200 bg-gray-800/90 border border-gray-700 rounded-full px-3 py-1 shadow">
+          <button
+            className={`px-2 py-1 rounded ${curIndex>0 ? 'hover:bg-gray-700' : 'opacity-50 cursor-not-allowed'}`}
+            aria-label={t('preview.prev_page') as string}
+            disabled={curIndex===0}
+            onClick={()=>{ if (curIndex>0) selectOnly(ids[curIndex-1]) }}
+          >⟨</button>
+          <span className="text-sm select-none">{curIndex+1} / {pages.length}</span>
+          <button
+            className={`px-2 py-1 rounded ${curIndex<pages.length-1 ? 'hover:bg-gray-700' : 'opacity-50 cursor-not-allowed'}`}
+            aria-label={t('preview.next_page') as string}
+            disabled={curIndex>=pages.length-1}
+            onClick={()=>{ if (curIndex<pages.length-1) selectOnly(ids[curIndex+1]) }}
+          >⟩</button>
+        </div>
+        <div className="flex items-center gap-3 text-slate-200 bg-gray-800/90 border border-gray-700 rounded-full px-3 py-1 shadow">
+          <button className="p-2 rounded-full hover:bg-gray-700" aria-label={t('preview.zoom_in') as string} onClick={() => setZoom(z => Math.min(3, z + 0.1))}>＋</button>
+          <span className="text-sm w-12 text-center select-none">{Math.round(zoom * 100)}%</span>
+          <button className="p-2 rounded-full hover:bg-gray-700" aria-label={t('preview.zoom_out') as string} onClick={() => setZoom(z => Math.max(0.2, z - 0.1))}>−</button>
         </div>
       </div>
     </section>

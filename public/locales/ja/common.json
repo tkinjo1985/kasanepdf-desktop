@@ -67,6 +67,8 @@
   "preview.zoom_in": "ズームイン",
   "preview.zoom_out": "ズームアウト",
   "preview.load_prompt": "PDFを読み込んでください",
+  "preview.prev_page": "前のページ",
+  "preview.next_page": "次のページ",
 
   "lang.ja": "日本語",
   "lang.en": "English",
