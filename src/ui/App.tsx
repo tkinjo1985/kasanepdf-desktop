@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { PrivacyOverlay } from './PrivacyOverlay'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
+import { ExportResultDialog } from './ExportResultDialog'
 
 export function App() {
   const { t } = useTranslation('common')
@@ -44,6 +45,7 @@ export function App() {
         <div>{t('footer.local_only')}</div>
       </footer>
       <ExportOverlay />
+  <ExportResultDialog />
       <UpdateToast />
       <Toast />
   <HelpOverlay open={helpOpen} onClose={()=>setHelpOpen(false)} />

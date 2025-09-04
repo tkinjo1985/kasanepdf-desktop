@@ -114,7 +114,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - [ ] 進捗: analyze/render/encode/write の配点と集計、12fpsスロットル
 - [x] ファイル名サニタイズ（ASCII固定・予約語・長さ・拡張子 .pdf）
 - [x] 保存: File System Access API 優先、非対応はBlobダウンロード
-- [ ] 成果ダイアログ（サイズ削減率、スキップ件数）
+- [x] 成果ダイアログ（サイズ削減率、スキップ件数）
 
 ## 13) 並列/Worker/縮退
 - [ ] Worker分離、進捗/キャンセル/縮退イベント設計

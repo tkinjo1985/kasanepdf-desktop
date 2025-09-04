@@ -8,6 +8,7 @@ import { useExport } from '../state/export'
 import { useToast } from '../state/toast'
 import { PaywallOverlay } from './PaywallOverlay'
 import { sliderToJpegQ } from '../utils/quality'
+import { useExportResult } from '../state/exportResult'
 
 export function SidebarRight() {
   const { t, i18n } = useTranslation('common')
@@ -33,6 +34,17 @@ export function SidebarRight() {
   const [metaKeywords, setMetaKeywords] = useState('')
   const [metaLoading, setMetaLoading] = useState(false)
   const exp = useExport()
+  const showResult = useExportResult(s => s.show)
+  const baseBytesAll = useMemo(() => {
+    // 現在のページに含まれるファイルの合計サイズ（重複ファイルは一度だけ）
+    const seen = new Set<string>()
+    let sum = 0
+    for (const p of pages) {
+      const fid = p.srcFileId
+      if (!seen.has(fid)) { seen.add(fid); const f = files[fid]; if (f) sum += f.data.byteLength }
+    }
+    return sum
+  }, [pages, files])
   // 参考: 値から推測する関数（未使用）
   const inferPreset = (L:number,Q:number,mode:typeof lwMode) => {
     if (mode !== 'hybrid') return 'custom'
@@ -49,7 +61,7 @@ export function SidebarRight() {
 
   // 現在値からの推定プリセット（表示用・同期崩れ防止）
   const displayPreset = useMemo(() => inferPreset(lwLongEdge, lwQuality, lwMode), [lwLongEdge, lwQuality, lwMode])
-  function firstBaseName(files: typeof files, pages: typeof pages) {
+  function firstBaseName(files: any, pages: any) {
     const fid = pages[0]?.srcFileId
     const name = (fid && files[fid]?.name) || 'document.pdf'
     return name.replace(/\.pdf$/i, '')
@@ -188,7 +200,7 @@ export function SidebarRight() {
             try {
               const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, '結合して書き出し')
-              await exportAllPages(pages as any, files as any, {
+              const res = await exportAllPages(pages as any, files as any, {
                 filename: suggested,
                 handle,
                 clean,
@@ -197,6 +209,7 @@ export function SidebarRight() {
                 shouldCancel: () => useExport.getState().cancel,
               })
               exp.finish()
+              showResult({ filename: res.filename, outBytes: res.outBytes, baseBytes: baseBytesAll, attempted: res.attempted, added: res.added })
             } catch (e: any) {
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
@@ -218,7 +231,7 @@ export function SidebarRight() {
             try {
               const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, t('right.export.all') as string)
-              await exportAllPages(pages as any, files as any, {
+              const res = await exportAllPages(pages as any, files as any, {
                 filename: suggested,
                 handle,
                 clean,
@@ -227,6 +240,7 @@ export function SidebarRight() {
                 shouldCancel: () => useExport.getState().cancel,
               })
               exp.finish()
+              showResult({ filename: res.filename, outBytes: res.outBytes, baseBytes: baseBytesAll, attempted: res.attempted, added: res.added })
             } catch (e: any) {
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
@@ -242,7 +256,7 @@ export function SidebarRight() {
             {parsed == null ? null : parsed.ok ? (
               <span className="text-slate-300">{t('right.extract.target', { count: parsed.pages.length, norm: parsed.norm || '—' })}</span>
             ) : (
-              <span className="text-red-300">{t('right.extract.error', { message: parsed.message })}</span>
+              <span className="text-red-300">{t('right.extract.error', { message: (parsed as any).message })}</span>
             )}
           </div>
           <button disabled={!canExport} className={`mt-2 w-full px-2 py-1 rounded ${canExport ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 cursor-not-allowed'}`} onClick={async () => {
@@ -251,7 +265,7 @@ export function SidebarRight() {
             try {
               const handle = await prepareSaveHandle(suggested)
               exp.start(parsed.pages.length, t('right.extract.run') as string)
-              await exportExtracted(pages as any, parsed.pages, files as any, {
+              const res = await exportExtracted(pages as any, parsed.pages, files as any, {
                 filename: suggested,
                 handle,
                 clean,
@@ -260,6 +274,16 @@ export function SidebarRight() {
                 shouldCancel: () => useExport.getState().cancel,
               })
               exp.finish()
+              // 抽出は対象ファイル合計サイズを再計算
+              const seen = new Set<string>()
+              let sum = 0
+              for (const idx of (parsed.pages || [])) {
+                const item = pages[idx - 1]
+                if (!item) continue
+                const fid = item.srcFileId
+                if (!seen.has(fid)) { seen.add(fid); const f = files[fid]; if (f) sum += f.data.byteLength }
+              }
+              showResult({ filename: res.filename, outBytes: res.outBytes, baseBytes: sum, attempted: res.attempted, added: res.added })
             } catch (e: any) {
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)
@@ -291,7 +315,7 @@ export function SidebarRight() {
               const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, t('right.lw.run') as string)
               const q = sliderToJpegQ(lwQuality)
-              await exportLightweightHybrid(pages as any, files as any, {
+              const res = await exportLightweightHybrid(pages as any, files as any, {
                 filename: suggested,
                 handle,
                 clean,
@@ -303,6 +327,7 @@ export function SidebarRight() {
                 shouldCancel: ()=>useExport.getState().cancel
               })
               exp.finish()
+              showResult({ filename: res.filename, outBytes: res.outBytes, baseBytes: baseBytesAll, attempted: res.attempted, added: res.added })
             }catch(e: any){
               if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
               console.error(e)

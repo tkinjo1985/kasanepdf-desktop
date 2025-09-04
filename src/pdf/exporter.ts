@@ -8,7 +8,7 @@ export async function exportExtracted(
   indices1based: number[],
   files: Record<string, { id: string; name: string; data: Uint8Array }>,
   opts?: { filename?: string, handle?: any, clean?: boolean, meta?: { title?: string; author?: string; subject?: string; keywords?: string }, onPage?: (done: number, total: number) => void, shouldCancel?: () => boolean }
-) {
+) : Promise<{ outBytes: number; attempted: number; added: number; filename: string }> {
   const out = await PDFDocument.create()
   out.setProducer('kasanepdf v1')
   const now = new Date()
@@ -90,13 +90,14 @@ export async function exportExtracted(
   const bytes = await out.save({ useObjectStreams: true })
   const fname = (opts?.filename ?? 'document-edited.pdf').replace(/\.pdf$/i, '') + '.pdf'
   await saveBytes(bytes, fname, opts?.handle)
+  return { outBytes: bytes.byteLength, attempted: total, added, filename: fname }
 }
 
 export async function exportAllPages(
   currentPages: PageItem[],
   files: Record<string, { id: string; name: string; data: Uint8Array }>,
   opts?: { filename?: string, handle?: any, clean?: boolean, meta?: { title?: string; author?: string; subject?: string; keywords?: string }, onPage?: (done: number, total: number) => void, shouldCancel?: () => boolean }
-) {
+) : Promise<{ outBytes: number; attempted: number; added: number; filename: string }> {
   const out = await PDFDocument.create()
   // Metadata (Producer and dates)
   out.setProducer('kasanepdf v1')
@@ -214,6 +215,7 @@ export async function exportAllPages(
   const bytes = await out.save({ useObjectStreams: true })
   const fname = (opts?.filename ?? 'document-edited.pdf').replace(/\.pdf$/i, '') + '.pdf'
   await saveBytes(bytes, fname, opts?.handle)
+  return { outBytes: bytes.byteLength, attempted: total, added, filename: fname }
 }
 
 // Helpers for Named Destinations merge
@@ -234,6 +236,7 @@ function mergeNamedDestinations(
 
   for (const [fid, src] of srcDocs.entries()) {
     const srcCtx = src.context
+  // @ts-ignore
     const rootRef = srcCtx.trailer.get(PDFName.of('Root')) as any
     if (!rootRef) continue
     const catalog = srcCtx.lookup(rootRef, PDFDict) as PDFDict
@@ -288,6 +291,7 @@ function mergeNamedDestinations(
     // Build Dests dict
     const destsOut = ctx.obj({ Names: ctx.obj(flat) }) as any
     // Ensure catalog.Names exists
+  // @ts-ignore
     const outRoot = ctx.trailer.get(PDFName.of('Root')) as any
     const outCatalog = ctx.lookup(outRoot, PDFDict) as PDFDict
     let outNames = outCatalog.get(PDFName.of('Names')) as any
@@ -345,10 +349,11 @@ export async function exportLightweightHybrid(
     shouldCancel?: () => boolean
     meta?: { title?: string; author?: string; subject?: string; keywords?: string }
   }
-) {
+) : Promise<{ outBytes: number; attempted: number; added: number; filename: string }> {
   const bytes = await generateLightweightPdfBytes(currentPages, files, opts)
   const fname = (opts.filename ?? 'document-edited.pdf').replace(/\.pdf$/i, '') + '.pdf'
   await saveBytes(bytes, fname, opts.handle)
+  return { outBytes: bytes.byteLength, attempted: currentPages.length, added: currentPages.length, filename: fname }
 }
 
 export async function generateLightweightPdfBytes(

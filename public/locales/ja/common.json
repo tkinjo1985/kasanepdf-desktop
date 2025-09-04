@@ -1,6 +1,5 @@
 {
   "app.title": "kasanepdf",
-  "ui.add_file": "ファイル追加",
   "ui.preview": "PDFプレビュー",
   "tools.rotate_left": "回転 -90°",
   "tools.rotate_right": "回転 +90°",
@@ -63,6 +62,14 @@
   "overlay.export.title": "書き出し進捗",
   "overlay.export.message": "書き出し中",
   "overlay.cancel": "キャンセル",
+  "overlay.close": "閉じる",
+  "overlay.result.title": "書き出し結果",
+  "overlay.result.file": "ファイル名:",
+  "overlay.result.size_out": "出力サイズ:",
+  "overlay.result.size_in": "元サイズ:",
+  "overlay.result.reduction": "削減率: {{rate}}%",
+  "overlay.result.pages": "ページ:",
+  "overlay.result.skipped": "スキップ {{count}}件",
 
   "preview.zoom_in": "ズームイン",
   "preview.zoom_out": "ズームアウト",
