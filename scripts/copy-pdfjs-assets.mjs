@@ -27,11 +27,11 @@ function copyDir(srcDir, destDir) {
 
 try {
   const nodeModules = path.join(projectRoot, 'node_modules')
-  const pdfjsBuild = path.join(nodeModules, 'pdfjs-dist', 'build')
+  const pdfjsLegacyBuild = path.join(nodeModules, 'pdfjs-dist', 'legacy', 'build')
   const pdfjsCmaps = path.join(nodeModules, 'pdfjs-dist', 'cmaps')
   const publicRoot = path.join(projectRoot, 'public', 'pdfjs')
 
-  copyFile(path.join(pdfjsBuild, 'pdf.worker.min.mjs'), path.join(publicRoot, 'pdf.worker.min.mjs'))
+  copyFile(path.join(pdfjsLegacyBuild, 'pdf.worker.min.mjs'), path.join(publicRoot, 'pdf.worker.min.mjs'))
   copyDir(pdfjsCmaps, path.join(publicRoot, 'cmaps'))
   console.log('[copy-pdfjs-assets] copied worker and cmaps to public/pdfjs')
 } catch (e) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
-import * as pdfjs from 'pdfjs-dist/build/pdf.mjs'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { useTranslation } from 'react-i18next'
 import { loadPdf } from '../pdf/pdfLoader'
 

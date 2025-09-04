@@ -1,7 +1,7 @@
 import { PDFDocument, degrees, PDFName, PDFDict, PDFArray, PDFString, PDFNumber, PDFRef, PDFHexString } from 'pdf-lib'
 import type { PageItem } from '../state/store'
 import { saveBytes } from '../utils/saveFile'
-import * as pdfjs from 'pdfjs-dist/build/pdf.mjs'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 
 export async function exportExtracted(
   currentPages: PageItem[],
