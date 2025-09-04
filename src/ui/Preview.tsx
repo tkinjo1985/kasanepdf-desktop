@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import * as pdfjs from 'pdfjs-dist/build/pdf.mjs'
 import { useTranslation } from 'react-i18next'
+import { loadPdf } from '../pdf/pdfLoader'
+
+let fileCounter = 0
 
 export function Preview() {
   const { t } = useTranslation('common')
@@ -9,12 +12,51 @@ export function Preview() {
   const selection = useStore(s => s.selection)
   const files = useStore(s => s.files)
   const selectOnly = useStore(s => s.selectOnly)
+  const addPages = useStore(s => s.addPages)
+  const addFileRecord = useStore(s => s.addFileRecord)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const [zoom, setZoom] = useState(1)
   const current = pages.find(p => selection.includes(p.uid)) ?? pages[0]
   const ids = pages.map(p => p.uid)
   const curUid = selection[selection.length - 1] || ids[0]
   const curIndex = Math.max(0, ids.indexOf(curUid))
+
+  async function onFiles(files: FileList | null) {
+    if (!files) return
+    for (const file of Array.from(files)) {
+      try {
+        const buf = await file.arrayBuffer()
+        const pdfjsData = buf.slice(0)
+        const doc = await loadPdf(pdfjsData)
+        const fileId = `f${++fileCounter}`
+        const dataForPdfLib = new Uint8Array(buf)
+        let hasPageLabels = false
+        try {
+          const labels = await (doc as any).getPageLabels?.()
+          hasPageLabels = Array.isArray(labels) && labels.length === doc.numPages
+        } catch {}
+        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels })
+        const newPages = Array.from({ length: doc.numPages }).map((_, i) => ({
+          uid: `${fileId}:${i + 1}`,
+          srcFileId: fileId,
+          pageIndex: i + 1,
+          rotate: 0 as 0 | 90 | 180 | 270,
+        }))
+        addPages(newPages)
+        const hasSelection = useStore.getState().selection.length > 0
+        if (!hasSelection && newPages.length > 0) selectOnly(newPages[0].uid)
+      } catch (e: any) {
+        if (e?.code === 'PDF_ENCRYPTED_UNSUPPORTED') {
+          alert(t('error.encrypted_pdf_unsupported', { name: file.name }) as string)
+        } else {
+          console.error('PDF load error', e)
+          alert(t('error.pdf_open_failed', { name: file.name }) as string)
+        }
+      }
+    }
+    if (inputRef.current) inputRef.current.value = ''
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -66,7 +108,16 @@ export function Preview() {
     <section className="relative flex-1 min-h-0 overflow-hidden p-6 bg-gray-900" role="region" aria-label="PDF Preview">
       <div className="h-full w-full flex items-center justify-center">
         <div className="bg-gray-800 rounded-lg min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center border border-gray-700 p-3">
-          {current ? <canvas ref={canvasRef} /> : <p className="text-slate-400">{t('preview.load_prompt')}</p>}
+          {current ? (
+            <canvas ref={canvasRef} />
+          ) : (
+            <>
+              <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
+              <button className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white" onClick={() => inputRef.current?.click()}>
+                {t('ui.add_file')}
+              </button>
+            </>
+          )}
         </div>
       </div>
       <div className="absolute bottom-4 right-4 z-10 flex flex-col items-center gap-2">
