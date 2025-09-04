@@ -7,6 +7,7 @@ export async function renderThumbnail(opts: {
   rotate: 0 | 90 | 180 | 270,
   longEdgePx?: number,
   cacheKeyPrefix?: string,
+  signal?: AbortSignal,
 }): Promise<string> {
   const { doc, pageIndex, rotate } = opts
   const dpr = Math.min(2, Math.max(1, (globalThis as any).devicePixelRatio || 1))
@@ -18,6 +19,7 @@ export async function renderThumbnail(opts: {
     const cached = await thumbsGet(key)
     if (cached) return cached
   } catch {}
+  if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
   const page = await doc.getPage(pageIndex)
   const viewport1 = page.getViewport({ scale: 1, rotation: rotate })
   const longPts = Math.max(viewport1.width, viewport1.height)
@@ -28,7 +30,22 @@ export async function renderThumbnail(opts: {
   const ctx = canvas.getContext('2d')!
   canvas.width = Math.round(viewport.width)
   canvas.height = Math.round(viewport.height)
-  await page.render({ canvasContext: ctx as any, viewport }).promise
+  const task = page.render({ canvasContext: ctx as any, viewport })
+  let onAbort: (() => void) | undefined
+  if (opts.signal) {
+    onAbort = () => { try { task.cancel() } catch {} }
+    if (opts.signal.aborted) onAbort()
+    else opts.signal.addEventListener('abort', onAbort, { once: true })
+  }
+  try {
+    await task.promise
+  } catch (e: any) {
+    if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    // pdf.js cancel throws; rethrow others
+    throw e
+  } finally {
+    if (opts.signal && onAbort) opts.signal.removeEventListener('abort', onAbort)
+  }
   const url = canvas.toDataURL('image/png')
   thumbsPut(key, url).catch(() => {})
   return url

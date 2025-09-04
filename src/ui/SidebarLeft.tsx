@@ -3,7 +3,7 @@ import { useStore } from '../state/store'
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { renderThumbnail } from '../pdf/thumbs'
+import { ThumbScheduler, calcPriority } from '../pdf/thumbScheduler'
 import { useTranslation } from 'react-i18next'
 
 function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; pageNumber: number; pos: number; setsize: number; focusable: boolean }) {
@@ -14,6 +14,10 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
   const page = useStore(s => s.pages.find(p => p.uid === uid))
   const file = useStore(s => s.files[page?.srcFileId || ''])
   const [thumbUrl, setThumbUrl] = useState<string | null>(null)
+  const [visible, setVisible] = useState(false)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const obsRef = useRef<IntersectionObserver | null>(null)
+  const runningId = useRef<string | null>(null)
   const isSelected = selection.includes(uid)
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: uid })
   const style = {
@@ -21,32 +25,59 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
     transition,
   }
   useEffect(() => {
-    let cancel = false
+    // Observe visibility relative to the aside scroll container
+    if (!rootRef.current) return
+    obsRef.current?.disconnect()
+    const scrollRoot = rootRef.current.closest('aside') || undefined
+    const obs = new IntersectionObserver((entries) => {
+      const e = entries[0]
+      setVisible(!!e?.isIntersecting)
+    }, { root: scrollRoot as Element | undefined, threshold: 0.01 })
+    obs.observe(rootRef.current)
+    obsRef.current = obs
+    return () => obs.disconnect()
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
     async function run() {
       if (!file?.doc || !page) return
+      const id = `${uid}:${page.pageIndex}:${page.rotate}`
+      runningId.current = id
+      // Reset while rendering a new thumbnail to avoid showing stale image
+      setThumbUrl(null)
       try {
-        // Reset while rendering a new thumbnail to avoid showing stale image
-        setThumbUrl(null)
-        // Use pdf.js fingerprint if available; fall back to session fileId to avoid collisions
         const fp = (file.doc as any)?.fingerprint
         const prefix = fp || `file:${file.id}`
-        const url = await renderThumbnail({ doc: file.doc, pageIndex: page.pageIndex, rotate: page.rotate, cacheKeyPrefix: prefix })
-        if (!cancel) setThumbUrl(url)
-      } catch {
-        // ignore
+        const focusedUid = useStore.getState().selection.slice(-1)[0]
+        const idx = useStore.getState().pages.findIndex(p => p.uid === uid)
+        const focusIdx = useStore.getState().pages.findIndex(p => p.uid === focusedUid)
+        const distance = focusIdx >= 0 && idx >= 0 ? Math.abs(idx - focusIdx) : 999
+        const prio = calcPriority(100, distance, visible, isSelected)
+        const url = await ThumbScheduler.enqueue({
+          id,
+          priority: prio,
+          doc: file.doc,
+          pageIndex: page.pageIndex,
+          rotate: page.rotate,
+          cacheKeyPrefix: prefix,
+        })
+        if (!cancelled && runningId.current === id) setThumbUrl(url)
+      } catch (e) {
+        // ignore (abort or render error)
       }
     }
     run()
-    const t = setTimeout(run, 500) // 500msデバウンスで再生成
-    return () => { cancel = true; clearTimeout(t) }
-  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate])
+    const t = setTimeout(run, 500) // rotate等の再生成デバウンス
+    return () => { cancelled = true; clearTimeout(t); if (runningId.current) ThumbScheduler.cancel(runningId.current) }
+  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate, visible, isSelected])
   function onClick(e: React.MouseEvent) {
     if (e.shiftKey) selectRangeTo(uid)
     else if (e.metaKey || e.ctrlKey) toggleSelect(uid)
     else selectOnly(uid)
   }
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}
+  <div ref={(el)=>{ setNodeRef(el); rootRef.current = el }} style={style} {...attributes} {...listeners}
       role="option" aria-selected={isSelected} aria-posinset={pos} aria-setsize={setsize}
       className={`p-2 rounded-md cursor-pointer ${isSelected ? 'bg-blue-700' : 'bg-gray-700 hover:bg-gray-600'}`}
       tabIndex={focusable ? 0 : -1}
@@ -81,7 +112,7 @@ export function SidebarLeft() {
     listRef.current?.addEventListener('keydown', handler)
     return () => listRef.current?.removeEventListener('keydown', handler)
   }, [])
-  // Light prefetch around focused page
+  // Light prefetch around focused page (via scheduler, lower priority)
   useEffect(() => {
     const focusedIndex = pages.findIndex(p => p.uid === focusUid)
     if (focusedIndex < 0) return
@@ -91,11 +122,11 @@ export function SidebarLeft() {
         const p = pages[idx]
         const file = useStore.getState().files[p.srcFileId]
         try {
-          // Prefetch using fingerprint; fall back to fileId to avoid collisions
           if (file?.doc) {
             const fp = (file.doc as any)?.fingerprint
             const prefix = fp || `file:${file.id}`
-            await renderThumbnail({ doc: file.doc, pageIndex: p.pageIndex, rotate: p.rotate, cacheKeyPrefix: prefix })
+            const prio = calcPriority(200, Math.abs(idx - focusedIndex), true, false)
+            ThumbScheduler.enqueue({ id: `prefetch:${p.uid}:${p.pageIndex}`, priority: prio, doc: file.doc, pageIndex: p.pageIndex, rotate: p.rotate, cacheKeyPrefix: prefix }).catch(()=>{})
           }
         } catch {}
       }

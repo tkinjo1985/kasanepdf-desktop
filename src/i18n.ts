@@ -54,9 +54,11 @@ export function navigateToLocale(locale: Locale) {
 export async function initI18n(locale?: Locale) {
   // Ensure URL has /{locale}/ prefix, and determine effective locale
   const effective: Locale = (locale || ensureLocalePrefix()) as Locale
-  const resources = {
-    en: { common: await (await fetch('/locales/en/common.json')).json() },
-    ja: { common: await (await fetch('/locales/ja/common.json')).json() },
+  // 動的ロード: 必要なロケールのみ読み込み（フォールバック用にenは同時に用意）
+  const loadMessages = async (loc: Locale) => (await (await fetch(`/locales/${loc}/common.json`)).json())
+  const resources: Record<string, any> = { [effective]: { common: await loadMessages(effective) } }
+  if (effective !== 'en') {
+    try { resources.en = { common: await loadMessages('en') } } catch {}
   }
   const maybeICU: any = await importOptional('i18next-icu')
   const chain = maybeICU ? i18n.use(maybeICU.default ?? maybeICU) : i18n
@@ -75,6 +77,25 @@ export async function initI18n(locale?: Locale) {
     document.documentElement.lang = effective
     document.documentElement.dir = 'ltr'
   } catch {}
+
+  // 言語切替時に動的ロード（未ロード時のみ）
+  i18n.on('languageChanged', async (lng) => {
+    const loc = (lng === 'ja' || lng === 'en') ? (lng as Locale) : 'en'
+    if (!i18n.hasResourceBundle(loc, 'common')) {
+      try {
+        const msgs = await (await fetch(`/locales/${loc}/common.json`)).json()
+        i18n.addResourceBundle(loc, 'common', msgs, true, true)
+      } catch {}
+    }
+    try { document.documentElement.lang = loc } catch {}
+  })
+
+  // URLのpopstateに追従してロケール反映
+  window.addEventListener('popstate', () => {
+    const current = parseLocaleFromPath(window.location.pathname)
+    const target = (current || detectLocale()) as Locale
+    if (i18n.language !== target) i18n.changeLanguage(target)
+  })
 }
 
 export function detectLocale(): Locale {
@@ -90,8 +111,8 @@ export function detectLocale(): Locale {
 
 async function importOptional(mod: string) {
   try {
-    // @ts-ignore
-    return await import(mod)
+  // @ts-ignore
+  return await import(/* @vite-ignore */ mod)
   } catch {
     return null
   }
