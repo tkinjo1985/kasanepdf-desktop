@@ -6,7 +6,7 @@ import { navigateToLocale, type Locale } from '../i18n'
 
 let fileCounter = 0
 
-export function Header() {
+export function Header({ onOpenHelp, onOpenPrivacy }: { onOpenHelp?: () => void; onOpenPrivacy?: () => void }) {
   const { t, i18n } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement>(null)
   const addPages = useStore(s => s.addPages)
@@ -72,6 +72,18 @@ export function Header() {
         <button className={`px-2 py-1.5 rounded-md text-sm ${canRedo ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-800 text-gray-500 cursor-not-allowed'}`} onClick={() => canRedo && redo()} title={t('ui.redo') as string}>{t('ui.redo')}</button>
       </div>
       <div className="flex items-center gap-3 text-xs text-slate-400">
+        <button
+          className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+          onClick={() => onOpenHelp?.()}
+        >
+          {t('ui.help')}
+        </button>
+        <button
+          className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+          onClick={() => onOpenPrivacy?.()}
+        >
+          {t('ui.privacy')}
+        </button>
         <div>{t('ui.version', { version: __APP_VERSION__ })}</div>
         <div className="flex items-center gap-1">
           <span>{t('lang.switch')}:</span>
