@@ -119,11 +119,15 @@ export function SidebarRight() {
         <section className="p-3 bg-gray-700 rounded">
           <h3 className="font-semibold mb-2">履歴</h3>
           <div className="text-xs text-slate-300 mb-2">{`ステップ: ${history.past.length}/50`} {history.future.length>0?`(redo:${history.future.length})`:''}</div>
-          <div className="flex items-center gap-2 text-xs">
-            <button className={`px-2 py-1 rounded ${history.past.length? 'bg-gray-600 hover:bg-gray-500':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>Undo</button>
-            <button className={`px-2 py-1 rounded ${history.future.length? 'bg-gray-600 hover:bg-gray-500':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>Redo</button>
-            {history.last ? <span className="text-slate-400">grouping: {history.last.type}</span> : null}
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <button className={`px-2 py-1 bg-gray-600 rounded text-sm ${history.past.length? '':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>{t('ui.undo')}</button>
+            <button className={`px-2 py-1 bg-gray-600 rounded text-sm ${history.future.length? '':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>{t('ui.redo')}</button>
           </div>
+          {history.last ? (
+            <div className="mt-1 text-xs text-slate-400">
+              {t('history.last_action', { op: t(`history.op.${history.last.type}`) })}
+            </div>
+          ) : null}
         </section>
         <section className="p-3 bg-gray-700 rounded">
           <h3 className="font-semibold mb-2">{t('right.meta.title')}</h3>

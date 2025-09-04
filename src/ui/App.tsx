@@ -41,8 +41,9 @@ export function App() {
         <Preview />
         <SidebarRight />
       </main>
-      <footer role="contentinfo" className="text-xs text-slate-400 border-t border-gray-700 px-3 py-2 flex items-center justify-end gap-3">
+      <footer role="contentinfo" className="text-xs text-slate-400 border-t border-gray-700 px-3 py-2 flex items-center justify-between gap-3">
         <div>{t('footer.local_only')}</div>
+        <div>© 2025 tkinjo. All rights reserved.</div>
       </footer>
       <ExportOverlay />
   <ExportResultDialog />

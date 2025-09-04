@@ -103,4 +103,10 @@
   "paywall.message": "この機能は今後のバージョンで提供予定です。ご要望・不具合のご連絡は以下までお願いします。",
   "paywall.contact": "Twitter: @{{handle}}",
   "paywall.close": "閉じる"
+  ,
+  "history.last_action": "直前の操作: {{op}}",
+  "history.op.reorder": "並べ替え",
+  "history.op.rotate": "回転",
+  "history.op.delete": "削除",
+  "history.op.merge": "結合"
 }

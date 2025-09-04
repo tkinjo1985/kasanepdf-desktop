@@ -98,4 +98,10 @@
   "paywall.message": "These features are planned for a future release. For requests or issues, contact:",
   "paywall.contact": "Twitter: @{{handle}}",
   "paywall.close": "Close"
+  ,
+  "history.last_action": "Last action: {{op}}",
+  "history.op.reorder": "Reorder",
+  "history.op.rotate": "Rotate",
+  "history.op.delete": "Delete",
+  "history.op.merge": "Merge"
 }

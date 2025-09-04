@@ -84,6 +84,12 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
           </ul>
           <p className="mt-1">最新版のブラウザのご利用を推奨します。</p>
 
+          <h3 className="font-medium mt-4 mb-2">バージョン情報</h3>
+          <ul className="list-disc pl-5">
+            <li>アプリ: {t('ui.app_title')}</li>
+            <li>バージョン: {t('ui.version', { version: __APP_VERSION__ })}</li>
+          </ul>
+
           <h3 className="font-medium mt-4 mb-2">お問い合わせ</h3>
           <p>ご意見、ご要望、不具合の報告は、以下の連絡先までお気軽にお寄せください。</p>
           <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
@@ -156,6 +162,12 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
         </ul>
         <p className="mt-1">We recommend using the latest version of your browser for the best experience.</p>
 
+        <h3 className="font-medium mt-4 mb-2">Version Info</h3>
+        <ul className="list-disc pl-5">
+          <li>App: {t('ui.app_title')}</li>
+          <li>Version: {t('ui.version', { version: __APP_VERSION__ })}</li>
+        </ul>
+
         <h3 className="font-medium mt-4 mb-2">Contact Us</h3>
         <p>If you have any feedback, feature requests, or bug reports, please feel free to reach out to us:</p>
         <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
@@ -168,7 +180,9 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={isJa ? 'ヘルプ' : 'Help'}>
       <div ref={containerRef} className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(760px,92%)] h-[min(80vh,720px)] text-slate-200 shadow-lg flex flex-col">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-base font-semibold">{t('ui.help')}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold">{t('ui.help')}</h2>
+          </div>
           <button ref={closeBtnRef} className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 text-sm" onClick={onClose}>{isJa ? '閉じる' : 'Close'}</button>
         </div>
         <div className="flex-1 min-h-0 overflow-auto pr-1">

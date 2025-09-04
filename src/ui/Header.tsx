@@ -64,29 +64,15 @@ export function Header({ onOpenHelp, onOpenPrivacy }: { onOpenHelp?: () => void;
     <header className="flex items-center justify-between p-3 border-b border-gray-700 bg-gray-900">
       <div className="flex items-center gap-3">
         <h1 className="text-lg font-semibold flex items-center gap-2">
-          <span>{t('ui.app_title')}</span>
-          <span className="text-xs text-slate-400">{t('ui.version', { version: __APP_VERSION__ })}</span>
+          <span className="text-2xl bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent">
+            {t('ui.app_title')}
+          </span>
         </h1>
         <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
   <button className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-sm text-white" onClick={() => inputRef.current?.click()}>
           {t('ui.add_file')}
         </button>
-        <button
-          disabled={!canUndo}
-          className={`px-2 py-1.5 rounded-md text-sm ${canUndo ? 'bg-gray-600 hover:bg-gray-500 text-slate-100' : 'bg-gray-800 text-slate-300 cursor-not-allowed'}`}
-          onClick={() => canUndo && undo()}
-          title={t('ui.undo') as string}
-        >
-          {t('ui.undo')}
-        </button>
-        <button
-          disabled={!canRedo}
-          className={`px-2 py-1.5 rounded-md text-sm ${canRedo ? 'bg-gray-600 hover:bg-gray-500 text-slate-100' : 'bg-gray-800 text-slate-300 cursor-not-allowed'}`}
-          onClick={() => canRedo && redo()}
-          title={t('ui.redo') as string}
-        >
-          {t('ui.redo')}
-        </button>
+  {/* Undo/Redo buttons removed from header as requested */}
       </div>
       <div className="flex items-center gap-3 text-xs text-slate-400">
         <button
