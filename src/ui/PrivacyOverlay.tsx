@@ -41,6 +41,12 @@ export function PrivacyOverlay({ open, onClose }: { open: boolean; onClose: () =
           </ul>
           <p className="mt-1">これらのデータは、お使いのブラウザの設定からいつでも削除することが可能です。</p>
 
+          <h3 className="font-medium mt-4 mb-2">使用しているライブラリ</h3>
+          <p>本アプリは、以下のオープンソースライブラリを使用しています。</p>
+          <ul className="list-disc pl-5 mt-1">
+            <li>PDF.js: Mozillaが提供するPDFレンダリングライブラリ。Apache License 2.0の下でライセンスされています。詳細は<a className="text-blue-400 hover:underline" href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noreferrer noopener">公式サイト</a>をご覧ください。</li>
+          </ul>
+
           <h3 className="font-medium mt-4 mb-2">お問い合わせ</h3>
           <p>本プライバシーポリシーに関するご質問やご懸念がある場合は、以下の連絡先までお問い合わせください。</p>
           <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
@@ -69,6 +75,12 @@ export function PrivacyOverlay({ open, onClose }: { open: boolean; onClose: () =
           <li>Other information related to application settings</li>
         </ul>
         <p className="mt-1">This data can be deleted at any time from your browser's settings.</p>
+
+        <h3 className="font-medium mt-4 mb-2">Third-Party Libraries</h3>
+        <p>This application uses the following open-source libraries.</p>
+        <ul className="list-disc pl-5 mt-1">
+          <li>PDF.js: A PDF rendering library provided by Mozilla. It is licensed under the Apache License 2.0. For more details, please visit the <a className="text-blue-400 hover:underline" href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noreferrer noopener">official website</a>.</li>
+        </ul>
 
         <h3 className="font-medium mt-4 mb-2">Contact Us</h3>
         <p>If you have any questions or concerns about this privacy policy, please contact us at the following:</p>
