@@ -63,7 +63,7 @@ export function Preview() {
   }, [pages.length, selectOnly])
 
   return (
-    <section className="relative flex-1 min-h-0 overflow-hidden p-6 bg-gray-900" role="main" aria-label="PDF Preview">
+    <section className="relative flex-1 min-h-0 overflow-hidden p-6 bg-gray-900" role="region" aria-label="PDF Preview">
       <div className="h-full w-full flex items-center justify-center">
         <div className="bg-gray-800 rounded-lg min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center border border-gray-700 p-3">
           {current ? <canvas ref={canvasRef} /> : <p className="text-slate-400">{t('preview.load_prompt')}</p>}

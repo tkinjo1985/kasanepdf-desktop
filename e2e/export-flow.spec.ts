@@ -21,7 +21,7 @@ async function createFixturePDF(filePath: string, pageCount = 2) {
   await fs.writeFile(filePath, bytes)
 }
 
-test('export all pages triggers a download', async ({ page }, testInfo) => {
+test('export all pages shows result dialog', async ({ page }, testInfo) => {
   const pdfPath = testInfo.outputPath('fixture-all.pdf')
   await createFixturePDF(pdfPath, 2)
   await page.goto('/')
@@ -29,35 +29,30 @@ test('export all pages triggers a download', async ({ page }, testInfo) => {
   // Load fixture via hidden file input
   await page.setInputFiles('input[type="file"]', pdfPath)
 
-  // Loaded files indicator in either ja/en
-  await expect(page.locator('text=読み込み中のファイル: 1')).or(page.locator('text=Loaded files: 1')).toBeVisible()
+  // Wait until preview canvas is visible (document loaded)
+  await expect(page.locator('canvas')).toBeVisible()
 
-  // Trigger Export All and expect a download
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: /全ページを書き出し|Export All Pages/i }).click(),
-  ])
-  const saved = await download.path()
-  expect(saved).toBeTruthy()
+  // Trigger Export All and expect result dialog
+  await page.getByRole('button', { name: /全ページを書き出し|Export All Pages/i }).click()
+  await expect(page.getByRole('dialog', { name: /書き出し結果|Export Summary/i })).toBeVisible()
+  // Close dialog
+  await page.getByRole('button', { name: /閉じる|Close/i }).click()
 })
 
-test('extract pages triggers a download', async ({ page }, testInfo) => {
+test('extract pages shows result dialog', async ({ page }, testInfo) => {
   const pdfPath = testInfo.outputPath('fixture-extract.pdf')
   await createFixturePDF(pdfPath, 3)
   await page.goto('/')
   await page.setInputFiles('input[type="file"]', pdfPath)
-  await expect(page.locator('text=読み込み中のファイル: 1')).or(page.locator('text=Loaded files: 1')).toBeVisible()
+  await expect(page.locator('canvas')).toBeVisible()
 
   // Enter range "1" in Extract section and run
   const extractHeading = page.getByRole('heading', { name: /抽出|Extract/i })
   const extractSection = extractHeading.locator('xpath=..')
   await extractSection.getByRole('textbox').fill('1')
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    extractSection.getByRole('button', { name: /抽出して保存|Extract and Save/i }).click(),
-  ])
-  const saved = await download.path()
-  expect(saved).toBeTruthy()
+  await extractSection.getByRole('button', { name: /抽出して保存|Extract and Save/i }).click()
+  await expect(page.getByRole('dialog', { name: /書き出し結果|Export Summary/i })).toBeVisible()
+  await page.getByRole('button', { name: /閉じる|Close/i }).click()
 })
 

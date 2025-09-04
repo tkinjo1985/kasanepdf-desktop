@@ -38,6 +38,7 @@ type Actions = {
   undo: () => void
   redo: () => void
   commitHistory: (type: OpType) => void
+  clearAll: () => void
 }
 
 export const useStore = create<State & Actions>((set, get) => ({
@@ -145,7 +146,10 @@ export const useStore = create<State & Actions>((set, get) => ({
     const current: { pages: PageItem[]; selection: string[] } = { pages: state.pages, selection: state.selection }
     const next = future[0]
     const newFuture = future.slice(1)
-    const newPast: HistEntry[] = [...past, { kind: 'full', type: 'reorder', pages: current.pages.map(p => ({ ...p })), selection: [...current.selection] }].slice(-50)
+    const newPast: HistEntry[] = [
+      ...past,
+      { kind: 'full' as const, type: 'reorder' as const, pages: current.pages.map(p => ({ ...p })), selection: [...current.selection] }
+    ].slice(-50)
     return { pages: next.pages, selection: next.selection, history: { ...state.history, past: newPast, future: newFuture, last: undefined } }
   }),
   commitHistory: (type) => set(state => {
@@ -195,4 +199,14 @@ export const useStore = create<State & Actions>((set, get) => ({
     } catch {}
     return { history: { past: newPast, future: [], last: { type, ts: now }, sinceFull: state.history.sinceFull + 1 } }
   }),
+  clearAll: () => {
+    // Destroy pdf.js docs to free resources
+    try {
+      const files = get().files
+      for (const f of Object.values(files)) {
+        try { (f.doc as any)?.destroy?.() } catch {}
+      }
+    } catch {}
+    set({ pages: [], selection: [], files: {}, history: { past: [], future: [], last: undefined, sinceFull: 0 } })
+  },
 }))

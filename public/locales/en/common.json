@@ -8,6 +8,7 @@
   "sidebar_left.title": "Page Thumbnails",
 
   "right.pages.title": "Page Tools",
+  "right.pages.clear_all": "Clear All",
   "right.rotate_left": "Rotate -90°",
   "right.rotate_right": "Rotate +90°",
   "right.delete": "Delete",
@@ -23,6 +24,7 @@
   "right.export.all": "Export All Pages",
 
   "right.extract.title": "Extract",
+  "right.extract.label": "Page ranges",
   "right.extract.placeholder": "e.g. 1,3-5,8 (1–{{pages}})",
   "right.extract.target": "Target pages: {{count}} (normalized: {{norm}})",
   "right.extract.error": "Error: {{message}}",

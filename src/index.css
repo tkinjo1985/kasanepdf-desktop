@@ -19,3 +19,27 @@ body {
 html, body {
   overflow: hidden;
 }
+
+/* A11y: 高コントラスト補助（背景が暗い領域での淡色テキストを引き上げ） */
+.bg-gray-900 .text-slate-400,
+.bg-gray-900 .text-slate-500 { color: #e5e7eb; /* gray-200 */ }
+.bg-gray-800 .text-slate-400,
+.bg-gray-800 .text-slate-500 { color: #e5e7eb; }
+.bg-gray-700 .text-slate-400,
+.bg-gray-700 .text-slate-500 { color: #e5e7eb; }
+
+/* A11y: フォーカス可視化（全体デフォルトの強化） */
+:where(button, [role="button"], input, select, textarea, a, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #60a5fa; /* blue-400 */
+  outline-offset: 2px;
+}
+
+/* A11y: motion削減の尊重 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

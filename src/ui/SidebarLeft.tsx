@@ -137,13 +137,14 @@ export function SidebarLeft() {
   return (
     <aside className="w-64 shrink-0 overflow-y-auto border-r border-gray-700 bg-gray-800 p-3"
       role="region" aria-label={t('sidebar_left.title') as string}>
-      <h2 className="text-xs uppercase text-slate-400 mb-2">{t('sidebar_left.title')}</h2>
+  <h2 id="thumbs-heading" className="text-xs uppercase text-slate-400 mb-2">{t('sidebar_left.title')}</h2>
       <DndContext sensors={sensors} onDragEnd={({ active, over }) => { if (over && active.id !== over.id) reorder(String(active.id), String(over.id)) }}>
         <SortableContext items={pages.map(p => p.uid)} strategy={verticalListSortingStrategy}>
           <div
             ref={listRef}
             role="listbox"
             aria-multiselectable="true"
+            aria-labelledby="thumbs-heading"
             className="grid grid-cols-2 gap-2"
           >
             {pages.map((p, idx) => (

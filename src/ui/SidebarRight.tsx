@@ -20,6 +20,7 @@ export function SidebarRight() {
   const undo = useStore(s => s.undo)
   const redo = useStore(s => s.redo)
   const commitHistory = useStore(s => s.commitHistory)
+  const clearAll = useStore(s => s.clearAll)
   const [ranges, setRanges] = useState('')
   const [clean, setClean] = useState(true)
   const [lwQuality, setLwQuality] = useState(75)
@@ -101,6 +102,18 @@ export function SidebarRight() {
             <button className="px-2 py-1 bg-gray-600 rounded" onClick={() => rotateSelected(-90)}>{t('right.rotate_left')}</button>
             <button className="px-2 py-1 bg-gray-600 rounded" onClick={() => rotateSelected(90)}>{t('right.rotate_right')}</button>
             <button className="px-2 py-1 bg-gray-600 rounded col-span-2" onClick={deleteSelected}>{t('right.delete')}</button>
+            <button
+              className={`px-2 py-1 rounded col-span-2 text-white ${pages.length ? 'bg-red-600 hover:bg-red-700' : 'bg-red-600/50 cursor-not-allowed'}`}
+              disabled={!pages.length}
+              onClick={() => {
+                if (!pages.length) return
+                const ok = window.confirm(i18n.language.startsWith('ja') ? '読み込んだPDFとページをすべてクリアします。よろしいですか？' : 'Clear all loaded PDFs and pages?')
+                if (!ok) return
+                clearAll()
+              }}
+            >
+              {t('right.pages.clear_all')}
+            </button>
           </div>
         </section>
         <section className="p-3 bg-gray-700 rounded">
@@ -251,7 +264,8 @@ export function SidebarRight() {
         </section>
         <section className="p-3 bg-gray-700 rounded">
           <h3 className="font-semibold mb-2">{t('right.extract.title')}</h3>
-          <input value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-2 py-1 rounded bg-gray-600 outline-none" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
+          <label className="block text-sm text-slate-300 mb-1" htmlFor="extract-input">{t('right.extract.label')}</label>
+          <input id="extract-input" value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-2 py-1 rounded bg-gray-600 outline-none" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
           <div id="extract-help" className="mt-1 text-xs" aria-live="polite">
             {parsed == null ? null : parsed.ok ? (
               <span className="text-slate-300">{t('right.extract.target', { count: parsed.pages.length, norm: parsed.norm || '—' })}</span>
@@ -305,7 +319,10 @@ export function SidebarRight() {
             <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='hybrid'} onChange={()=>setLwMode('hybrid')} /> {t('right.lw.mode.hybrid')}</label>
             <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='raster_all'} onChange={()=>setLwMode('raster_all')} /> {t('right.lw.mode.raster_all')}</label>
           </div>
-          <div className="mt-2 text-xs text-slate-300">{t('right.lw.long_edge')} <input className="w-24 bg-gray-600 rounded px-1" type="number" min={512} max={4096} value={lwLongEdge} onChange={e=>{ setLwLongEdge(parseInt(e.target.value||'0')||2048) }} /></div>
+          <div className="mt-2 text-xs text-slate-300">
+            <label htmlFor="lw-long-edge">{t('right.lw.long_edge')}</label>
+            <input id="lw-long-edge" className="ml-2 w-24 bg-gray-600 rounded px-1" type="number" min={512} max={4096} value={lwLongEdge} onChange={e=>{ setLwLongEdge(parseInt(e.target.value||'0')||2048) }} />
+          </div>
           <button className="mt-3 w-full px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded" onClick={async ()=>{
             if (!pages.length) return
             const suggested = `${firstBaseName(files, pages)}-compressed-${tsStamp(new Date())}.pdf`

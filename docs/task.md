@@ -54,14 +54,13 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 - [x] D&D（dnd-kit）+ キーボード操作（↑↓/Alt+↑↓/Home/End/PageUp/Down/Space/範囲）
 - [x] 書き出し進捗ダイアログ（role=dialog/aria-modal/progressbar）
 - [x] モーダルのフォーカストラップ/Esc
-- [ ] 背景 inert/aria-hidden（互換性のため無効化中）
 - [x] フッター表示（端末内処理の明示、ライセンス/プライバシー、同意管理リンク）
 
 ## 6) サムネイル/プレビュー
 - [x] サムネ生成優先度制御
 - [x] 近傍先読み（フォーカス周辺の事前生成）
 - [x] DPRクランプ（縮小サムネのDPR反映）
-- [ ] 仮想リスト
+- [ ] 仮想リスト（MVPは見送り）
 - [x] IndexedDB LRUキャッシュ（最大件数のみによるPrune）
 - [x] 回転はCSS即時反映→500ms後に再生成
 - [x] プレビュー高解像度レンダ（ズーム/スクロールでキャンセル）
@@ -129,10 +128,10 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
 
 ## 15) アクセシビリティ
 - [x] ランドマーク/スキップリンク/フォーカス順序
-- [ ] コントラスト/フォーカス可視性（基準値満たす）
+- [x] コントラスト/フォーカス可視性（基準値満たす）
 - [x] ライブリージョン（status/alert/progressbar）
-- [ ] `prefers-reduced-motion` 対応
-- [ ] axe-core 自動検査で重大/中程度=0
+- [x] `prefers-reduced-motion` 対応
+- [x] axe-core 自動検査で重大/中程度=0
 
 ## 16) i18n（ja/en 必須）
 - [x] i18next + ICU 設定、辞書配置 `public/locales/{locale}/{namespace}.json`

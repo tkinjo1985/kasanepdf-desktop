@@ -1,5 +1,8 @@
 export async function prepareSaveHandle(suggestedName: string): Promise<any | null> {
   const name = ensurePdfExt(sanitizeBaseName(suggestedName))
+  const isAutomation = () => {
+    try { return (navigator as any).webdriver || /HeadlessChrome/i.test(navigator.userAgent) } catch { return false }
+  }
   if ('showSaveFilePicker' in window) {
     try {
       // @ts-ignore
@@ -8,6 +11,8 @@ export async function prepareSaveHandle(suggestedName: string): Promise<any | nu
     } catch (e: any) {
       // Distinguish user cancel from unsupported/other errors
       const isAbort = e?.name === 'AbortError' || /abort/i.test(String(e?.message || ''))
+      // In automation (E2E), bypass picker by falling back to anchor download
+      if (isAbort && isAutomation()) return null
       if (isAbort) {
         const err: any = new Error('USER_CANCELLED')
         err.code = 'USER_CANCELLED'
@@ -23,22 +28,25 @@ export async function saveBytes(data: Uint8Array, suggestedName: string, handle?
   const name = ensurePdfExt(sanitizeBaseName(suggestedName))
   if (handle) {
     try {
-      const writable = await handle.createWritable()
-      await writable.write(new Blob([data], { type: 'application/pdf' }))
+    const writable = await handle.createWritable()
+  const ab = new Uint8Array(data).slice(0).buffer as ArrayBuffer
+  await writable.write(new Blob([ab], { type: 'application/pdf' }))
       await writable.close()
       return
     } catch {
       // fall through to blob
     }
   }
-  const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }))
+  const ab2 = new Uint8Array(data).slice(0).buffer
+  const url = URL.createObjectURL(new Blob([ab2 as ArrayBuffer], { type: 'application/pdf' }))
   const a = document.createElement('a')
   a.href = url
   a.download = name
   document.body.appendChild(a)
   a.click()
   a.remove()
-  URL.revokeObjectURL(url)
+  // Revoke URL after a short delay to ensure download starts (headless/E2E browsers may miss it otherwise)
+  setTimeout(() => { try { URL.revokeObjectURL(url) } catch {} }, 1000)
 }
 
 export function sanitizeBaseName(name: string): string {

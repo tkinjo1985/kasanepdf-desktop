@@ -13,6 +13,7 @@
   "sidebar_left.title": "ページサムネイル",
 
   "right.pages.title": "ページ操作",
+  "right.pages.clear_all": "すべてクリア",
   "right.rotate_left": "回転 -90°",
   "right.rotate_right": "回転 +90°",
   "right.delete": "削除",
@@ -28,6 +29,7 @@
   "right.export.all": "全ページを書き出し",
 
   "right.extract.title": "抽出",
+  "right.extract.label": "対象ページ範囲",
   "right.extract.placeholder": "例: 1,3-5,8（1〜{{pages}}）",
   "right.extract.target": "対象ページ: {{count}}件（正規化: {{norm}}）",
   "right.extract.error": "エラー: {{message}}",

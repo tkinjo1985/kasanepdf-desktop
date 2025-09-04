@@ -50,7 +50,16 @@ export function ExportResultDialog() {
           <div><span className="text-slate-400">{t('overlay.result.file')}</span> <span className="break-all">{filename}</span></div>
           <div><span className="text-slate-400">{t('overlay.result.size_out')}</span> {fmtBytes(outBytes)}</div>
           {baseBytes ? (
-            <div><span className="text-slate-400">{t('overlay.result.size_in')}</span> {fmtBytes(baseBytes)}{rate != null ? <span className="ml-2">{t('overlay.result.reduction', { rate })}</span> : null}</div>
+            <>
+              <div>
+                <span className="text-slate-400">{t('overlay.result.size_in')}</span> {fmtBytes(baseBytes)}
+              </div>
+              {rate != null ? (
+                <div>
+                  <span className="text-slate-400">{t('overlay.result.reduction', { rate })}</span>
+                </div>
+              ) : null}
+            </>
           ) : null}
           <div><span className="text-slate-400">{t('overlay.result.pages')}</span> {added}/{attempted} {skipped>0? `(${t('overlay.result.skipped', { count: skipped })})`: ''}</div>
         </div>
