@@ -75,6 +75,14 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
             </li>
           </ol>
 
+          <h3 className="font-medium mt-4 mb-2">Pro機能（ライセンス）</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong>注釈/フォームのフラット化</strong>: ページの見た目を画像化して焼き付け、編集不能にします。クリックすると設定ダイアログ（品質/長辺）を開き、実行できます。</li>
+            <li><strong>埋め込みのサニタイズ</strong>: 添付ファイルやリッチメディア、ページ/カタログの関連ファイル(Associated Files)などを削除します。</li>
+            <li><strong>JavaScriptの除去</strong>: CatalogのOpenAction/AA、Names.JavaScript、ページのAA、注釈/AcroForm/フィールド/アウトラインに含まれるスクリプト関連アクションを取り除きます。</li>
+            {/* ライセンスの適用の説明は削除されました */}
+          </ul>
+
           <h3 className="font-medium mt-4 mb-2">対応ブラウザ</h3>
           <ul className="list-disc pl-5">
             <li>Google Chrome</li>
@@ -152,6 +160,14 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
             </ul>
           </li>
         </ol>
+
+        <h3 className="font-medium mt-4 mb-2">Pro Features (License)</h3>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>Flatten annotations/forms</strong>: Rasterizes each page to visually burn in annotations and form appearances. Opens a settings dialog (quality/long edge) before running.</li>
+          <li><strong>Sanitize embedded content</strong>: Removes attachments, rich media, page/catalog associated files and related entries.</li>
+          <li><strong>Strip JavaScript</strong>: Removes Catalog OpenAction/AA, Names.JavaScript, page AA, actions inside annotations/AcroForm/fields/outlines.</li>
+          <li><strong>Apply a license</strong>: Open "Settings" → "License", paste your token and Import. It is verified offline and unlocks immediately (syncs across tabs).</li>
+        </ul>
 
         <h3 className="font-medium mt-4 mb-2">Supported Browsers</h3>
         <ul className="list-disc pl-5">
