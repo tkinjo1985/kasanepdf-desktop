@@ -6,6 +6,7 @@ export type ExportOutcome = {
   baseBytes?: number
   attempted: number
   added: number
+  notes?: string[]
 }
 
 type ExportResultState = {

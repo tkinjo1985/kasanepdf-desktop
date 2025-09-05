@@ -32,7 +32,6 @@ export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; o
           <li>{t('pro.feature.flatten')}</li>
           <li>{t('pro.feature.sanitize_embeds')}</li>
           <li>{t('pro.feature.strip_js')}</li>
-          <li>{t('pro.feature.batch_process')}</li>
         </ul>
         <div className="text-sm mb-4">
           <a className="text-blue-400 hover:underline" href={`https://twitter.com/${handle}`} target="_blank" rel="noreferrer noopener">

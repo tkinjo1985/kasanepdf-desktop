@@ -146,7 +146,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
  - [x] アイドル再提示（編集中/重処理なしのときに再提示）
 
 ## 18) ライセンス/Pro（v1.1 実装、MVPはUIのみ）
-- [x] 機能タグ: `flatten`, `sanitize_embeds`, `strip_js`, `batch_process`
+- [x] 機能タグ: `flatten`, `sanitize_embeds`, `strip_js`
 - [x] `hasFeature(tag)` ガード、`guard(featureTag, onOk)` 共通関数
 - [x] v1.0: Pro候補UIは鍵表示、押下でPaywallモーダルのみ
 - [x] v1.1土台: ライセンス取り込みUI（貼り付け）、オフライン検証（Ed25519/@noble/ed25519）、BroadcastChannelで即時反映

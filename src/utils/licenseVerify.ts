@@ -26,7 +26,7 @@ type LicensePayload = {
   ver?: number
 }
 
-const ALLOWED_FEATURES = new Set(['flatten', 'sanitize_embeds', 'strip_js', 'batch_process'])
+const ALLOWED_FEATURES = new Set(['flatten', 'sanitize_embeds', 'strip_js'])
 
 function normalizeFeatures(p: LicensePayload): string[] {
   const src = Array.isArray(p.features) ? p.features : Array.isArray(p.grants) ? p.grants : []

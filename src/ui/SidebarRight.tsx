@@ -8,6 +8,9 @@ import { useToast } from '../state/toast'
 // Paywall handled globally via store/overlay
 import { guard, openPaywall } from '../utils/paywall'
 import { useEntitlements } from '../state/entitlements'
+import { buildMergedBytesBasic, sanitizeEmbedsBytes, stripJavaScriptBytes } from '../pdf/pro'
+import { saveBytes } from '../utils/saveFile'
+import { FlattenDialog } from './FlattenDialog'
 import { sliderToJpegQ } from '../utils/quality'
 import { useExportResult } from '../state/exportResult'
 
@@ -27,6 +30,10 @@ export function SidebarRight() {
   const [lwQuality, setLwQuality] = useState(75)
   const [lwLongEdge, setLwLongEdge] = useState(1600)
   const [lwMode, setLwMode] = useState<'hybrid'|'raster_all'>('hybrid')
+  // Pro: Flatten settings (persisted between openings)
+  const [flatQuality, setFlatQuality] = useState(90)
+  const [flatLongEdge, setFlatLongEdge] = useState(2560)
+  const [flattenOpen, setFlattenOpen] = useState(false)
   const toast = useToast()
   // Paywall overlay is managed globally. Use guard/openPaywall to trigger.
   // metadata edit state
@@ -98,9 +105,8 @@ export function SidebarRight() {
     flatten: ent.features.includes('flatten'),
     sanitize_embeds: ent.features.includes('sanitize_embeds'),
     strip_js: ent.features.includes('strip_js'),
-    batch_process: ent.features.includes('batch_process'),
   }
-  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js || unlocked.batch_process
+  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js
   return (
     <>
     <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700 bg-gray-800 p-3" role="complementary" aria-label="ツール">
@@ -387,35 +393,75 @@ export function SidebarRight() {
             <button
               className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
               title={t('pro.locked_tooltip') as string}
-              onClick={()=> guard('flatten', () => { toast.show('Flatten: Coming soon') })}
+              onClick={async ()=> guard('flatten', () => setFlattenOpen(true))}
             >
               <span>{t('pro.feature.flatten')}</span><span aria-hidden>{unlocked.flatten ? '' : '🔒'}</span>
             </button>
             <button
               className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
               title={t('pro.locked_tooltip') as string}
-              onClick={()=> guard('sanitize_embeds', () => { toast.show('Sanitize embeds: Coming soon') })}
+              onClick={async ()=> guard('sanitize_embeds', async () => {
+                if (!pages.length) return
+                try{
+                  exp.start(1, t('pro.progress.sanitize') as string)
+                  const merged = await buildMergedBytesBasic(pages as any, files as any)
+                  const res = await sanitizeEmbedsBytes(merged)
+                  const suggested = `${firstBaseName(files, pages)}-sanitized-${tsStamp(new Date())}.pdf`
+                  await saveBytes(res.bytes, suggested, await prepareSaveHandle(suggested))
+                  showResult({ filename: suggested, outBytes: res.bytes.byteLength, attempted: pages.length, added: pages.length, notes: [
+                    `${t('pro.summary.removed_annots')}: ${res.summary.removedAnnots}`,
+                    `${t('pro.summary.removed_page_af')}: ${res.summary.removedAF}`,
+                    `${t('pro.summary.removed_catalog_af')}: ${res.summary.removedCatalogAF}`,
+                    `${t('pro.summary.removed_portfolio')}: ${res.summary.removedPortfolio}`,
+                    `${t('pro.summary.removed_names_embedded')}: ${res.summary.removedNamesEmbedded}`,
+                  ] })
+                }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
+              })}
             >
               <span>{t('pro.feature.sanitize_embeds')}</span><span aria-hidden>{unlocked.sanitize_embeds ? '' : '🔒'}</span>
             </button>
             <button
               className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
               title={t('pro.locked_tooltip') as string}
-              onClick={()=> guard('strip_js', () => { toast.show('Strip JavaScript: Coming soon') })}
+              onClick={async ()=> guard('strip_js', async () => {
+                if (!pages.length) return
+                try{
+                  exp.start(1, t('pro.progress.strip_js') as string)
+                  const merged = await buildMergedBytesBasic(pages as any, files as any)
+                  const res = await stripJavaScriptBytes(merged)
+                  const suggested = `${firstBaseName(files, pages)}-nojs-${tsStamp(new Date())}.pdf`
+                  await saveBytes(res.bytes, suggested, await prepareSaveHandle(suggested))
+                  showResult({ filename: suggested, outBytes: res.bytes.byteLength, attempted: pages.length, added: pages.length, notes: [
+                    `${t('pro.summary.removed_open_action')}: ${res.summary.removedOpenAction}`,
+                    `${t('pro.summary.removed_catalog_aa')}: ${res.summary.removedCatalogAA}`,
+                    `${t('pro.summary.removed_names_js')}: ${res.summary.removedNamesJS}`,
+                    `${t('pro.summary.removed_page_aa')}: ${res.summary.removedPageAA}`,
+                    `${t('pro.summary.removed_annot_actions')}: ${res.summary.removedAnnotActions}`,
+                    `${t('pro.summary.removed_acro_aa')}: ${res.summary.removedAcroAA}`,
+                    `${t('pro.summary.removed_field_actions')}: ${res.summary.removedFieldActions}`,
+                    `${t('pro.summary.cleaned_outlines')}: ${res.summary.cleanedOutlines}`,
+                  ] })
+                }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
+              })}
             >
               <span>{t('pro.feature.strip_js')}</span><span aria-hidden>{unlocked.strip_js ? '' : '🔒'}</span>
             </button>
-            <button
-              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
-              title={t('pro.locked_tooltip') as string}
-              onClick={()=> guard('batch_process', () => { toast.show('Batch processing: Coming soon') })}
-            >
-              <span>{t('pro.feature.batch_process')}</span><span aria-hidden>{unlocked.batch_process ? '' : '🔒'}</span>
-            </button>
+            {/* batch processing removed */}
           </div>
         </section>
       </div>
     </aside>
+    <FlattenDialog
+      open={flattenOpen}
+      onClose={()=>setFlattenOpen(false)}
+      pages={pages as any}
+      files={files as any}
+      clean={clean}
+      meta={{ title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords }}
+      initialQuality={flatQuality}
+      initialLongEdge={flatLongEdge}
+      onPersistSettings={(q,L)=>{ setFlatQuality(q); setFlatLongEdge(L) }}
+    />
     </>
   )
 }

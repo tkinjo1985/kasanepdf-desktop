@@ -32,7 +32,7 @@ export function ExportResultDialog() {
   }, [open, close])
 
   if (!open || !outcome) return null
-  const { filename, outBytes, baseBytes, attempted, added } = outcome
+  const { filename, outBytes, baseBytes, attempted, added, notes } = outcome
   const skipped = Math.max(0, attempted - added)
   const rate = baseBytes && baseBytes > 0 ? Math.max(0, Math.min(100, Math.round((1 - outBytes / baseBytes) * 100))) : null
   const fmtBytes = (n: number) => {
@@ -62,6 +62,14 @@ export function ExportResultDialog() {
             </>
           ) : null}
           <div><span className="text-slate-400">{t('overlay.result.pages')}</span> {added}/{attempted} {skipped>0? `(${t('overlay.result.skipped', { count: skipped })})`: ''}</div>
+          {Array.isArray(notes) && notes.length > 0 ? (
+            <div className="mt-2">
+              <div className="text-slate-400 mb-1">{t('overlay.result.notes')}</div>
+              <ul className="list-disc pl-5 text-sm">
+                {notes.map((n, i) => (<li key={i} className="break-all">{n}</li>))}
+              </ul>
+            </div>
+          ) : null}
         </div>
         <div className="mt-4 text-right">
           <button ref={closeBtnRef} className="px-3 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={close}>{t('overlay.close')}</button>

@@ -77,7 +77,7 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
 
           <h3 className="font-medium mt-4 mb-2">Pro機能（ライセンス）</h3>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>注釈/フォームのフラット化</strong>: ページの見た目を画像化して焼き付け、編集不能にします。<br/>設定ダイアログから品質と長辺を設定できます。</li>
+            <li><strong>注釈/フォームのフラット化</strong>: ページの見た目を画像化して焼き付け、編集不能にします。設定ダイアログから品質と長辺を設定できます。</li>
             <li><strong>埋め込みのサニタイズ</strong>: 添付ファイルやリッチメディア、ページ/カタログの関連ファイル(Associated Files)などを削除します。</li>
             <li><strong>JavaScriptの除去</strong>: CatalogのOpenAction/AA、Names.JavaScript、ページのAA、注釈/AcroForm/フィールド/アウトラインに含まれるスクリプト関連アクションを取り除きます。</li>
             {/* ライセンスの適用の説明は削除されました */}
