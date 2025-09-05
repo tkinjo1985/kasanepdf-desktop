@@ -146,10 +146,12 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
  - [x] アイドル再提示（編集中/重処理なしのときに再提示）
 
 ## 18) ライセンス/Pro（v1.1 実装、MVPはUIのみ）
-- [ ] 機能タグ: `flatten`, `sanitize_embeds`, `strip_js`, `batch_process`
-- [ ] `hasFeature(tag)` ガード、`guard(featureTag, onOk)` 共通関数
+- [x] 機能タグ: `flatten`, `sanitize_embeds`, `strip_js`, `batch_process`
+- [x] `hasFeature(tag)` ガード、`guard(featureTag, onOk)` 共通関数
 - [x] v1.0: Pro候補UIは鍵表示、押下でPaywallモーダルのみ
-- [ ] v1.1: ライセンス取り込みUI、オフライン検証、BroadcastChannelで即時反映
+- [x] v1.1土台: ライセンス取り込みUI（貼り付け）、オフライン検証（Ed25519/@noble/ed25519）、BroadcastChannelで即時反映
+  - 備考: 公開鍵は `PUBLIC_KEYS` に設定が必要。未設定時は検証NG。
+  - ヘッダーに現在プラン（Free/Pro）バッジを表示し即時同期。
 
 ## 19) エラーハンドリング/コード
 - [ ] エラーコード列挙（spec準拠）
@@ -166,6 +168,7 @@ MVPでは完全ローカル（計測/広告なし）、Safari/iOS 18以上、PDF
   - [ ] 並べ替え/回転/削除/抽出/結合/メタデ/軽量化/書き出しの代表動線
   - [ ] A11yキーボード操作、モーダル、ライブリージョン
   - [ ] オフライン動作（Service Worker有効）
+  - [x] ライセンス解錠のタブ間同期（BroadcastChannel）
 - A11y
   - [ ] axeで重大/中=0、コントラスト測定
 

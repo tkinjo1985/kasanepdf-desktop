@@ -2,11 +2,12 @@ import { useStore } from '../state/store'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseRanges } from '../utils/rangeParser'
-import { exportExtracted, exportAllPages, exportLightweightHybrid } from '../pdf/exporter'
 import { prepareSaveHandle } from '../utils/saveFile'
 import { useExport } from '../state/export'
 import { useToast } from '../state/toast'
-import { PaywallOverlay } from './PaywallOverlay'
+// Paywall handled globally via store/overlay
+import { guard, openPaywall } from '../utils/paywall'
+import { useEntitlements } from '../state/entitlements'
 import { sliderToJpegQ } from '../utils/quality'
 import { useExportResult } from '../state/exportResult'
 
@@ -27,7 +28,7 @@ export function SidebarRight() {
   const [lwLongEdge, setLwLongEdge] = useState(1600)
   const [lwMode, setLwMode] = useState<'hybrid'|'raster_all'>('hybrid')
   const toast = useToast()
-  const [paywallOpen, setPaywallOpen] = useState(false)
+  // Paywall overlay is managed globally. Use guard/openPaywall to trigger.
   // metadata edit state
   const [metaTitle, setMetaTitle] = useState('')
   const [metaAuthor, setMetaAuthor] = useState('')
@@ -92,6 +93,14 @@ export function SidebarRight() {
     return fileOrder.some(f => f.id !== firstId && (files as any)[f.id]?.hasPageLabels)
   }, [fileOrder, files])
   const canMerge = fileOrder.length >= 2 && pages.length > 0
+  const ent = useEntitlements(s => s.entitlements)
+  const unlocked = {
+    flatten: ent.features.includes('flatten'),
+    sanitize_embeds: ent.features.includes('sanitize_embeds'),
+    strip_js: ent.features.includes('strip_js'),
+    batch_process: ent.features.includes('batch_process'),
+  }
+  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js || unlocked.batch_process
   return (
     <>
     <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700 bg-gray-800 p-3" role="complementary" aria-label="ツール">
@@ -155,20 +164,30 @@ export function SidebarRight() {
                 aria-busy={metaLoading}
                 onClick={async ()=>{
                   const fid = pages[0]?.srcFileId
-                  const buf = fid ? files[fid]?.data : null
-                  if (!buf) return
+                  const fileRec: any = fid ? files[fid] : null
+                  if (!fileRec) return
                   setMetaLoading(true)
                   try{
-                    const { PDFDocument } = await import('pdf-lib')
-                    const doc = await PDFDocument.load(buf, { updateMetadata: false })
-                    const t0 = (doc as any).getTitle?.() || ''
-                    const a0 = (doc as any).getAuthor?.() || ''
-                    const s0 = (doc as any).getSubject?.() || ''
-                    const k0 = (doc as any).getKeywords?.() || ''
-                    setMetaTitle(String(t0||''))
-                    setMetaAuthor(String(a0||''))
-                    setMetaSubject(String(s0||''))
-                    setMetaKeywords(Array.isArray(k0) ? k0.join(', ') : String(k0||''))
+                    let info: any = null
+                    if (fileRec.doc?.getMetadata) {
+                      try { const res = await (fileRec.doc as any).getMetadata(); info = res?.info || res } catch {}
+                    }
+                    if (!info) {
+                      // Fallback: use pdf.js fresh doc if not cached
+                      try {
+                        const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+                        const doc = await (pdfjs as any).getDocument({ data: fileRec.data, cMapUrl: '/pdfjs/cmaps/', cMapPacked: true }).promise
+                        const res = await (doc as any).getMetadata(); info = res?.info || res
+                      } catch {}
+                    }
+                    const t0 = info?.Title || ''
+                    const a0 = info?.Author || ''
+                    const s0 = info?.Subject || ''
+                    const k0 = info?.Keywords || ''
+                    setMetaTitle(String(t0 || ''))
+                    setMetaAuthor(String(a0 || ''))
+                    setMetaSubject(String(s0 || ''))
+                    setMetaKeywords(String(k0 || ''))
                   }catch{
                     // noop
                   } finally {
@@ -217,6 +236,7 @@ export function SidebarRight() {
             try {
               const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, '結合して書き出し')
+              const { exportAllPages } = await import('../pdf/exporter')
               const res = await exportAllPages(pages as any, files as any, {
                 filename: suggested,
                 handle,
@@ -248,6 +268,7 @@ export function SidebarRight() {
             try {
               const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, t('right.export.all') as string)
+              const { exportAllPages } = await import('../pdf/exporter')
               const res = await exportAllPages(pages as any, files as any, {
                 filename: suggested,
                 handle,
@@ -283,6 +304,7 @@ export function SidebarRight() {
             try {
               const handle = await prepareSaveHandle(suggested)
               exp.start(parsed.pages.length, t('right.extract.run') as string)
+              const { exportExtracted } = await import('../pdf/exporter')
               const res = await exportExtracted(pages as any, parsed.pages, files as any, {
                 filename: suggested,
                 handle,
@@ -336,6 +358,7 @@ export function SidebarRight() {
               const handle = await prepareSaveHandle(suggested)
               exp.start(pages.length, t('right.lw.run') as string)
               const q = sliderToJpegQ(lwQuality)
+              const { exportLightweightHybrid } = await import('../pdf/exporter')
               const res = await exportLightweightHybrid(pages as any, files as any, {
                 filename: suggested,
                 handle,
@@ -358,26 +381,41 @@ export function SidebarRight() {
           }}>{t('right.lw.run')}</button>
         </section>
         <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('pro.title')}</h3>
+          <h3 className="font-semibold mb-2">{t(anyUnlocked ? 'pro.title_unlocked' : 'pro.title_locked')}</h3>
           <div className="text-xs text-slate-400 mb-2">{t('pro.desc')}</div>
           <div className="grid grid-cols-1 gap-2 text-sm">
-            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
-              <span>{t('pro.feature.flatten')}</span><span aria-hidden>🔒</span>
+            <button
+              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              title={t('pro.locked_tooltip') as string}
+              onClick={()=> guard('flatten', () => { toast.show('Flatten: Coming soon') })}
+            >
+              <span>{t('pro.feature.flatten')}</span><span aria-hidden>{unlocked.flatten ? '' : '🔒'}</span>
             </button>
-            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
-              <span>{t('pro.feature.sanitize_embeds')}</span><span aria-hidden>🔒</span>
+            <button
+              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              title={t('pro.locked_tooltip') as string}
+              onClick={()=> guard('sanitize_embeds', () => { toast.show('Sanitize embeds: Coming soon') })}
+            >
+              <span>{t('pro.feature.sanitize_embeds')}</span><span aria-hidden>{unlocked.sanitize_embeds ? '' : '🔒'}</span>
             </button>
-            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
-              <span>{t('pro.feature.strip_js')}</span><span aria-hidden>🔒</span>
+            <button
+              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              title={t('pro.locked_tooltip') as string}
+              onClick={()=> guard('strip_js', () => { toast.show('Strip JavaScript: Coming soon') })}
+            >
+              <span>{t('pro.feature.strip_js')}</span><span aria-hidden>{unlocked.strip_js ? '' : '🔒'}</span>
             </button>
-            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between" onClick={()=>setPaywallOpen(true)}>
-              <span>{t('pro.feature.batch_process')}</span><span aria-hidden>🔒</span>
+            <button
+              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              title={t('pro.locked_tooltip') as string}
+              onClick={()=> guard('batch_process', () => { toast.show('Batch processing: Coming soon') })}
+            >
+              <span>{t('pro.feature.batch_process')}</span><span aria-hidden>{unlocked.batch_process ? '' : '🔒'}</span>
             </button>
           </div>
         </section>
       </div>
     </aside>
-    <PaywallOverlay open={paywallOpen} onClose={()=>setPaywallOpen(false)} />
     </>
   )
 }

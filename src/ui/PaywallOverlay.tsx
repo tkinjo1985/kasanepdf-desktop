@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export function PaywallOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; onClose: () => void; featureTag?: string }) {
   const { t } = useTranslation('common')
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const handle = (import.meta.env.VITE_CONTACT_TW as string) || 'tkinjo1'
@@ -21,6 +21,13 @@ export function PaywallOverlay({ open, onClose }: { open: boolean; onClose: () =
       <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(560px,92%)] text-slate-200 shadow-lg">
         <h2 className="text-base font-semibold mb-2">{t('paywall.title')}</h2>
         <p className="text-sm text-slate-300 mb-3">{t('paywall.message')}</p>
+        {featureTag ? (
+          <div className="text-xs text-slate-300 mb-2">
+            {t(('pro.feature.' + featureTag) as any, { defaultValue: '' }) && (
+              <span>Requested: {t(('pro.feature.' + featureTag) as any)}</span>
+            )}
+          </div>
+        ) : null}
         <ul className="list-disc pl-5 text-sm text-slate-300 mb-3">
           <li>{t('pro.feature.flatten')}</li>
           <li>{t('pro.feature.sanitize_embeds')}</li>
@@ -39,4 +46,3 @@ export function PaywallOverlay({ open, onClose }: { open: boolean; onClose: () =
     </div>
   )
 }
-

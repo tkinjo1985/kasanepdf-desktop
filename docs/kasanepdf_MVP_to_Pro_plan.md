@@ -69,9 +69,10 @@ function LicensePane(){
 }
 ```
 
-### 4) 署名検証のスタブ
-- `verifyLicense(license: string): Promise<Entitlements>` を**常に失敗**で返すスタブ実装。
-- 公開鍵の**プレースホルダ**を同梱（`kid`で選択）。v1.1で本物に差し替えるだけにする。
+### 4) 署名検証（Ed25519, オフライン）
+- `verifyLicense(license: string): Promise<Entitlements>` を実装（Ed25519 / @noble/ed25519）。
+- JWS風トークン（`b64url(header).b64url(payload).b64url(signature)`、`alg:EdDSA`,`kid`で鍵選択）。
+- 公開鍵はプレースホルダとして同梱。`PUBLIC_KEYS[kid]` に base64url(pubkey) を設定すると有効化。
 
 ```ts
 // license-verify.ts（MVPスタブ）
@@ -137,3 +138,5 @@ export async function verifyLicense(jws: string){
 ## 変更履歴
 - v0.1（2025-09-01 14:01:04 UTC+09:00）: 初版作成
 - v0.2（2025-09-01）: 署名方式をEd25519に統一／用語を「LJC(JWS風)」に整理／ストレージ方針（IDB前提・キー固定）と通信方針の但し書きを追記／`__APP_VERSION__` 注入の準備を追加／アクセシビリティ(i18n/aria)補足
+- v0.3（2025-09-05）: verifyLicense のEd25519実装を追加（公開鍵プレースホルダ）。ライセンスUIに現在プラン/付与機能/ステータス/リセットを表示。BroadcastChannelで即時反映（E2E実装）。
+ - v0.4（2025-09-05）: ライセンス発行手順ドキュメントを追加（docs/license_issuing.md）。無期限発行（`--no-exp`）に対応。

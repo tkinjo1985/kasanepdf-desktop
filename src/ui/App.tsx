@@ -11,6 +11,11 @@ import { PrivacyOverlay } from './PrivacyOverlay'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
 import { ExportResultDialog } from './ExportResultDialog'
+import { usePaywall } from '../state/paywall'
+import { PaywallOverlay } from './PaywallOverlay'
+import { SettingsOverlay } from './SettingsOverlay'
+import { useEntitlements } from '../state/entitlements'
+import { ensureEntitlementsMigrated } from '../utils/entitlements'
 
 export function App() {
   const { t } = useTranslation('common')
@@ -18,7 +23,13 @@ export function App() {
   const redo = useStore(s => s.redo)
   const [helpOpen, setHelpOpen] = useState(false)
   const [privacyOpen, setPrivacyOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const paywall = usePaywall()
+  const loadEnt = useEntitlements(s => s.load)
   useEffect(() => {
+    // Hydrate entitlements at startup (MVP uses localStorage)
+    // Migrate entitlements to IDB and hydrate state
+    try { ensureEntitlementsMigrated().then(() => loadEnt()) } catch { loadEnt() }
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
       const tag = (target?.tagName || '').toLowerCase()
@@ -31,11 +42,11 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo])
+  }, [undo, redo, loadEnt])
   return (
     <div className="flex flex-col h-screen bg-gray-900 text-slate-200">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-blue-700 focus:text-white focus:px-3 focus:py-1 rounded">Skip to main content</a>
-  <Header onOpenHelp={()=>setHelpOpen(true)} onOpenPrivacy={()=>setPrivacyOpen(true)} />
+  <Header onOpenHelp={()=>setHelpOpen(true)} onOpenPrivacy={()=>setPrivacyOpen(true)} onOpenSettings={()=>setSettingsOpen(true)} />
       <main id="main" className="flex flex-1 min-h-0 overflow-hidden">
         <SidebarLeft />
         <Preview />
@@ -51,6 +62,8 @@ export function App() {
       <Toast />
   <HelpOverlay open={helpOpen} onClose={()=>setHelpOpen(false)} />
   <PrivacyOverlay open={privacyOpen} onClose={()=>setPrivacyOpen(false)} />
+  <SettingsOverlay open={settingsOpen} onClose={()=>setSettingsOpen(false)} />
+  <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} />
     </div>
   )
 }

@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
 import { loadPdf } from '../pdf/pdfLoader'
 import { navigateToLocale, type Locale } from '../i18n'
+import { useEntitlements } from '../state/entitlements'
 
 let fileCounter = 0
 
-export function Header({ onOpenHelp, onOpenPrivacy }: { onOpenHelp?: () => void; onOpenPrivacy?: () => void }) {
+export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHelp?: () => void; onOpenPrivacy?: () => void; onOpenSettings?: () => void }) {
   const { t, i18n } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement>(null)
   const addPages = useStore(s => s.addPages)
@@ -16,6 +17,7 @@ export function Header({ onOpenHelp, onOpenPrivacy }: { onOpenHelp?: () => void;
   const redo = useStore(s => s.redo)
   const canUndo = useStore(s => s.history.past.length > 0)
   const canRedo = useStore(s => s.history.future.length > 0)
+  const plan = useEntitlements(s => s.entitlements.plan)
 
   async function onFiles(files: FileList | null) {
     if (!files) return
@@ -75,6 +77,15 @@ export function Header({ onOpenHelp, onOpenPrivacy }: { onOpenHelp?: () => void;
   {/* Undo/Redo buttons removed from header as requested */}
       </div>
       <div className="flex items-center gap-3 text-xs text-slate-400">
+        <span aria-live="polite" className={`px-2 py-1 rounded border ${plan==='pro' ? 'bg-yellow-600/30 border-yellow-500 text-yellow-200' : 'bg-gray-800 border-gray-700 text-slate-200'}`}>
+          {t(plan === 'pro' ? 'plan.pro' : 'plan.free')}
+        </span>
+        <button
+          className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+          onClick={() => onOpenSettings?.()}
+        >
+          {t('ui.settings')}
+        </button>
         <button
           className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
           onClick={() => onOpenHelp?.()}

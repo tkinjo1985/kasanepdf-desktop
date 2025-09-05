@@ -2,7 +2,7 @@
 
 const DB_NAME = 'kasanepdf@v1'
 const STORE = 'thumbs'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const MAX_ENTRIES = 400
 
 type ThumbEntry = { key: string; dataURL: string; ts: number }
@@ -16,6 +16,10 @@ function openDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE)) {
         const os = db.createObjectStore(STORE, { keyPath: 'key' })
         os.createIndex('ts', 'ts')
+      }
+      // Ensure generic KV store exists for app settings (e.g., entitlements)
+      if (!db.objectStoreNames.contains('kv')) {
+        db.createObjectStore('kv', { keyPath: 'key' })
       }
     }
     req.onsuccess = () => resolve(req.result)
@@ -94,4 +98,3 @@ async function prune(db: IDBDatabase) {
     tx.onerror = () => reject(tx.error)
   })
 }
-
