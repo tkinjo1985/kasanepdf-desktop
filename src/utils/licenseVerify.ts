@@ -9,6 +9,8 @@ const PUBLIC_KEYS: Record<string, string> = {
   // DEV key (for local testing only). Replace or remove for production builds.
   // Private key corresponds to scripts/sign-license.mjs (SK_HEX). Do NOT use in production.
   dev: 'Z9O16vDAv2taYC01na7MhqenQFNJDsN64I5xNgWHyHA',
+  // Production key
+  prod: '-Kez4k04-zA-rMZYodna0INr64OUPjCokhMV_ab2z4s',
 }
 
 const AUDIENCE = (import.meta as any).env?.VITE_LICENSE_AUD || 'kasanepdf'

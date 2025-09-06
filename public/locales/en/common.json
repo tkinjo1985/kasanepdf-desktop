@@ -127,6 +127,7 @@
   "paywall.title": "Pro Features",
   "paywall.message": "These features are planned for a future release. For requests or issues, contact:",
   "paywall.contact": "Twitter: @{{handle}}",
+  "contact.email": "Email: {{email}}",
   "paywall.close": "Close"
   ,
   "settings.title": "Settings",

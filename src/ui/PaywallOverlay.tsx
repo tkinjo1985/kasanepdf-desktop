@@ -5,6 +5,7 @@ export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; o
   const { t } = useTranslation('common')
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const handle = (import.meta.env.VITE_CONTACT_TW as string) || 'tkinjo1'
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 'default@example.com'
 
   useEffect(() => {
     if (!open) return
@@ -32,8 +33,8 @@ export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; o
           </div>
         )}
         <div className="text-sm mb-4">
-          <a className="text-blue-400 hover:underline" href={`https://twitter.com/${handle}`} target="_blank" rel="noreferrer noopener">
-            {t('paywall.contact', { handle })}
+          <a className="text-blue-400 hover:underline" href={`mailto:${email}`}>
+            {t('contact.email', { email })}
           </a>
         </div>
         <div className="flex justify-end">

@@ -30,6 +30,15 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
   }, [open, onClose])
 
+  // Initialize status based on current entitlements
+  useEffect(() => {
+    if (ent.plan === 'pro') {
+      setStatus('valid')
+    } else if (ent.plan === 'free') {
+      setStatus('unverified')
+    }
+  }, [ent.plan])
+
   if (!open) return null
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('settings.title') as string}>

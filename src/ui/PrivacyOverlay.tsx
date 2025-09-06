@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function PrivacyOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { i18n } = useTranslation('common')
+  const { i18n, t } = useTranslation('common')
   const isJa = i18n.language.startsWith('ja')
   const containerRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 'default@example.com'
 
   useEffect(() => {
     if (!open) return
@@ -49,7 +50,7 @@ export function PrivacyOverlay({ open, onClose }: { open: boolean; onClose: () =
 
           <h3 className="font-medium mt-4 mb-2">お問い合わせ</h3>
           <p>本プライバシーポリシーに関するご質問やご懸念がある場合は、以下の連絡先までお問い合わせください。</p>
-          <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
+          <p className="mt-1"><a className="text-blue-400 hover:underline" href={`mailto:${email}`}>{t('contact.email', { email })}</a></p>
         </>
       )
     }
@@ -84,7 +85,7 @@ export function PrivacyOverlay({ open, onClose }: { open: boolean; onClose: () =
 
         <h3 className="font-medium mt-4 mb-2">Contact Us</h3>
         <p>If you have any questions or concerns about this privacy policy, please contact us at the following:</p>
-        <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
+        <p className="mt-1"><a className="text-blue-400 hover:underline" href={`mailto:${email}`}>{t('contact.email', { email })}</a></p>
       </>
     )
   }, [isJa])

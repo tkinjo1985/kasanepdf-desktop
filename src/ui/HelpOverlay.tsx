@@ -6,6 +6,7 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
   const isJa = i18n.language.startsWith('ja')
   const containerRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 'default@example.com'
 
   useEffect(() => {
     if (!open) return
@@ -100,7 +101,7 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
 
           <h3 className="font-medium mt-4 mb-2">お問い合わせ</h3>
           <p>ご意見、ご要望、不具合の報告は、以下の連絡先までお気軽にお寄せください。</p>
-          <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
+          <p className="mt-1"><a className="text-blue-400 hover:underline" href={`mailto:${email}`}>{t('contact.email', { email })}</a></p>
         </>
       )
     }
@@ -186,7 +187,7 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
 
         <h3 className="font-medium mt-4 mb-2">Contact Us</h3>
         <p>If you have any feedback, feature requests, or bug reports, please feel free to reach out to us:</p>
-        <p className="mt-1"><a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1" target="_blank" rel="noreferrer noopener">Twitter: @tkinjo1</a></p>
+        <p className="mt-1"><a className="text-blue-400 hover:underline" href={`mailto:${email}`}>{t('contact.email', { email })}</a></p>
       </>
     )
   }, [isJa])

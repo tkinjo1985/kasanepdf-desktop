@@ -6,6 +6,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
   const isJa = i18n.language.startsWith('ja')
   const containerRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const email = import.meta.env.VITE_SELLER_EMAIL || 'support@example.com'
 
   useEffect(() => {
     if (!open) return
@@ -21,9 +22,9 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '【事業者】',
       '・ 事業者名：金城 匠',
       '・ 運営責任者：金城 匠',
-      '・ 電話番号：03-1234-5678',
-      '  ※サービスに関するお問い合わせは原則メールで受け付けます。電話での対応は行わない場合があります。',
-      '・ メールアドレス：support@example.com',
+      `・ メールアドレス：${email}`,
+      '※お問い合わせはメールで受け付けます。電話での対応行っておりません。',
+      '※電話番号についてはお問い合わせ先メールアドレスにてご請求をいただければ、遅滞なく開示いたします。',
       '',
       '【販売価格】',
       '・ 各商品・プランのページに税込価格（消費税を含む）で表示します。',
@@ -43,7 +44,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '',
       '【返品・キャンセル・返金について】',
       '・ デジタル商品の性質上、購入確定後の返品・返金は原則としてお受けしておりません。',
-      '・ ただし、当社の責に帰す不具合（ライセンス未送付、ライセンスが使用できない等）が発生した場合は、購入日から7日以内に support@example.com 宛てにご連絡ください。確認のうえ、返金またはライセンスの再発行で対応いたします。',
+      `・ ただし、当社の責に帰す不具合（ライセンス未送付、ライセンスが使用できない等）が発生した場合は、購入日から7日以内に ${email} 宛てにご連絡ください。確認のうえ、返金またはライセンスの再発行で対応いたします。`,
       '',
       '〈キャンセル可否の基準〉',
       '・ 購入手続き完了前：いつでもキャンセル可能。',
@@ -53,7 +54,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '・ 対応ブラウザ：最新版の Chrome／Safari／Firefox／Edge',
       '',
       '【サポート体制】',
-      '・ 窓口：support@example.com',
+      `・ 窓口：${email}`,
       '・ 対応時間：平日 10:00〜18:00（祝日・年末年始を除く）',
       '・ 返答目安：原則2営業日以内にご返信します。繁忙期は遅れる場合があります。',
       '',
@@ -64,14 +65,13 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '・ 本サービスはインターネットを通じて提供するデジタルコンテンツの販売に該当するため、クーリング・オフ制度の適用対象外です。',
       '',
       '【事業者への連絡先】',
-      '・ メール：support@example.com',
-      '・ 電話：03-1234-5678',
+      `・ メール：${email}`,
       '',
       '【関連ポリシー】',
       '・ 利用規約：サイト内「利用規約」ページを参照してください。',
       '・ プライバシーポリシー：サイト内「プライバシーポリシー」ページを参照してください。',
     ].join('\n')
-  }, [])
+  }, [email])
 
   const contentTextEn = useMemo(() => {
     return [
@@ -82,9 +82,9 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '【Seller】',
       '- Seller Name: Takumi Kinjo',
       '- Person in Charge of Operations: Takumi Kinjo',
-      '- Phone Number: 03-1234-5678',
-      '  ※Inquiries regarding the service are primarily accepted by email.',
-      '- Email Address: support@example.com',
+      `- Email Address: ${email}`,
+      '※Inquiries are accepted by email. We do not provide phone support.',
+      '※Phone number will be disclosed without delay upon request via the contact email address.',
       '',
       '--------------------------------------------------',
       '',
@@ -112,7 +112,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '',
       '【Returns, Cancellations, and Refunds】',
       '- Due to the nature of digital products, returns and refunds are not accepted in principle after purchase confirmation.',
-      '- However, if there is a defect attributable to us (license not sent, license unusable, etc.), please contact support@example.com within 7 days from the date of purchase. After confirmation, we will respond with a refund or reissuance of the license.',
+      `- However, if there is a defect attributable to us (license not sent, license unusable, etc.), please contact ${email} within 7 days from the date of purchase. After confirmation, we will respond with a refund or reissuance of the license.`,
       '',
       '〈Cancellation Possibility Criteria〉',
       '- Before completion of purchase procedure: Cancellation possible at any time.',
@@ -126,7 +126,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '--------------------------------------------------',
       '',
       '【Support System】',
-      '- Contact: support@example.com',
+      `- Contact: ${email}`,
       '- Response Hours: Weekdays 10:00-18:00 (excluding holidays and year-end/New Year)',
       '- Response Time: Reply within 2 business days in principle. May be delayed during busy periods.',
       '',
@@ -143,8 +143,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '--------------------------------------------------',
       '',
       '【Contact Information for Seller】',
-      '- Email: support@example.com',
-      '- Phone: 03-1234-5678',
+      `- Email: ${email}`,
       '',
       '--------------------------------------------------',
       '',
@@ -154,7 +153,7 @@ export function TokushohoOverlay({ open, onClose }: { open: boolean; onClose: ()
       '',
       '--------------------------------------------------',
     ].join('\n')
-  }, [])
+  }, [email])
 
   const content = useMemo(() => {
     if (isJa) {
