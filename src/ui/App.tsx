@@ -8,6 +8,8 @@ import { Toast } from './Toast'
 import { HelpOverlay } from './HelpOverlay'
 import { useEffect, useState } from 'react'
 import { PrivacyOverlay } from './PrivacyOverlay'
+import { TermsOverlay } from './TermsOverlay'
+import { TokushohoOverlay } from './TokushohoOverlay'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
 import { ExportResultDialog } from './ExportResultDialog'
@@ -23,6 +25,8 @@ export function App() {
   const redo = useStore(s => s.redo)
   const [helpOpen, setHelpOpen] = useState(false)
   const [privacyOpen, setPrivacyOpen] = useState(false)
+  const [termsOpen, setTermsOpen] = useState(false)
+  const [tokushoOpen, setTokushoOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const paywall = usePaywall()
   const loadEnt = useEntitlements(s => s.load)
@@ -57,15 +61,15 @@ export function App() {
         <div className="flex items-center gap-3">
           <button
             className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
-            onClick={() => {}}
+            onClick={() => setTermsOpen(true)}
           >
-            利用規約
+            {t('footer.terms')}
           </button>
           <button
             className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
-            onClick={() => {}}
+            onClick={() => setTokushoOpen(true)}
           >
-            特定商取引法表示
+            {t('footer.tokushoho')}
           </button>
           <button
             className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
@@ -84,6 +88,8 @@ export function App() {
   <PrivacyOverlay open={privacyOpen} onClose={()=>setPrivacyOpen(false)} />
   <SettingsOverlay open={settingsOpen} onClose={()=>setSettingsOpen(false)} />
   <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} />
+  <TermsOverlay open={termsOpen} onClose={() => setTermsOpen(false)} />
+  <TokushohoOverlay open={tokushoOpen} onClose={() => setTokushoOpen(false)} />
     </div>
   )
 }

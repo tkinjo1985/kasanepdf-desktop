@@ -30,7 +30,7 @@ export async function renderThumbnail(opts: {
   const ctx = canvas.getContext('2d')!
   canvas.width = Math.round(viewport.width)
   canvas.height = Math.round(viewport.height)
-  const task = page.render({ canvasContext: ctx as any, viewport })
+  const task = page.render({ canvas, canvasContext: ctx as any, viewport })
   let onAbort: (() => void) | undefined
   if (opts.signal) {
     onAbort = () => { try { task.cancel() } catch {} }

@@ -101,7 +101,9 @@
   "pro.title": "Pro 機能 (ロック中)",
   "pro.title_locked": "Pro 機能 (ロック中)",
   "pro.title_unlocked": "Pro 機能",
-  "pro.desc": "以下の機能は今後提供予定です。現在のバージョンではプレビューのみです。",
+    "pro.desc": "下記の機能は、有料のPro機能としてご提供しております。",
+  "pro.buy_url": "https://buy.stripe.com/00wfZa46U4ITa5ybUffIs00",
+  "pro.buy_link_text": "ご購入はこちらから",
   "pro.feature.flatten": "注釈/フォームのフラット化",
   "pro.feature.sanitize_embeds": "埋め込みのサニタイズ",
   "pro.feature.strip_js": "JavaScriptの除去",
@@ -155,5 +157,8 @@
   "history.op.reorder": "並べ替え",
   "history.op.rotate": "回転",
   "history.op.delete": "削除",
-  "history.op.merge": "結合"
+  "history.op.merge": "結合",
+
+  "footer.terms": "利用規約",
+  "footer.tokushoho": "特定商取引法表示"
 }

@@ -1,0 +1,78 @@
+Seller Information Based on the Specified Commercial Transactions Act
+
+--------------------------------------------------
+
+【Seller】
+- Seller Name: Takumi Kinjo
+- Person in Charge of Operations: Takumi Kinjo
+- Phone Number: 03-1234-5678
+  ※Inquiries regarding the service are primarily accepted by email.
+- Email Address: support@example.com
+
+--------------------------------------------------
+
+【Sales Price】
+- Tax-inclusive prices (including consumption tax) are displayed on each product/plan page.
+
+〈Additional Fees, etc.〉
+- Credit card installment fees: May occur in accordance with the customer's card company's regulations.
+- Bank transfer fees: Borne by the customer (if applicable).
+- Shipping fees: None for digital products (conditions will be clearly stated if physical shipping is involved).
+
+--------------------------------------------------
+
+【Payment Timing and Methods】
+- Payment Methods: Credit cards, etc. (using payment systems such as Stripe).
+- Payment Timing: Immediate settlement at the time of purchase procedure. Debit dates follow each company's regulations.
+- Receipts: Issued from the automatically sent email after settlement or from the my page (please inquire in advance if a paper receipt is required).
+
+--------------------------------------------------
+
+【Delivery Timing of Goods/Services】
+- After confirmation of settlement, the license key will be sent to the registered email address within 24 hours in principle, or within 2 business days at the latest (contact separately if delayed due to system failures, etc.).
+
+--------------------------------------------------
+
+【Returns, Cancellations, and Refunds】
+- Due to the nature of digital products, returns and refunds are not accepted in principle after purchase confirmation.
+- However, if there is a defect attributable to us (license not sent, license unusable, etc.), please contact support@example.com within 7 days from the date of purchase. After confirmation, we will respond with a refund or reissuance of the license.
+
+〈Cancellation Possibility Criteria〉
+- Before completion of purchase procedure: Cancellation possible at any time.
+- After completion of purchase procedure: Not possible in principle. Excludes the above defect responses.
+
+--------------------------------------------------
+
+【Operating Environment and Requirements (if applicable)】
+- Supported Browsers: Latest versions of Chrome/Safari/Firefox/Edge
+
+--------------------------------------------------
+
+【Support System】
+- Contact: support@example.com
+- Response Hours: Weekdays 10:00-18:00 (excluding holidays and year-end/New Year)
+- Response Time: Reply within 2 business days in principle. May be delayed during busy periods.
+
+--------------------------------------------------
+
+【Special Sales Conditions】
+- Provision to antisocial forces, etc., is refused.
+
+--------------------------------------------------
+
+【Cooling-Off Period】
+- This service falls under the sale of digital content provided via the Internet, and is not subject to the cooling-off system.
+
+--------------------------------------------------
+
+【Contact Information for Seller】
+- Email: support@example.com
+- Phone: 03-1234-5678
+
+--------------------------------------------------
+
+【Related Policies】
+- Terms of Use: Refer to the "Terms of Use" page on the site.
+- Privacy Policy: Refer to the "Privacy Policy" page on the site.
+
+--------------------------------------------------

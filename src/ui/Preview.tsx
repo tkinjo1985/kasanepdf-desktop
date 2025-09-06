@@ -73,7 +73,7 @@ export function Preview() {
       canvas.height = Math.floor(viewport.height)
       canvas.style.width = `${viewport.width}px`
       canvas.style.height = `${viewport.height}px`
-      const task = page.render({ canvasContext: ctx as any, viewport })
+  const task = page.render({ canvas, canvasContext: ctx as any, viewport })
       await task.promise
       if (cancelled) return
     }

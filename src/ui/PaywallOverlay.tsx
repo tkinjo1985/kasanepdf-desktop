@@ -20,19 +20,17 @@ export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; o
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('paywall.title') as string}>
       <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(560px,92%)] text-slate-200 shadow-lg">
         <h2 className="text-base font-semibold mb-2">{t('paywall.title')}</h2>
-        <p className="text-sm text-slate-300 mb-3">{t('paywall.message')}</p>
-        {featureTag ? (
-          <div className="text-xs text-slate-300 mb-2">
-            {t(('pro.feature.' + featureTag) as any, { defaultValue: '' }) && (
-              <span>Requested: {t(('pro.feature.' + featureTag) as any)}</span>
-            )}
-          </div>
-        ) : null}
+        <div className="text-sm text-slate-300 mb-3">下記の機能は、有料のPro機能としてご提供しております。</div>
         <ul className="list-disc pl-5 text-sm text-slate-300 mb-3">
           <li>{t('pro.feature.flatten')}</li>
           <li>{t('pro.feature.sanitize_embeds')}</li>
           <li>{t('pro.feature.strip_js')}</li>
         </ul>
+        {t('pro.buy_url') && (
+          <div className="mb-4">
+            <a className="inline-block px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm" href={t('pro.buy_url')} target="_blank" rel="noreferrer noopener">{t('pro.buy_link_text')}</a>
+          </div>
+        )}
         <div className="text-sm mb-4">
           <a className="text-blue-400 hover:underline" href={`https://twitter.com/${handle}`} target="_blank" rel="noreferrer noopener">
             {t('paywall.contact', { handle })}

@@ -12,7 +12,7 @@ export function base64urlDecode(input: string): Uint8Array {
   const b64 = toBase64(input)
   const str = typeof atob === 'function'
     ? atob(b64)
-    : Buffer.from(b64, 'base64').toString('binary')
+    : ((globalThis as any).Buffer ? (globalThis as any).Buffer.from(b64, 'base64').toString('binary') : '')
   const out = new Uint8Array(str.length)
   for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i)
   return out
@@ -26,7 +26,10 @@ function base64urlToString(input: string): string {
   // Fallback via bytes + TextDecoder
   try { return new TextDecoder().decode(base64urlDecode(input)) } catch {}
   // Last resort: return binary string from Buffer-like path
-  try { return Buffer.from(b64, 'base64').toString('utf8') } catch {}
+  try {
+    const G = (globalThis as any)
+    if (G.Buffer) return G.Buffer.from(b64, 'base64').toString('utf8')
+  } catch {}
   return ''
 }
 
