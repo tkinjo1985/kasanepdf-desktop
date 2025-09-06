@@ -54,7 +54,27 @@ export function App() {
       </main>
       <footer role="contentinfo" className="text-xs text-slate-400 border-t border-gray-700 px-3 py-2 flex items-center justify-between gap-3">
         <div>{t('footer.local_only')}</div>
-        <div>© 2025 tkinjo. All rights reserved.</div>
+        <div className="flex items-center gap-3">
+          <button
+            className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+            onClick={() => {}}
+          >
+            利用規約
+          </button>
+          <button
+            className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+            onClick={() => {}}
+          >
+            特定商取引法表示
+          </button>
+          <button
+            className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+            onClick={() => setPrivacyOpen(true)}
+          >
+            {t('ui.privacy_policy')}
+          </button>
+          <div>© 2025 tkinjo. All rights reserved.</div>
+        </div>
       </footer>
       <ExportOverlay />
   <ExportResultDialog />

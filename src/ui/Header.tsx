@@ -96,12 +96,6 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
         >
           {t('ui.help')}
         </button>
-        <button
-          className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
-          onClick={() => onOpenPrivacy?.()}
-        >
-          {t('ui.privacy')}
-        </button>
         <div className="flex items-center gap-1">
           <span>{t('lang.switch')}:</span>
           <button className={`px-2 py-1 rounded ${i18n.language.startsWith('ja') ? 'bg-gray-700' : 'bg-gray-800 hover:bg-gray-700'}`} onClick={() => switchLang('ja')}>{t('lang.ja')}</button>
