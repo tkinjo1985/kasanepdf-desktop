@@ -6,6 +6,7 @@ export function TermsOverlay({ open, onClose }: { open: boolean; onClose: () => 
   const isJa = i18n.language.startsWith('ja')
   const containerRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || 'info@example.com'
 
   useEffect(() => {
     if (!open) return
@@ -22,7 +23,7 @@ export function TermsOverlay({ open, onClose }: { open: boolean; onClose: () => 
         <>
           <p className="text-xs text-slate-400">最終改定日: 2025年9月5日</p>
           <h3 className="font-medium mt-4 mb-2">利用規約</h3>
-          <p>連絡先：info@example.com</p>
+          <p>連絡先：{contactEmail}</p>
 
           <h4 className="font-medium mt-3">第1条（本規約の適用）</h4>
           <p>1. 本規約は、当方が開発、提供する「kasanepdf」（以下「本サービス」）の利用に関する条件を定めるものです。</p>
@@ -115,7 +116,7 @@ export function TermsOverlay({ open, onClose }: { open: boolean; onClose: () => 
         <>
           <p className="text-xs text-slate-400">Last Revised: September 5, 2025</p>
           <h3 className="font-medium mt-4 mb-2">Terms of Use</h3>
-          <p>Contact: info@example.com</p>
+          <p>Contact: {contactEmail}</p>
 
           <h4 className="font-medium mt-3">Article 1 (Application of These Terms)</h4>
           <p>1. These Terms govern the use of "kasanepdf" (hereinafter "the Service") developed and provided by us.</p>
