@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Footer } from './Footer'
 
 export function TermsPage() {
   const { i18n } = useTranslation('common')
@@ -198,16 +199,19 @@ export function TermsPage() {
   }, [isJa])
 
   return (
-    <div className="min-h-screen bg-gray-900 text-slate-200 p-4 overflow-auto">
-      <div className="max-w-4xl mx-auto">
-        <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
-        <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
-          <h1 className="text-xl font-semibold mb-4">{isJa ? '利用規約' : 'Terms of Use'}</h1>
-          <div className="prose prose-invert max-w-none">
-            {content}
+    <div className="min-h-screen bg-gray-900 text-slate-200 flex flex-col">
+      <div className="flex-1 p-4 overflow-auto pb-14">
+        <div className="max-w-4xl mx-auto">
+          <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
+          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h1 className="text-xl font-semibold mb-4">{isJa ? '利用規約' : 'Terms of Use'}</h1>
+            <div className="prose prose-invert max-w-none">
+              {content}
+            </div>
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   )
 }
