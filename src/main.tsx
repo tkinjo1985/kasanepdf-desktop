@@ -1,5 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import { App } from './ui/App'
 import { initI18n } from './i18n'
@@ -7,10 +8,12 @@ import './analytics'
 import { maybeClearCacheOnTop } from './utils/cacheBuster'
 
 async function bootstrap() {
-  await initI18n()
+  const basename = await initI18n()
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <App />
+      <BrowserRouter basename={basename}>
+        <App />
+      </BrowserRouter>
     </React.StrictMode>,
   )
   // Register the Service Worker after the app mounts (prod only)

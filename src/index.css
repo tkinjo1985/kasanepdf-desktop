@@ -15,10 +15,7 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
 }
 
-/* 全体スクロールを抑止し、左右パネルのみスクロールさせる */
-html, body {
-  overflow: hidden;
-}
+/* 全体スクロールを抑止し、左右パネルのみスクロールさせる - メインアプリのdivで設定 */
 
 /* A11y: 高コントラスト補助（背景が暗い領域での淡色テキストを引き上げ） */
 .bg-gray-900 .text-slate-400,

@@ -155,5 +155,7 @@
   "history.op.merge": "Merge",
 
   "footer.terms": "Terms of Use",
-  "footer.tokushoho": "Seller Information"
+  "footer.tokushoho": "Seller Information",
+  "footer.contact": "Contact",
+  "footer.about": "About"
 }

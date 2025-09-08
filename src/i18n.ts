@@ -51,7 +51,7 @@ export function navigateToLocale(locale: Locale) {
   window.history.pushState({}, '', newUrl)
 }
 
-export async function initI18n(locale?: Locale) {
+export async function initI18n(locale?: Locale): Promise<string> {
   // Ensure URL has /{locale}/ prefix, and determine effective locale
   const effective: Locale = (locale || ensureLocalePrefix()) as Locale
   // 動的ロード: 必要なロケールのみ読み込み（フォールバック用にenは同時に用意）
@@ -96,6 +96,8 @@ export async function initI18n(locale?: Locale) {
     const target = (current || detectLocale()) as Locale
     if (i18n.language !== target) i18n.changeLanguage(target)
   })
+
+  return `/${effective}`
 }
 
 export function detectLocale(): Locale {
