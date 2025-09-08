@@ -32,7 +32,7 @@ const noExp = (args['no-exp'] !== undefined) || (args.noexp !== undefined) || (a
 let exp = undefined
 if (!noExp) {
   const dRaw = Number.parseInt(args.days ?? '')
-  const d = Number.isFinite(dRaw) && dRaw > 0 ? dRaw : 30
+  const d = Number.isFinite(dRaw) ? dRaw : 30
   exp = now + d * 24 * 60 * 60
 }
 
