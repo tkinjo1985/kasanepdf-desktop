@@ -2,37 +2,37 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- 日本語ページ -->
   <url>
-    <loc>https://your-domain.com/ja/</loc>
+    <loc>https://kasanepdf.com/ja/</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/ja/terms</loc>
+    <loc>https://kasanepdf.com/ja/terms</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/ja/privacy</loc>
+    <loc>https://kasanepdf.com/ja/privacy</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/ja/tokushoho</loc>
+    <loc>https://kasanepdf.com/ja/tokushoho</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/ja/contact</loc>
+    <loc>https://kasanepdf.com/ja/contact</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/ja/about</loc>
+    <loc>https://kasanepdf.com/ja/about</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -40,37 +40,37 @@
 
   <!-- 英語ページ -->
   <url>
-    <loc>https://your-domain.com/en/</loc>
+    <loc>https://kasanepdf.com/en/</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/en/terms</loc>
+    <loc>https://kasanepdf.com/en/terms</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/en/privacy</loc>
+    <loc>https://kasanepdf.com/en/privacy</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/en/tokushoho</loc>
+    <loc>https://kasanepdf.com/en/tokushoho</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/en/contact</loc>
+    <loc>https://kasanepdf.com/en/contact</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/en/about</loc>
+    <loc>https://kasanepdf.com/en/about</loc>
     <lastmod>2025-09-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
