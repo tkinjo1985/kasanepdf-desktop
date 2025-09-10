@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { track } from '../analytics'
 
 export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; onClose: () => void; featureTag?: string }) {
-  const { t } = useTranslation('common')
+  const { t, i18n } = useTranslation('common')
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const handle = (import.meta.env.VITE_CONTACT_TW as string) || 'tkinjo1'
   const email = import.meta.env.VITE_CONTACT_EMAIL || 'default@example.com'
@@ -15,6 +16,16 @@ export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; o
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
   }, [open, onClose])
+
+  // Track when the paywall modal becomes visible
+  useEffect(() => {
+    if (!open) return
+    track('pro_modal_view', {
+      feature_tag: featureTag || 'unknown',
+      page_path: location.pathname,
+      language: i18n?.language,
+    })
+  }, [open, featureTag])
 
   if (!open) return null
   return (

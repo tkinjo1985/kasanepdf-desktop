@@ -47,6 +47,16 @@ export function initAnalytics() {
   window.gtag('config', GA_ID, { debug_mode: DEBUG })
 }
 
+export function track(event: string, params?: Record<string, any>) {
+  try {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', event, params)
+    }
+  } catch {
+    // no-op
+  }
+}
+
 // Auto-init as a side effect of import
 try {
   initAnalytics()
