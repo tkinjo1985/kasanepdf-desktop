@@ -73,7 +73,7 @@ export function App() {
   <HelpOverlay open={helpOpen} onClose={()=>setHelpOpen(false)} />
   <PrivacyOverlay open={privacyOpen} onClose={()=>setPrivacyOpen(false)} />
   <SettingsOverlay open={settingsOpen} onClose={()=>setSettingsOpen(false)} />
-  <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} />
+  <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} onOpenSettings={() => setSettingsOpen(true)} />
   <TermsOverlay open={termsOpen} onClose={() => setTermsOpen(false)} />
   <TokushohoOverlay open={tokushoOpen} onClose={() => setTokushoOpen(false)} />
         </div>
