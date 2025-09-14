@@ -18,6 +18,7 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
   const rootRef = useRef<HTMLDivElement | null>(null)
   const obsRef = useRef<IntersectionObserver | null>(null)
   const runningId = useRef<string | null>(null)
+  const lastRenderKeyRef = useRef<string | null>(null)
   const isSelected = selection.includes(uid)
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: uid })
   const style = {
@@ -42,10 +43,13 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
     let cancelled = false
     async function run() {
       if (!file?.doc || !page) return
-      const id = `${uid}:${page.pageIndex}:${page.rotate}`
-      runningId.current = id
-      // Reset while rendering a new thumbnail to avoid showing stale image
-      setThumbUrl(null)
+      const renderKey = `${uid}:${page.pageIndex}:${page.rotate}`
+      runningId.current = renderKey
+      // Only clear the image when the render key actually changes
+      if (lastRenderKeyRef.current !== renderKey) {
+        setThumbUrl(null)
+        lastRenderKeyRef.current = renderKey
+      }
       try {
         const fp = (file.doc as any)?.fingerprint
         const prefix = fp || `file:${file.id}`
@@ -55,14 +59,14 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
         const distance = focusIdx >= 0 && idx >= 0 ? Math.abs(idx - focusIdx) : 999
         const prio = calcPriority(100, distance, visible, isSelected)
         const url = await ThumbScheduler.enqueue({
-          id,
+          id: renderKey,
           priority: prio,
           doc: file.doc,
           pageIndex: page.pageIndex,
           rotate: page.rotate,
           cacheKeyPrefix: prefix,
         })
-        if (!cancelled && runningId.current === id) setThumbUrl(url)
+        if (!cancelled && runningId.current === renderKey) setThumbUrl(url)
       } catch (e) {
         // ignore (abort or render error)
       }
@@ -70,7 +74,38 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
     run()
     const t = setTimeout(run, 500) // rotate等の再生成デバウンス
     return () => { cancelled = true; clearTimeout(t); if (runningId.current) ThumbScheduler.cancel(runningId.current) }
-  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate, visible, isSelected])
+  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate, visible])
+
+  // When selection changes, only trigger render if we don't yet have a thumbnail.
+  useEffect(() => {
+    if (!isSelected) return
+    if (thumbUrl != null) return
+    // trigger priority render without clearing existing UI
+    let cancelled = false
+    ;(async () => {
+      if (!file?.doc || !page) return
+      const renderKey = `${uid}:${page.pageIndex}:${page.rotate}`
+      try {
+        const fp = (file.doc as any)?.fingerprint
+        const prefix = fp || `file:${file.id}`
+        const focusedUid = useStore.getState().selection.slice(-1)[0]
+        const idx = useStore.getState().pages.findIndex(p => p.uid === uid)
+        const focusIdx = useStore.getState().pages.findIndex(p => p.uid === focusedUid)
+        const distance = focusIdx >= 0 && idx >= 0 ? Math.abs(idx - focusIdx) : 999
+        const prio = calcPriority(100, distance, true, true)
+        const url = await ThumbScheduler.enqueue({
+          id: renderKey,
+          priority: prio,
+          doc: file.doc,
+          pageIndex: page.pageIndex,
+          rotate: page.rotate,
+          cacheKeyPrefix: prefix,
+        })
+        if (!cancelled) setThumbUrl(u => u ?? url)
+      } catch {}
+    })()
+    return () => { cancelled = true }
+  }, [isSelected])
   function onClick(e: React.MouseEvent) {
     if (e.shiftKey) selectRangeTo(uid)
     else if (e.metaKey || e.ctrlKey) toggleSelect(uid)

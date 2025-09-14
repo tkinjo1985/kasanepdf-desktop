@@ -10,6 +10,14 @@ html, body, #root {
   height: 100%;
 }
 
+/* Prevent unexpected viewport scrolling when dynamic lists grow (e.g., many thumbnails)
+   Keep scrolling inside panels only; the app manages its own scroll containers. */
+html, body {
+  overflow: hidden;
+  overscroll-behavior: none; /* avoid scroll chaining/bouncy overscroll */
+  overflow-anchor: none;     /* disable scroll anchoring-induced jumps */
+}
+
 body {
   margin: 0;
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
