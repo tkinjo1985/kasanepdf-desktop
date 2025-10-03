@@ -63,43 +63,51 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
   }
 
   return (
-    <header className="flex items-center justify-between p-3 border-b border-gray-700 bg-gray-900">
-      <div className="flex items-center gap-3">
-        <h1 className="text-lg font-semibold flex items-center gap-2">
-          <span className="text-2xl bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent">
+    <header className="glass flex items-center justify-between p-4 border-b border-gray-700/50 backdrop-blur-xl shadow-lg">
+      <div className="flex items-center gap-4">
+        <h1 className="text-xl font-bold flex items-center gap-2">
+          <span className="text-3xl bg-gradient-to-r from-primary-400 via-accent-400 to-primary-500 bg-clip-text text-transparent animate-glow">
             {t('ui.app_title')}
           </span>
         </h1>
         <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
-  <button className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-sm text-white" onClick={() => inputRef.current?.click()}>
-          {t('ui.add_file')}
+        <button className="px-4 py-2 rounded-lg btn-gradient text-sm font-medium text-white shadow-lg hover:shadow-xl transition-smooth hover:scale-105" onClick={() => inputRef.current?.click()}>
+          <span className="flex items-center gap-2">
+            <span>📄</span>
+            {t('ui.add_file')}
+          </span>
         </button>
-  {/* Undo/Redo buttons removed from header as requested */}
       </div>
-      <div className="flex items-center gap-3 text-xs text-slate-400">
+      <div className="flex items-center gap-3 text-xs">
         {true && (
-          <span aria-live="polite" className={`px-2 py-1 rounded border ${plan==='pro' ? 'bg-yellow-600/30 border-yellow-500 text-yellow-200' : 'bg-gray-800 border-gray-700 text-slate-200'}`}>
+          <span aria-live="polite" className={`px-3 py-1.5 rounded-lg font-medium transition-smooth ${plan==='pro' ? 'bg-gradient-to-r from-yellow-500/30 to-amber-600/30 border border-yellow-500/50 text-yellow-100 shadow-lg' : 'glass-light text-slate-200'}`}>
             {t(plan === 'pro' ? 'plan.pro' : 'plan.free')}
           </span>
         )}
         {true && (
           <button
-            className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+            className="px-3 py-1.5 rounded-lg glass-light hover:bg-gray-700/60 border border-gray-600/50 text-slate-200 transition-smooth hover:scale-105 shadow"
             onClick={() => onOpenSettings?.()}
           >
-            {t('ui.settings')}
+            <span className="flex items-center gap-1.5">
+              <span>⚙️</span>
+              {t('ui.settings')}
+            </span>
           </button>
         )}
         <button
-          className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
+          className="px-3 py-1.5 rounded-lg glass-light hover:bg-gray-700/60 border border-gray-600/50 text-slate-200 transition-smooth hover:scale-105 shadow"
           onClick={() => onOpenHelp?.()}
         >
-          {t('ui.help')}
+          <span className="flex items-center gap-1.5">
+            <span>❓</span>
+            {t('ui.help')}
+          </span>
         </button>
-        <div className="flex items-center gap-1">
-          <span>{t('lang.switch')}:</span>
-          <button className={`px-2 py-1 rounded ${i18n.language.startsWith('ja') ? 'bg-gray-700' : 'bg-gray-800 hover:bg-gray-700'}`} onClick={() => switchLang('ja')}>{t('lang.ja')}</button>
-          <button className={`px-2 py-1 rounded ${i18n.language.startsWith('en') ? 'bg-gray-700' : 'bg-gray-800 hover:bg-gray-700'}`} onClick={() => switchLang('en')}>{t('lang.en')}</button>
+        <div className="flex items-center gap-2 glass-light px-3 py-1.5 rounded-lg border border-gray-600/50">
+          <span className="text-slate-300">{t('lang.switch')}:</span>
+          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('ja') ? 'bg-primary-600 text-white shadow' : 'hover:bg-gray-700/60'}`} onClick={() => switchLang('ja')}>{t('lang.ja')}</button>
+          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('en') ? 'bg-primary-600 text-white shadow' : 'hover:bg-gray-700/60'}`} onClick={() => switchLang('en')}>{t('lang.en')}</button>
         </div>
       </div>
     </header>

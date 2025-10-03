@@ -105,41 +105,53 @@ export function Preview() {
   }, [pages.length, selectOnly])
 
   return (
-    <section className="relative flex-1 min-h-0 overflow-hidden p-6 bg-gray-900" role="region" aria-label="PDF Preview">
+    <section className="relative flex-1 min-h-0 overflow-hidden p-8 bg-animated-gradient" role="region" aria-label="PDF Preview">
       <div className="h-full w-full flex items-center justify-center">
-        <div className="bg-gray-800 rounded-lg min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center border border-gray-700 p-3">
+        <div className="card-modern rounded-2xl min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center p-6 shadow-2xl animate-scale-in">
           {current ? (
-            <canvas ref={canvasRef} />
+            <canvas ref={canvasRef} className="rounded-lg shadow-lg" />
           ) : (
             <>
               <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
-              <button className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white" onClick={() => inputRef.current?.click()}>
-                {t('ui.add_file')}
-              </button>
+              <div className="text-center space-y-4">
+                <div className="text-6xl animate-float">📄</div>
+                <p className="text-slate-300 text-lg font-medium">{t('ui.no_file_loaded')}</p>
+                <button className="px-6 py-3 rounded-xl btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={() => inputRef.current?.click()}>
+                  {t('ui.add_file')}
+                </button>
+              </div>
             </>
           )}
         </div>
       </div>
-      <div className="absolute bottom-4 right-4 z-10 flex flex-col items-center gap-2">
-        <div className="flex items-center gap-3 text-slate-200 bg-gray-800/90 border border-gray-700 rounded-full px-3 py-1 shadow">
+      <div className="absolute bottom-6 right-6 z-10 flex flex-col items-center gap-3">
+        <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">
           <button
-            className={`px-2 py-1 rounded ${curIndex>0 ? 'hover:bg-gray-700' : 'opacity-50 cursor-not-allowed'}`}
+            className={`p-2 rounded-full transition-smooth ${curIndex>0 ? 'hover:bg-gray-700 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
             aria-label={t('preview.prev_page') as string}
             disabled={curIndex===0}
             onClick={()=>{ if (curIndex>0) selectOnly(ids[curIndex-1]) }}
-          >⟨</button>
-          <span className="text-sm select-none">{curIndex+1} / {pages.length}</span>
+          >
+            <span className="text-xl">⟨</span>
+          </button>
+          <span className="text-sm font-medium select-none min-w-[60px] text-center">{curIndex+1} / {pages.length}</span>
           <button
-            className={`px-2 py-1 rounded ${curIndex<pages.length-1 ? 'hover:bg-gray-700' : 'opacity-50 cursor-not-allowed'}`}
+            className={`p-2 rounded-full transition-smooth ${curIndex<pages.length-1 ? 'hover:bg-gray-700 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
             aria-label={t('preview.next_page') as string}
             disabled={curIndex>=pages.length-1}
             onClick={()=>{ if (curIndex<pages.length-1) selectOnly(ids[curIndex+1]) }}
-          >⟩</button>
+          >
+            <span className="text-xl">⟩</span>
+          </button>
         </div>
-        <div className="flex items-center gap-3 text-slate-200 bg-gray-800/90 border border-gray-700 rounded-full px-3 py-1 shadow">
-          <button className="p-2 rounded-full hover:bg-gray-700" aria-label={t('preview.zoom_in') as string} onClick={() => setZoom(z => Math.min(3, z + 0.1))}>＋</button>
-          <span className="text-sm w-12 text-center select-none">{Math.round(zoom * 100)}%</span>
-          <button className="p-2 rounded-full hover:bg-gray-700" aria-label={t('preview.zoom_out') as string} onClick={() => setZoom(z => Math.max(0.2, z - 0.1))}>−</button>
+        <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">
+          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={() => setZoom(z => Math.min(3, z + 0.1))}>
+            <span className="text-xl font-bold">＋</span>
+          </button>
+          <span className="text-sm font-medium w-16 text-center select-none">{Math.round(zoom * 100)}%</span>
+          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={() => setZoom(z => Math.max(0.2, z - 0.1))}>
+            <span className="text-xl font-bold">−</span>
+          </button>
         </div>
       </div>
     </section>

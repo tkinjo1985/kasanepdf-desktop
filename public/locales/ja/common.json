@@ -6,6 +6,7 @@
   "tools.delete": "削除",
   "ui.app_title": "kasanepdf",
   "ui.add_file": "ファイル追加",
+  "ui.no_file_loaded": "PDFファイルを読み込んでください",
   "ui.undo": "元に戻す",
   "ui.redo": "やり直し",
   "ui.version": "v{{version}}",

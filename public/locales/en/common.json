@@ -1,6 +1,7 @@
 {
   "ui.app_title": "kasanepdf",
   "ui.add_file": "Add Files",
+  "ui.no_file_loaded": "Please load a PDF file",
   "ui.undo": "Undo",
   "ui.redo": "Redo",
   "ui.version": "v{{version}}",

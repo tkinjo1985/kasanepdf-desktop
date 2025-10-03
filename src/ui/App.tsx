@@ -57,8 +57,8 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={
-        <div className="flex flex-col h-screen bg-gray-900 text-slate-200 overflow-hidden pb-14">
-          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-blue-700 focus:text-white focus:px-3 focus:py-1 rounded">Skip to main content</a>
+        <div className="flex flex-col h-screen bg-animated-gradient text-slate-200 overflow-hidden pb-14">
+          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-primary-700 focus:text-white focus:px-3 focus:py-1 rounded">Skip to main content</a>
   <Header onOpenHelp={()=>setHelpOpen(true)} onOpenPrivacy={()=>setPrivacyOpen(true)} onOpenSettings={()=>setSettingsOpen(true)} />
           <main id="main" className="flex flex-1 min-h-0 overflow-hidden">
             <SidebarLeft />

@@ -109,16 +109,31 @@ export function SidebarRight() {
   const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js
   return (
     <>
-    <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700 bg-gray-800 p-3" role="complementary" aria-label="ツール">
-      <div className="space-y-3">
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.pages.title')}</h3>
+    <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4" role="complementary" aria-label="ツール">
+      <div className="space-y-4">
+        <section className="card-modern p-4 rounded-xl animate-slide-up">
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>📄</span>
+            {t('right.pages.title')}
+          </h3>
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <button className="px-2 py-1 bg-gray-600 rounded" onClick={() => rotateSelected(-90)}>{t('right.rotate_left')}</button>
-            <button className="px-2 py-1 bg-gray-600 rounded" onClick={() => rotateSelected(90)}>{t('right.rotate_right')}</button>
-            <button className="px-2 py-1 bg-gray-600 rounded col-span-2" onClick={deleteSelected}>{t('right.delete')}</button>
+            <button className="px-3 py-2 glass-light rounded-lg transition-smooth hover:scale-105 hover:bg-gray-600/60 font-medium" onClick={() => rotateSelected(-90)}>
+              <span className="flex items-center justify-center gap-1">
+                <span>↶</span> {t('right.rotate_left')}
+              </span>
+            </button>
+            <button className="px-3 py-2 glass-light rounded-lg transition-smooth hover:scale-105 hover:bg-gray-600/60 font-medium" onClick={() => rotateSelected(90)}>
+              <span className="flex items-center justify-center gap-1">
+                <span>↷</span> {t('right.rotate_right')}
+              </span>
+            </button>
+            <button className="px-3 py-2 glass-light rounded-lg col-span-2 transition-smooth hover:scale-105 hover:bg-red-600/30 font-medium" onClick={deleteSelected}>
+              <span className="flex items-center justify-center gap-1">
+                <span>🗑️</span> {t('right.delete')}
+              </span>
+            </button>
             <button
-              className={`px-2 py-1 rounded col-span-2 text-white ${pages.length ? 'bg-red-600 hover:bg-red-700' : 'bg-red-600/50 cursor-not-allowed'}`}
+              className={`px-3 py-2 rounded-lg col-span-2 text-white font-medium transition-smooth ${pages.length ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-lg hover:scale-105' : 'bg-red-600/30 cursor-not-allowed'}`}
               disabled={!pages.length}
               onClick={() => {
                 if (!pages.length) return
@@ -131,41 +146,47 @@ export function SidebarRight() {
             </button>
           </div>
         </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">履歴</h3>
+        <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.1s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>⏳</span>
+            履歴
+          </h3>
           <div className="text-xs text-slate-300 mb-2">{`ステップ: ${history.past.length}/50`} {history.future.length>0?`(redo:${history.future.length})`:''}</div>
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <button className={`px-2 py-1 bg-gray-600 rounded text-sm ${history.past.length? '':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>{t('ui.undo')}</button>
-            <button className={`px-2 py-1 bg-gray-600 rounded text-sm ${history.future.length? '':'bg-gray-600/50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>{t('ui.redo')}</button>
+            <button className={`px-3 py-2 rounded-lg transition-smooth font-medium ${history.past.length? 'glass-light hover:scale-105 hover:bg-gray-600/60':'glass-light opacity-50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>{t('ui.undo')}</button>
+            <button className={`px-3 py-2 rounded-lg transition-smooth font-medium ${history.future.length? 'glass-light hover:scale-105 hover:bg-gray-600/60':'glass-light opacity-50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>{t('ui.redo')}</button>
           </div>
           {history.last ? (
-            <div className="mt-1 text-xs text-slate-400">
+            <div className="mt-2 text-xs text-slate-400 italic">
               {t('history.last_action', { op: t(`history.op.${history.last.type}`) })}
             </div>
           ) : null}
         </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.meta.title')}</h3>
-          <div className="grid grid-cols-1 gap-2 text-sm">
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.title')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" value={metaTitle} onChange={e=>setMetaTitle(e.target.value)} />
+        <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>📝</span>
+            {t('right.meta.title')}
+          </h3>
+          <div className="grid grid-cols-1 gap-3 text-sm">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-slate-300 font-medium">{t('right.meta.field.title')}</span>
+              <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" value={metaTitle} onChange={e=>setMetaTitle(e.target.value)} />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.author')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" value={metaAuthor} onChange={e=>setMetaAuthor(e.target.value)} />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-slate-300 font-medium">{t('right.meta.field.author')}</span>
+              <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" value={metaAuthor} onChange={e=>setMetaAuthor(e.target.value)} />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.subject')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" value={metaSubject} onChange={e=>setMetaSubject(e.target.value)} />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-slate-300 font-medium">{t('right.meta.field.subject')}</span>
+              <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" value={metaSubject} onChange={e=>setMetaSubject(e.target.value)} />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-slate-300">{t('right.meta.field.keywords')}</span>
-              <input className="px-2 py-1 rounded bg-gray-600" placeholder={t('right.meta.field.keywords_hint') as string} value={metaKeywords} onChange={e=>setMetaKeywords(e.target.value)} />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-slate-300 font-medium">{t('right.meta.field.keywords')}</span>
+              <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" placeholder={t('right.meta.field.keywords_hint') as string} value={metaKeywords} onChange={e=>setMetaKeywords(e.target.value)} />
             </label>
             <div className="flex items-center gap-2">
               <button
-                className={`px-2 py-1 rounded ${metaLoading ? 'bg-gray-600/60 cursor-wait' : 'bg-gray-600 hover:bg-gray-500'}`}
+                className={`px-3 py-2 rounded-lg font-medium transition-smooth flex-1 ${metaLoading ? 'glass-light opacity-60 cursor-wait' : 'glass-light hover:bg-gray-600/60 hover:scale-105'}`}
                 disabled={metaLoading}
                 aria-busy={metaLoading}
                 onClick={async ()=>{
@@ -207,29 +228,31 @@ export function SidebarRight() {
                     {t('right.meta.loading', i18n.language.startsWith('ja') ? 'メタデータを読み取り中…' : 'Reading metadata…')}
                   </span>
                 ) : (
-                  t('right.meta.load_from_doc')
+                  <span className="flex items-center justify-center gap-1">
+                    <span>📖</span>
+                    {t('right.meta.load_from_doc')}
+                  </span>
                 )}
               </button>
-              <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ setMetaTitle(''); setMetaAuthor(''); setMetaSubject(''); setMetaKeywords('') }}>{t('right.meta.clear')}</button>
+              <button className="px-3 py-2 rounded-lg glass-light hover:bg-gray-600/60 hover:scale-105 transition-smooth font-medium" onClick={()=>{ setMetaTitle(''); setMetaAuthor(''); setMetaSubject(''); setMetaKeywords('') }}>
+                <span>🗑️</span>
+              </button>
             </div>
-            <div className="text-xs text-slate-400">{t('right.meta.note_apply_on_export')}</div>
-            {metaLoading ? (
-              <div className="mt-1 text-xs text-slate-400 flex items-center gap-2" role="status" aria-live="polite">
-                <span className="inline-block h-3 w-3 rounded-full border-2 border-slate-400 border-t-transparent animate-spin" aria-hidden="true"></span>
-                {t('right.meta.loading', i18n.language.startsWith('ja') ? 'メタデータを読み取り中…' : 'Reading metadata…')}
-              </div>
-            ) : null}
+            <div className="text-xs text-slate-400 italic">{t('right.meta.note_apply_on_export')}</div>
           </div>
         </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.merge.title')}</h3>
-          <div className="text-xs text-slate-300 mb-2">{t('right.merge.loaded', { count: fileOrder.length })}</div>
-          <ul className="max-h-24 overflow-auto text-xs text-slate-400 mb-2 list-disc pl-5">
+        <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.3s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>🔗</span>
+            {t('right.merge.title')}
+          </h3>
+          <div className="text-xs text-slate-300 mb-2 font-medium">{t('right.merge.loaded', { count: fileOrder.length })}</div>
+          <ul className="max-h-24 overflow-auto text-xs text-slate-400 mb-3 list-disc pl-5 space-y-1">
             {fileOrder.map(f => (
               <li key={f.id}>{f.name}（{f.count}ページ）</li>
             ))}
           </ul>
-          <button disabled={!canMerge} className={`w-full px-2 py-1 rounded ${canMerge ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 cursor-not-allowed'}`} onClick={async () => {
+          <button disabled={!canMerge} className={`w-full px-3 py-2 rounded-lg font-medium transition-smooth ${canMerge ? 'btn-gradient text-white shadow-lg hover:scale-105' : 'glass-light opacity-50 cursor-not-allowed'}`} onClick={async () => {
             if (!canMerge) return
             const msg = hasLabelInconsistency
               ? (t('right.merge.confirm.inconsistent') as string)
@@ -262,13 +285,16 @@ export function SidebarRight() {
           }}>{t('right.merge.run')}</button>
         </section>
         
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.export.title')}</h3>
-          <label className="flex items-center gap-2 text-sm mb-2">
-            <input type="checkbox" checked={clean} onChange={e => setClean(e.target.checked)} />
-            {t('right.export.clean')}
+        <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.4s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>💾</span>
+            {t('right.export.title')}
+          </h3>
+          <label className="flex items-center gap-2 text-sm mb-3 cursor-pointer">
+            <input type="checkbox" checked={clean} onChange={e => setClean(e.target.checked)} className="w-4 h-4 rounded" />
+            <span className="font-medium">{t('right.export.clean')}</span>
           </label>
-          <button className="w-full px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded" onClick={async () => {
+          <button className="w-full px-3 py-2 btn-gradient text-white rounded-lg font-medium shadow-lg hover:scale-105 transition-smooth" onClick={async () => {
             if (!pages.length) return
             const suggested = `${firstBaseName(files, pages)}-edited-${tsStamp(new Date())}.pdf`
             try {
@@ -293,10 +319,13 @@ export function SidebarRight() {
             }
           }}>{t('right.export.all')}</button>
         </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.extract.title')}</h3>
-          <label className="block text-sm text-slate-300 mb-1" htmlFor="extract-input">{t('right.extract.label')}</label>
-          <input id="extract-input" value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-2 py-1 rounded bg-gray-600 outline-none" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
+        <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.5s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>✂️</span>
+            {t('right.extract.title')}
+          </h3>
+          <label className="block text-sm text-slate-300 mb-2 font-medium" htmlFor="extract-input">{t('right.extract.label')}</label>
+          <input id="extract-input" value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
           <div id="extract-help" className="mt-1 text-xs" aria-live="polite">
             {parsed == null ? null : parsed.ok ? (
               <span className="text-slate-300">{t('right.extract.target', { count: parsed.pages.length, norm: parsed.norm || '—' })}</span>
@@ -304,7 +333,7 @@ export function SidebarRight() {
               <span className="text-red-300">{t('right.extract.error', { message: (parsed as any).message })}</span>
             )}
           </div>
-          <button disabled={!canExport} className={`mt-2 w-full px-2 py-1 rounded ${canExport ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 cursor-not-allowed'}`} onClick={async () => {
+          <button disabled={!canExport} className={`mt-3 w-full px-3 py-2 rounded-lg font-medium transition-smooth ${canExport ? 'btn-gradient text-white shadow-lg hover:scale-105' : 'glass-light opacity-50 cursor-not-allowed'}`} onClick={async () => {
             if (!parsed || !parsed.ok) return
             const suggested = `${firstBaseName(files, pages)}-p${parsed.norm}.pdf`
             try {
@@ -338,11 +367,14 @@ export function SidebarRight() {
             }
           }}>{t('right.extract.run')}</button>
         </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t('right.lw.title')}</h3>
-          <div className="flex flex-wrap gap-2 mb-2 text-xs">
-            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ applyPreset('quality') }}>{t('right.lw.preset.quality')}</button>
-            <button className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={()=>{ applyPreset('size') }}>{t('right.lw.preset.size')}</button>
+        <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.6s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>🗜️</span>
+            {t('right.lw.title')}
+          </h3>
+          <div className="flex flex-wrap gap-2 mb-3 text-xs">
+            <button className="px-3 py-1.5 rounded-lg glass-light hover:bg-primary-600/30 hover:scale-105 transition-smooth font-medium" onClick={()=>{ applyPreset('quality') }}>{t('right.lw.preset.quality')}</button>
+            <button className="px-3 py-1.5 rounded-lg glass-light hover:bg-primary-600/30 hover:scale-105 transition-smooth font-medium" onClick={()=>{ applyPreset('size') }}>{t('right.lw.preset.size')}</button>
           </div>
           <div className="text-xs text-slate-400 mb-2">{t('right.lw.current', { name: displayPreset === 'quality' ? t('right.lw.preset_name.quality') : displayPreset === 'size' ? t('right.lw.preset_name.size') : t('right.lw.preset_name.custom') })}</div>
           <div className="text-xs text-slate-300 mb-1">{t('right.lw.quality', { value: lwQuality, preset: displayPreset })}</div>
@@ -355,7 +387,7 @@ export function SidebarRight() {
             <label htmlFor="lw-long-edge">{t('right.lw.long_edge')}</label>
             <input id="lw-long-edge" className="ml-2 w-24 bg-gray-600 rounded px-1" type="number" min={512} max={4096} value={lwLongEdge} onChange={e=>{ setLwLongEdge(parseInt(e.target.value||'0')||2048) }} />
           </div>
-          <button className="mt-3 w-full px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded" onClick={async ()=>{
+          <button className="mt-3 w-full px-3 py-2 btn-gradient text-white rounded-lg font-medium shadow-lg hover:scale-105 transition-smooth" onClick={async ()=>{
             if (!pages.length) return
             const suggested = `${firstBaseName(files, pages)}-compressed-${tsStamp(new Date())}.pdf`
             try{
@@ -386,19 +418,22 @@ export function SidebarRight() {
             }
           }}>{t('right.lw.run')}</button>
         </section>
-        <section className="p-3 bg-gray-700 rounded">
-          <h3 className="font-semibold mb-2">{t(anyUnlocked ? 'pro.title_unlocked' : 'pro.title_locked')}</h3>
-          <div className="text-xs text-slate-400 mb-2">{t('pro.desc')}</div>
-          <div className="grid grid-cols-1 gap-2 text-sm">
+        <section className="card-modern p-4 rounded-xl animate-slide-up border-2 border-accent-600/30" style={{ animationDelay: '0.7s' }}>
+          <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
+            <span>✨</span>
+            {t(anyUnlocked ? 'pro.title_unlocked' : 'pro.title_locked')}
+          </h3>
+          <div className="text-xs text-slate-400 mb-3 italic">{t('pro.desc')}</div>
+          <div className="grid grid-cols-1 gap-3 text-sm">
             <button
-              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
               title={t('pro.locked_tooltip') as string}
               onClick={async ()=> guard('flatten', () => setFlattenOpen(true))}
             >
-              <span>{t('pro.feature.flatten')}</span><span aria-hidden>{unlocked.flatten ? '' : '🔒'}</span>
+              <span className="flex items-center gap-2"><span>🎨</span>{t('pro.feature.flatten')}</span><span aria-hidden>{unlocked.flatten ? '✓' : '🔒'}</span>
             </button>
             <button
-              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
               title={t('pro.locked_tooltip') as string}
               onClick={async ()=> guard('sanitize_embeds', async () => {
                 if (!pages.length) return
@@ -418,10 +453,10 @@ export function SidebarRight() {
                 }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
               })}
             >
-              <span>{t('pro.feature.sanitize_embeds')}</span><span aria-hidden>{unlocked.sanitize_embeds ? '' : '🔒'}</span>
+              <span className="flex items-center gap-2"><span>🛡️</span>{t('pro.feature.sanitize_embeds')}</span><span aria-hidden>{unlocked.sanitize_embeds ? '✓' : '🔒'}</span>
             </button>
             <button
-              className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 flex items-center justify-between"
+              className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
               title={t('pro.locked_tooltip') as string}
               onClick={async ()=> guard('strip_js', async () => {
                 if (!pages.length) return
@@ -444,7 +479,7 @@ export function SidebarRight() {
                 }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
               })}
             >
-              <span>{t('pro.feature.strip_js')}</span><span aria-hidden>{unlocked.strip_js ? '' : '🔒'}</span>
+              <span className="flex items-center gap-2"><span>🔒</span>{t('pro.feature.strip_js')}</span><span aria-hidden>{unlocked.strip_js ? '✓' : '🔒'}</span>
             </button>
             {/* batch processing removed */}
           </div>

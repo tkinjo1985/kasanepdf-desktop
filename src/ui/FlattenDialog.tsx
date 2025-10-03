@@ -57,20 +57,55 @@ export function FlattenDialog({
   function tsStamp(d: Date) { const p=(n:number,w=2)=>String(n).padStart(w,'0'); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}` }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('pro.flatten.dialog_title') as string}>
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(560px,95%)] text-slate-200 shadow-lg">
-        <h2 className="text-base font-semibold mb-3">{t('pro.flatten.dialog_title')}</h2>
-        <div className="p-2 rounded bg-gray-700 mb-3">
-          <div className="text-xs text-slate-300 mb-1">{t('pro.flatten.quality', { value: quality })}</div>
-          <input type="range" min={10} max={100} value={quality} onChange={e=> setQuality(parseInt(e.target.value))} className="w-full" aria-label={t('pro.flatten.quality', { value: quality }) as string} />
-          <div className="mt-2 text-xs text-slate-300">
-            <label htmlFor="flat-long-edge">{t('pro.flatten.long_edge')}</label>
-            <input id="flat-long-edge" className="ml-2 w-24 bg-gray-600 rounded px-1" type="number" min={512} max={4096} value={longEdge} onChange={e=> setLongEdge(parseInt(e.target.value||'0')||2560)} />
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('pro.flatten.dialog_title') as string}>
+      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(580px,95%)] text-slate-200 shadow-2xl animate-scale-in">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="text-4xl">🎨</span>
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-pink-500 bg-clip-text text-transparent">{t('pro.flatten.dialog_title')}</h2>
+        </div>
+        
+        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
+          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.flatten.settings')}</h3>
+          
+          <div className="mb-4">
+            <div className="flex justify-between items-center mb-2">
+              <label className="text-sm text-slate-300 font-medium">{t('pro.flatten.quality', { value: quality })}</label>
+              <span className="text-lg font-bold text-primary-400">{quality}</span>
+            </div>
+            <input 
+              type="range" 
+              min={10} 
+              max={100} 
+              value={quality} 
+              onChange={e=> setQuality(parseInt(e.target.value))} 
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+              style={{
+                background: `linear-gradient(to right, rgb(59, 130, 246) 0%, rgb(168, 85, 247) ${quality}%, rgb(55, 65, 81) ${quality}%, rgb(55, 65, 81) 100%)`
+              }}
+              aria-label={t('pro.flatten.quality', { value: quality }) as string} 
+            />
+          </div>
+          
+          <div className="flex items-center gap-3">
+            <label htmlFor="flat-long-edge" className="text-sm text-slate-300 font-medium">{t('pro.flatten.long_edge')}</label>
+            <input 
+              id="flat-long-edge" 
+              className="flex-1 px-3 py-2 glass-light border border-gray-600/50 rounded-lg text-center font-mono focus:border-primary-500 transition-smooth" 
+              type="number" 
+              min={512} 
+              max={4096} 
+              value={longEdge} 
+              onChange={e=> setLongEdge(parseInt(e.target.value||'0')||2560)} 
+            />
+            <span className="text-xs text-slate-400">px</span>
           </div>
         </div>
-        <div className="flex justify-end gap-2">
-          <button ref={closeBtnRef} className="px-3 py-1 rounded bg-gray-600 hover:bg-gray-500 text-sm" onClick={onClose}>{t('overlay.close')}</button>
-          <button ref={runBtnRef} className="px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-sm" onClick={async ()=>{
+        
+        <div className="flex justify-end gap-3">
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={onClose}>
+            {t('overlay.close')}
+          </button>
+          <button ref={runBtnRef} className="px-5 py-2 rounded-lg btn-gradient text-white font-semibold shadow-lg hover:scale-105 transition-smooth" onClick={async ()=>{
             if (!pages.length) return
             try{
               onPersistSettings?.(quality, longEdge)
@@ -90,7 +125,12 @@ export function FlattenDialog({
               showResult({ filename: suggested, outBytes: outBytes.byteLength, baseBytes: undefined, attempted: pages.length, added: pages.length })
               onClose()
             }catch(e){ console.error(e); exp.finish() }
-          }}>{t('pro.flatten.run')}</button>
+          }}>
+            <span className="flex items-center gap-2">
+              <span>🎨</span>
+              {t('pro.flatten.run')}
+            </span>
+          </button>
         </div>
       </div>
     </div>

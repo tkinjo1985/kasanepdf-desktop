@@ -114,16 +114,18 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
   return (
   <div ref={(el)=>{ setNodeRef(el); rootRef.current = el }} style={style} {...attributes} {...listeners}
       role="option" aria-selected={isSelected} aria-posinset={pos} aria-setsize={setsize}
-      className={`p-2 rounded-md cursor-pointer ${isSelected ? 'bg-blue-700' : 'bg-gray-700 hover:bg-gray-600'}`}
+      className={`group p-2 rounded-xl cursor-pointer transition-smooth ${isSelected ? 'bg-gradient-to-br from-primary-600 to-accent-600 shadow-lg scale-105' : 'card-modern hover:scale-105'}`}
       tabIndex={focusable ? 0 : -1}
       onClick={onClick}
       >
       {thumbUrl ? (
-        <img src={thumbUrl} alt={`Page ${pageNumber}`} className="w-full h-auto rounded mb-1 bg-gray-600" />
+        <img src={thumbUrl} alt={`Page ${pageNumber}`} className="w-full h-auto rounded-lg mb-2 shadow-md border border-gray-600/50" />
       ) : (
-        <div className="w-full h-20 bg-gray-600 rounded mb-1 text-xs flex items-center justify-center text-slate-400">Page {pageNumber}</div>
+        <div className="w-full h-20 bg-gradient-to-br from-gray-700 to-gray-800 rounded-lg mb-2 text-xs flex items-center justify-center text-slate-400 animate-pulse">
+          <span className="animate-fade-in">Page {pageNumber}</span>
+        </div>
       )}
-      <p className="text-[11px] text-center text-slate-300">{pageNumber}</p>
+      <p className="text-[11px] text-center text-slate-200 font-medium">{pageNumber}</p>
     </div>
   )
 }
@@ -170,9 +172,9 @@ export function SidebarLeft() {
     return () => clearTimeout(t)
   }, [focusUid, pages])
   return (
-    <aside className="w-64 shrink-0 overflow-y-auto border-r border-gray-700 bg-gray-800 p-3"
+    <aside className="w-64 shrink-0 overflow-y-auto border-r border-gray-700/50 glass p-4"
       role="region" aria-label={t('sidebar_left.title') as string}>
-  <h2 id="thumbs-heading" className="text-xs uppercase text-slate-400 mb-2">{t('sidebar_left.title')}</h2>
+  <h2 id="thumbs-heading" className="text-xs uppercase text-slate-300 mb-3 font-semibold tracking-wide">{t('sidebar_left.title')}</h2>
       <DndContext sensors={sensors} onDragEnd={({ active, over }) => { if (over && active.id !== over.id) reorder(String(active.id), String(over.id)) }}>
         <SortableContext items={pages.map(p => p.uid)} strategy={verticalListSortingStrategy}>
           <div
@@ -180,7 +182,7 @@ export function SidebarLeft() {
             role="listbox"
             aria-multiselectable="true"
             aria-labelledby="thumbs-heading"
-            className="grid grid-cols-2 gap-2"
+            className="grid grid-cols-2 gap-3"
           >
             {pages.map((p, idx) => (
               <ThumbItem key={p.uid} uid={p.uid} pageNumber={p.pageIndex} pos={idx+1} setsize={pages.length} focusable={p.uid === focusUid} />

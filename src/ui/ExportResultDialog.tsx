@@ -43,36 +43,63 @@ export function ExportResultDialog() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('overlay.result.title') as string}>
-      <div ref={containerRef} className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(460px,92%)] text-slate-200 shadow-lg">
-        <h3 className="text-lg font-semibold mb-2">{t('overlay.result.title')}</h3>
-        <div className="text-sm space-y-1">
-          <div><span className="text-slate-400">{t('overlay.result.file')}</span> <span className="break-all">{filename}</span></div>
-          <div><span className="text-slate-400">{t('overlay.result.size_out')}</span> {fmtBytes(outBytes)}</div>
-          {baseBytes ? (
-            <>
-              <div>
-                <span className="text-slate-400">{t('overlay.result.size_in')}</span> {fmtBytes(baseBytes)}
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('overlay.result.title') as string}>
+      <div ref={containerRef} className="card-modern border-2 border-green-600/50 rounded-2xl p-6 w-[min(500px,92%)] text-slate-200 shadow-2xl animate-scale-in">
+        <div className="flex items-center gap-3 mb-4">
+          <span className="text-4xl">✅</span>
+          <h3 className="text-2xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">{t('overlay.result.title')}</h3>
+        </div>
+        
+        <div className="space-y-3 text-sm">
+          <div className="glass-light p-3 rounded-lg">
+            <span className="text-slate-400 text-xs uppercase tracking-wide">{t('overlay.result.file')}</span>
+            <div className="mt-1 break-all font-medium text-slate-100">{filename}</div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-3">
+            <div className="glass-light p-3 rounded-lg">
+              <span className="text-slate-400 text-xs uppercase tracking-wide">{t('overlay.result.size_out')}</span>
+              <div className="mt-1 font-semibold text-green-400">{fmtBytes(outBytes)}</div>
+            </div>
+            {baseBytes ? (
+              <div className="glass-light p-3 rounded-lg">
+                <span className="text-slate-400 text-xs uppercase tracking-wide">{t('overlay.result.size_in')}</span>
+                <div className="mt-1 font-semibold text-slate-300">{fmtBytes(baseBytes)}</div>
               </div>
-              {rate != null ? (
-                <div>
-                  <span className="text-slate-400">{t('overlay.result.reduction', { rate })}</span>
-                </div>
-              ) : null}
-            </>
+            ) : null}
+          </div>
+          
+          {rate != null ? (
+            <div className="glass-light p-3 rounded-lg border border-green-500/30">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-300 font-medium">{t('overlay.result.reduction', { rate })}</span>
+                <span className="text-2xl font-bold text-green-400">{rate}%</span>
+              </div>
+            </div>
           ) : null}
-          <div><span className="text-slate-400">{t('overlay.result.pages')}</span> {added}/{attempted} {skipped>0? `(${t('overlay.result.skipped', { count: skipped })})`: ''}</div>
+          
+          <div className="glass-light p-3 rounded-lg">
+            <span className="text-slate-400 text-xs uppercase tracking-wide">{t('overlay.result.pages')}</span>
+            <div className="mt-1 font-medium text-slate-100">{added}/{attempted} {skipped>0? `(${t('overlay.result.skipped', { count: skipped })})`: ''}</div>
+          </div>
+          
           {Array.isArray(notes) && notes.length > 0 ? (
-            <div className="mt-2">
-              <div className="text-slate-400 mb-1">{t('overlay.result.notes')}</div>
-              <ul className="list-disc pl-5 text-sm">
-                {notes.map((n, i) => (<li key={i} className="break-all">{n}</li>))}
+            <div className="glass-light p-3 rounded-lg">
+              <div className="text-slate-400 text-xs uppercase tracking-wide mb-2">{t('overlay.result.notes')}</div>
+              <ul className="space-y-1.5 text-sm">
+                {notes.map((n, i) => (
+                  <li key={i} className="flex items-start gap-2 break-all">
+                    <span className="text-green-400 mt-0.5">•</span>
+                    <span className="text-slate-300">{n}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           ) : null}
         </div>
-        <div className="mt-4 text-right">
-          <button ref={closeBtnRef} className="px-3 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={close}>{t('overlay.close')}</button>
+        
+        <div className="mt-5 flex justify-end">
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={close}>{t('overlay.close')}</button>
         </div>
       </div>
     </div>

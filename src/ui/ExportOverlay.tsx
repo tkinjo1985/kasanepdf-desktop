@@ -41,15 +41,28 @@ export function ExportOverlay() {
   // 注意: 一部環境でinert/aria-hidden操作が描画不具合を起こすため無効化。
   // フォーカストラップとEscのみに留める。
   return exporting ? (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('overlay.export.title') as string}>
-      <div ref={containerRef} className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(420px,92%)] text-slate-200 shadow-lg">
-        <div className="text-sm mb-2">{message || (t('overlay.export.message') as string)}（{done}/{total}）</div>
-        <div className="w-full h-2 bg-gray-700 rounded" role="progressbar" aria-label={t('overlay.export.title') as string} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-          <div className="h-2 bg-blue-600 rounded" style={{ width: `${pct}%` }} />
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('overlay.export.title') as string}>
+      <div ref={containerRef} className="card-modern border-2 border-primary-600/50 rounded-2xl p-6 w-[min(460px,92%)] text-slate-200 shadow-2xl animate-scale-in">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="animate-spin text-3xl">⏳</div>
+          <div>
+            <h3 className="text-lg font-bold text-slate-100">{message || (t('overlay.export.message') as string)}</h3>
+            <div className="text-sm text-slate-400 mt-0.5">{done}/{total} ページ</div>
+          </div>
         </div>
-        <div className="mt-3 flex items-center justify-between text-sm">
-          <div>{pct}%</div>
-          <button ref={cancelBtnRef} className="px-3 py-1 rounded bg-gray-600 hover:bg-gray-500" onClick={requestCancel}>{t('overlay.cancel')}</button>
+        
+        <div className="w-full h-3 bg-gray-700/50 rounded-full overflow-hidden" role="progressbar" aria-label={t('overlay.export.title') as string} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+          <div className="h-3 bg-gradient-to-r from-primary-500 to-accent-500 rounded-full transition-all duration-300 shadow-lg" style={{ width: `${pct}%` }} />
+        </div>
+        
+        <div className="mt-4 flex items-center justify-between">
+          <div className="text-lg font-bold text-primary-400">{pct}%</div>
+          <button ref={cancelBtnRef} className="px-4 py-2 rounded-lg glass-light hover:bg-red-600/30 transition-smooth text-sm font-medium border border-gray-600/50 hover:border-red-500/50" onClick={requestCancel}>
+            <span className="flex items-center gap-2">
+              <span>❌</span>
+              {t('overlay.cancel')}
+            </span>
+          </button>
         </div>
       </div>
     </div>

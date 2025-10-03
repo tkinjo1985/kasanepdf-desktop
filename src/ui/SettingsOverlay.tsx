@@ -41,53 +41,69 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('settings.title') as string}>
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(720px,95%)] text-slate-200 shadow-lg">
-        <h2 className="text-base font-semibold mb-3">{t('settings.title')}</h2>
-        <section className="mb-4">
-          <div className="mb-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="p-2 rounded bg-gray-700">
-              <div className="text-xs text-slate-400">{t('settings.license.current_plan')}</div>
-              <div className="mt-1">
-                <span className={`px-2 py-0.5 rounded border text-xs ${ent.plan==='pro' ? 'bg-yellow-600/30 border-yellow-500 text-yellow-200' : 'bg-gray-800 border-gray-600 text-slate-200'}`}>
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('settings.title') as string}>
+      <div className="card-modern border-2 border-primary-600/50 rounded-2xl p-6 w-[min(740px,95%)] text-slate-200 shadow-2xl animate-scale-in max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center gap-3 mb-5">
+          <span className="text-4xl">⚙️</span>
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-primary-400 via-accent-400 to-primary-500 bg-clip-text text-transparent">{t('settings.title')}</h2>
+        </div>
+        
+        <section className="mb-5">
+          <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="glass-light p-4 rounded-xl border border-gray-600/50 hover:border-primary-500/50 transition-smooth">
+              <div className="text-xs text-slate-400 mb-2 font-medium uppercase tracking-wide">{t('settings.license.current_plan')}</div>
+              <div className="mt-2">
+                <span className={`px-3 py-1.5 rounded-lg border text-sm font-semibold ${ent.plan==='pro' ? 'bg-gradient-to-r from-yellow-500/30 to-amber-600/30 border-yellow-500/50 text-yellow-100' : 'glass-light border-gray-600 text-slate-200'}`}>
                   {t(ent.plan === 'pro' ? 'plan.pro' : 'plan.free')}
                 </span>
               </div>
             </div>
-            <div className="p-2 rounded bg-gray-700">
-              <div className="text-xs text-slate-400">{t('settings.license.status')}</div>
-              <div className="mt-1 text-sm">
-                {status === 'unverified' && <span className="text-slate-300">{t('settings.license.status.unverified') as string}</span>}
-                {status === 'valid' && <span className="text-green-300">{t('settings.license.status.valid') as string}</span>}
-                {status === 'invalid' && <span className="text-red-300">{t('settings.license.status.invalid') as string}</span>}
-                {status === 'dev_unlocked' && <span className="text-yellow-300">{t('settings.license.status.dev_unlocked') as string}</span>}
+            <div className="glass-light p-4 rounded-xl border border-gray-600/50 hover:border-primary-500/50 transition-smooth">
+              <div className="text-xs text-slate-400 mb-2 font-medium uppercase tracking-wide">{t('settings.license.status')}</div>
+              <div className="mt-2 text-sm font-medium">
+                {status === 'unverified' && <span className="flex items-center gap-2 text-slate-300"><span>⚪</span>{t('settings.license.status.unverified') as string}</span>}
+                {status === 'valid' && <span className="flex items-center gap-2 text-green-400"><span>✓</span>{t('settings.license.status.valid') as string}</span>}
+                {status === 'invalid' && <span className="flex items-center gap-2 text-red-400"><span>✗</span>{t('settings.license.status.invalid') as string}</span>}
+                {status === 'dev_unlocked' && <span className="flex items-center gap-2 text-yellow-400"><span>🔓</span>{t('settings.license.status.dev_unlocked') as string}</span>}
               </div>
             </div>
           </div>
-          <div className="p-2 rounded bg-gray-700 mb-3">
-            <div className="text-xs text-slate-400 mb-1">{t('settings.license.features')}</div>
+          
+          <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
+            <div className="text-xs text-slate-400 mb-2 font-medium uppercase tracking-wide">{t('settings.license.features')}</div>
             {featureNames.length ? (
-              <ul className="list-disc pl-5 text-sm text-slate-300">
-                {featureNames.map((name, i) => (<li key={i}>{name}</li>))}
+              <ul className="space-y-2">
+                {featureNames.map((name, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm text-slate-200">
+                    <span className="text-green-400">✓</span>
+                    <span>{name}</span>
+                  </li>
+                ))}
               </ul>
             ) : (
-              <div className="text-sm text-slate-300">{t('settings.license.none') as string}</div>
+              <div className="text-sm text-slate-400 italic">{t('settings.license.none') as string}</div>
             )}
           </div>
-          <h3 className="text-sm font-semibold mb-2">{t('settings.license.title')}</h3>
-          <p className="text-sm text-slate-300 mb-2">{t('settings.license.soon')}</p>
+          
+          <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+            <span>🔑</span>
+            <span>{t('settings.license.title')}</span>
+          </h3>
+          <p className="text-sm text-slate-300 mb-3 glass-light p-3 rounded-lg">{t('settings.license.soon')}</p>
+          
           <textarea
-            className="w-full min-h-24 p-2 rounded bg-gray-700 text-sm"
+            className="w-full min-h-24 p-3 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth text-sm font-mono"
             value={raw}
             onChange={(e)=>setRaw(e.target.value)}
             placeholder={t('settings.license.placeholder') as string}
           />
           {import.meta.env.DEV ? (
-            <p className="text-xs text-slate-400 mt-1">{t('settings.license.dev_hint')}</p>
+            <p className="text-xs text-slate-400 mt-2 glass-light p-2 rounded italic">{t('settings.license.dev_hint')}</p>
           ) : null}
-          <div className="mt-2 flex items-center gap-2">
+          
+          <div className="mt-4 flex items-center gap-3">
             <button
-              className="px-3 py-1 rounded bg-gray-600 hover:bg-gray-500 text-sm"
+              className="px-4 py-2 rounded-lg btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth"
               onClick={() => {
                 // Normalize pasted token: remove invisible/whitespace and full-width punctuation variants
                 const text = raw
@@ -132,7 +148,7 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
               }}
             >{t('settings.license.import')}</button>
             <button
-              className="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 text-sm border border-gray-600"
+              className="px-4 py-2 rounded-lg glass-light hover:bg-red-600/30 transition-smooth text-sm font-medium border border-gray-600/50 hover:border-red-500/50"
               onClick={() => {
                 const ok = window.confirm(String(t('settings.license.reset_confirm')))
                 if (!ok) return
@@ -141,11 +157,19 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
                 setStatus('unverified')
                 setRaw('')
               }}
-            >{t('settings.license.reset')}</button>
+            >
+              <span className="flex items-center gap-2">
+                <span>🗑️</span>
+                {t('settings.license.reset')}
+              </span>
+            </button>
           </div>
         </section>
-        <div className="flex justify-end">
-          <button ref={closeBtnRef} className="px-3 py-1 rounded bg-gray-600 hover:bg-gray-500 text-sm" onClick={onClose}>{t('overlay.close')}</button>
+        
+        <div className="flex justify-end pt-4 border-t border-gray-700/50">
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium shadow" onClick={onClose}>
+            {t('overlay.close')}
+          </button>
         </div>
       </div>
     </div>
