@@ -42,7 +42,7 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
   useEffect(() => {
     let cancelled = false
     async function run() {
-      if (!file?.doc || !page) return
+      if (!file || !file.doc || !page) return
       const renderKey = `${uid}:${page.pageIndex}:${page.rotate}`
       runningId.current = renderKey
       // Only clear the image when the render key actually changes
@@ -52,7 +52,7 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
       }
       try {
         const fp = (file.doc as any)?.fingerprint
-        const prefix = fp || `file:${file.id}`
+        const prefix = file.thumbCacheKey ?? fp ?? `file:${file.id}`
         const focusedUid = useStore.getState().selection.slice(-1)[0]
         const idx = useStore.getState().pages.findIndex(p => p.uid === uid)
         const focusIdx = useStore.getState().pages.findIndex(p => p.uid === focusedUid)
@@ -83,11 +83,11 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
     // trigger priority render without clearing existing UI
     let cancelled = false
     ;(async () => {
-      if (!file?.doc || !page) return
+      if (!file || !file.doc || !page) return
       const renderKey = `${uid}:${page.pageIndex}:${page.rotate}`
       try {
         const fp = (file.doc as any)?.fingerprint
-        const prefix = fp || `file:${file.id}`
+        const prefix = file.thumbCacheKey ?? fp ?? `file:${file.id}`
         const focusedUid = useStore.getState().selection.slice(-1)[0]
         const idx = useStore.getState().pages.findIndex(p => p.uid === uid)
         const focusIdx = useStore.getState().pages.findIndex(p => p.uid === focusedUid)
@@ -159,12 +159,11 @@ export function SidebarLeft() {
         const p = pages[idx]
         const file = useStore.getState().files[p.srcFileId]
         try {
-          if (file?.doc) {
-            const fp = (file.doc as any)?.fingerprint
-            const prefix = fp || `file:${file.id}`
-            const prio = calcPriority(200, Math.abs(idx - focusedIndex), true, false)
-            ThumbScheduler.enqueue({ id: `prefetch:${p.uid}:${p.pageIndex}`, priority: prio, doc: file.doc, pageIndex: p.pageIndex, rotate: p.rotate, cacheKeyPrefix: prefix }).catch(()=>{})
-          }
+          if (!file || !file.doc) continue
+          const fp = (file.doc as any)?.fingerprint
+          const prefix = file.thumbCacheKey ?? fp ?? `file:${file.id}`
+          const prio = calcPriority(200, Math.abs(idx - focusedIndex), true, false)
+          ThumbScheduler.enqueue({ id: `prefetch:${p.uid}:${p.pageIndex}`, priority: prio, doc: file.doc, pageIndex: p.pageIndex, rotate: p.rotate, cacheKeyPrefix: prefix }).catch(()=>{})
         } catch {}
       }
     }

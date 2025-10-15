@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { useTranslation } from 'react-i18next'
 import { loadPdf } from '../pdf/pdfLoader'
+import { buildThumbCacheKey } from '../utils/thumbCacheKey'
 
 let fileCounter = 0
 
@@ -16,6 +16,11 @@ export function Preview() {
   const addFileRecord = useStore(s => s.addFileRecord)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
+  const [fitZoom, setFitZoom] = useState(1)
+  const autoZoomRef = useRef(true)
+  const prevSrcRef = useRef<string | undefined>(undefined)
   const [zoom, setZoom] = useState(1)
   const current = pages.find(p => selection.includes(p.uid)) ?? pages[0]
   const ids = pages.map(p => p.uid)
@@ -36,7 +41,8 @@ export function Preview() {
           const labels = await (doc as any).getPageLabels?.()
           hasPageLabels = Array.isArray(labels) && labels.length === doc.numPages
         } catch {}
-        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels })
+        const thumbCacheKey = await buildThumbCacheKey({ data: dataForPdfLib, fingerprint: (doc as any)?.fingerprint, fallbackId: fileId })
+        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels, thumbCacheKey })
         const newPages = Array.from({ length: doc.numPages }).map((_, i) => ({
           uid: `${fileId}:${i + 1}`,
           srcFileId: fileId,
@@ -59,6 +65,76 @@ export function Preview() {
   }
 
   useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect()
+      setContainerSize({ width: rect.width, height: rect.height })
+    }
+    updateSize()
+    let ro: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => updateSize())
+      ro.observe(el)
+    } else {
+      window.addEventListener('resize', updateSize)
+    }
+    return () => {
+      if (ro) ro.disconnect()
+      else window.removeEventListener('resize', updateSize)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!current) return
+    if (prevSrcRef.current !== current.srcFileId) {
+      autoZoomRef.current = true
+      prevSrcRef.current = current.srcFileId
+    }
+  }, [current?.srcFileId])
+
+  useEffect(() => {
+    if (pages.length === 0) {
+      autoZoomRef.current = true
+      setZoom(1)
+    }
+  }, [pages.length])
+
+  useEffect(() => {
+    let cancelled = false
+    async function computeFitZoom() {
+      if (!current) return
+      const container = sectionRef.current
+      const { width: rawWidth, height: rawHeight } = containerSize
+      if (!container || rawWidth <= 0 || rawHeight <= 0) return
+      const file = files[current.srcFileId]
+      if (!file?.doc) return
+      const style = getComputedStyle(container)
+      const paddingX = parseFloat(style.paddingLeft || '0') + parseFloat(style.paddingRight || '0')
+      const paddingY = parseFloat(style.paddingTop || '0') + parseFloat(style.paddingBottom || '0')
+      const cardPadding = 48 // p-6 (24px) x2
+      const scrollbarBuffer = 20 // スクロールバー用の余白
+      const maxCardWidth = Math.max(0, (rawWidth - paddingX) * 0.9)
+      const maxCardHeight = Math.max(0, rawHeight - paddingY)
+      const availWidth = Math.max(0, maxCardWidth - cardPadding - scrollbarBuffer)
+      const availHeight = Math.max(0, maxCardHeight - cardPadding - scrollbarBuffer)
+      if (availWidth <= 0 || availHeight <= 0) return
+      const page = await file.doc.getPage(current.pageIndex)
+      if (cancelled) return
+      const baseViewport = page.getViewport({ scale: 1, rotation: current.rotate })
+      const widthScale = availWidth / baseViewport.width
+      const heightScale = availHeight / baseViewport.height
+      const nextFit = Math.max(0.2, Math.min(widthScale, heightScale, 3))
+      setFitZoom(nextFit)
+      if (autoZoomRef.current) {
+        setZoom(nextFit)
+      }
+    }
+    computeFitZoom()
+    return () => { cancelled = true }
+  }, [current?.uid, current?.rotate, files, containerSize])
+
+  useEffect(() => {
     let cancelled = false
     async function render() {
       const canvas = canvasRef.current
@@ -73,7 +149,9 @@ export function Preview() {
       canvas.height = Math.floor(viewport.height)
       canvas.style.width = `${viewport.width}px`
       canvas.style.height = `${viewport.height}px`
-  const task = page.render({ canvas, canvasContext: ctx as any, viewport })
+      canvas.style.maxWidth = 'none'
+      canvas.style.maxHeight = 'none'
+      const task = page.render({ canvas, canvasContext: ctx as any, viewport })
       await task.promise
       if (cancelled) return
     }
@@ -104,12 +182,27 @@ export function Preview() {
     return () => window.removeEventListener('keydown', onKey)
   }, [pages.length, selectOnly])
 
+  const handleZoomIn = () => {
+    autoZoomRef.current = false
+    setZoom(z => Math.min(3, parseFloat((z + 0.1).toFixed(3))))
+  }
+  const handleZoomOut = () => {
+    autoZoomRef.current = false
+    setZoom(z => Math.max(0.2, parseFloat((z - 0.1).toFixed(3))))
+  }
+  const handleResetZoom = () => {
+    autoZoomRef.current = true
+    setZoom(fitZoom)
+  }
+
   return (
-    <section className="relative flex-1 min-h-0 overflow-hidden p-8 bg-animated-gradient" role="region" aria-label="PDF Preview">
+    <section ref={sectionRef} className="relative flex-1 min-h-0 overflow-hidden p-8 bg-animated-gradient" role="region" aria-label="PDF Preview">
       <div className="h-full w-full flex items-center justify-center">
-        <div className="card-modern rounded-2xl min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center p-6 shadow-2xl animate-scale-in">
+        <div className="card-modern rounded-2xl min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center p-6 shadow-2xl animate-scale-in overflow-hidden">
           {current ? (
-            <canvas ref={canvasRef} className="rounded-lg shadow-lg" />
+            <div className="w-full max-h-full overflow-auto flex items-center justify-center">
+              <canvas ref={canvasRef} className="rounded-lg shadow-lg max-w-full h-auto" onDoubleClick={handleResetZoom} />
+            </div>
           ) : (
             <>
               <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
@@ -145,11 +238,14 @@ export function Preview() {
           </button>
         </div>
         <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">
-          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={() => setZoom(z => Math.min(3, z + 0.1))}>
+          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_fit') as string} onClick={handleResetZoom}>
+            <span className="text-lg font-bold">⤢</span>
+          </button>
+          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={handleZoomIn}>
             <span className="text-xl font-bold">＋</span>
           </button>
           <span className="text-sm font-medium w-16 text-center select-none">{Math.round(zoom * 100)}%</span>
-          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={() => setZoom(z => Math.max(0.2, z - 0.1))}>
+          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={handleZoomOut}>
             <span className="text-xl font-bold">−</span>
           </button>
         </div>

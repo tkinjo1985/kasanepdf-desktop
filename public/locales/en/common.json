@@ -72,6 +72,7 @@
 
   "preview.zoom_in": "Zoom in",
   "preview.zoom_out": "Zoom out",
+  "preview.zoom_fit": "Fit to screen",
   "preview.load_prompt": "Please load a PDF",
   "preview.prev_page": "Previous page",
   "preview.next_page": "Next page",

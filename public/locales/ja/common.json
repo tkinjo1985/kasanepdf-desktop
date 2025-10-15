@@ -77,6 +77,7 @@
 
   "preview.zoom_in": "ズームイン",
   "preview.zoom_out": "ズームアウト",
+  "preview.zoom_fit": "画面に合わせる",
   "preview.load_prompt": "PDFを読み込んでください",
   "preview.prev_page": "前のページ",
   "preview.next_page": "次のページ",

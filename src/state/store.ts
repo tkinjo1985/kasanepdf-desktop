@@ -1,6 +1,16 @@
 import { create } from 'zustand'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
+export type FileRecord = {
+  id: string
+  name: string
+  data: Uint8Array
+  pageCount: number
+  thumbCacheKey: string
+  doc?: PDFDocumentProxy
+  hasPageLabels?: boolean
+}
+
 export type PageItem = {
   uid: string
   srcFileId: string
@@ -19,7 +29,7 @@ type HistEntry = HistFull | HistDiffReorder | HistDiffRotate | HistDiffDelete
 type State = {
   pages: PageItem[]
   selection: string[]
-  files: Record<string, { id: string; name: string; data: Uint8Array; pageCount: number; doc?: PDFDocumentProxy; hasPageLabels?: boolean }>
+  files: Record<string, FileRecord>
   history: { past: HistEntry[]; future: { pages: PageItem[]; selection: string[] }[]; last?: { type: OpType; ts: number }; sinceFull: number }
 }
 
@@ -27,7 +37,7 @@ type Actions = {
   setPages: (pages: PageItem[]) => void
   rotateSelected: (delta: 90 | -90) => void
   addPages: (pages: PageItem[]) => void
-  addFileRecord: (file: { id: string; name: string; data: Uint8Array; pageCount: number; doc?: PDFDocumentProxy; hasPageLabels?: boolean }) => void
+  addFileRecord: (file: FileRecord) => void
   selectOnly: (uid: string) => void
   toggleSelect: (uid: string) => void
   selectRangeTo: (uid: string) => void

@@ -4,6 +4,7 @@ import { useStore } from '../state/store'
 import { loadPdf } from '../pdf/pdfLoader'
 import { navigateToLocale, type Locale } from '../i18n'
 import { useEntitlements } from '../state/entitlements'
+import { buildThumbCacheKey } from '../utils/thumbCacheKey'
 
 let fileCounter = 0
 
@@ -33,7 +34,8 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
           const labels = await (doc as any).getPageLabels?.()
           hasPageLabels = Array.isArray(labels) && labels.length === doc.numPages
         } catch {}
-        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels })
+        const thumbCacheKey = await buildThumbCacheKey({ data: dataForPdfLib, fingerprint: (doc as any)?.fingerprint, fallbackId: fileId })
+        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels, thumbCacheKey })
         const newPages = Array.from({ length: doc.numPages }).map((_, i) => ({
           uid: `${fileId}:${i + 1}`,
           srcFileId: fileId,
