@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { loadPdf } from '../pdf/pdfLoader'
 import { buildThumbCacheKey } from '../utils/thumbCacheKey'
 
-let fileCounter = 0
-
 export function Preview() {
   const { t } = useTranslation('common')
   const pages = useStore(s => s.pages)
@@ -14,6 +12,7 @@ export function Preview() {
   const selectOnly = useStore(s => s.selectOnly)
   const addPages = useStore(s => s.addPages)
   const addFileRecord = useStore(s => s.addFileRecord)
+  const allocateFileId = useStore(s => s.allocateFileId)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
@@ -34,7 +33,7 @@ export function Preview() {
         const buf = await file.arrayBuffer()
         const pdfjsData = buf.slice(0)
         const doc = await loadPdf(pdfjsData)
-        const fileId = `f${++fileCounter}`
+        const fileId = allocateFileId()
         const dataForPdfLib = new Uint8Array(buf)
         let hasPageLabels = false
         try {

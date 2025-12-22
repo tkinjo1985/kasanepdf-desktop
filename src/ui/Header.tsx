@@ -6,13 +6,12 @@ import { navigateToLocale, type Locale } from '../i18n'
 import { useEntitlements } from '../state/entitlements'
 import { buildThumbCacheKey } from '../utils/thumbCacheKey'
 
-let fileCounter = 0
-
 export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHelp?: () => void; onOpenPrivacy?: () => void; onOpenSettings?: () => void }) {
   const { t, i18n } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement>(null)
   const addPages = useStore(s => s.addPages)
   const addFileRecord = useStore(s => s.addFileRecord)
+  const allocateFileId = useStore(s => s.allocateFileId)
   const selectOnly = useStore(s => s.selectOnly)
   const undo = useStore(s => s.undo)
   const redo = useStore(s => s.redo)
@@ -27,7 +26,7 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
         const buf = await file.arrayBuffer()
         const pdfjsData = buf.slice(0)
         const doc = await loadPdf(pdfjsData)
-        const fileId = `f${++fileCounter}`
+        const fileId = allocateFileId()
         const dataForPdfLib = new Uint8Array(buf)
         let hasPageLabels = false
         try {

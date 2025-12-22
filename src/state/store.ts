@@ -31,6 +31,7 @@ type State = {
   selection: string[]
   files: Record<string, FileRecord>
   history: { past: HistEntry[]; future: { pages: PageItem[]; selection: string[] }[]; last?: { type: OpType; ts: number }; sinceFull: number }
+  nextFileId: number
 }
 
 type Actions = {
@@ -38,6 +39,7 @@ type Actions = {
   rotateSelected: (delta: 90 | -90) => void
   addPages: (pages: PageItem[]) => void
   addFileRecord: (file: FileRecord) => void
+  allocateFileId: () => string
   selectOnly: (uid: string) => void
   toggleSelect: (uid: string) => void
   selectRangeTo: (uid: string) => void
@@ -56,6 +58,7 @@ export const useStore = create<State & Actions>((set, get) => ({
   selection: [],
   files: {},
   history: { past: [], future: [], last: undefined, sinceFull: 0 },
+  nextFileId: 0,
   setPages: (pages) => set({ pages }),
   rotateSelected: (delta) => {
     const { pages, selection } = get()
@@ -70,6 +73,11 @@ export const useStore = create<State & Actions>((set, get) => ({
   },
   addPages: (more) => set(state => ({ pages: [...state.pages, ...more] })),
   addFileRecord: (file) => set(state => ({ files: { ...state.files, [file.id]: file } })),
+  allocateFileId: () => {
+    const next = get().nextFileId + 1
+    set({ nextFileId: next })
+    return `f${next}`
+  },
   selectOnly: (uid) => set({ selection: [uid] }),
   toggleSelect: (uid) => set(state => ({ selection: state.selection.includes(uid) ? state.selection.filter(x => x !== uid) : [...state.selection, uid] })),
   selectRangeTo: (uid) => set(state => {
@@ -217,6 +225,6 @@ export const useStore = create<State & Actions>((set, get) => ({
         try { (f.doc as any)?.destroy?.() } catch {}
       }
     } catch {}
-    set({ pages: [], selection: [], files: {}, history: { past: [], future: [], last: undefined, sinceFull: 0 } })
+    set({ pages: [], selection: [], files: {}, history: { past: [], future: [], last: undefined, sinceFull: 0 }, nextFileId: 0 })
   },
 }))
