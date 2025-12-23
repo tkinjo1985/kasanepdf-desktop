@@ -130,8 +130,15 @@
   "pro.summary.cleaned_outlines": "Cleaned outline actions",
   "pro.locked_tooltip": "Pro feature (coming soon)",
   "paywall.title": "Pro Features",
+  "paywall.subtitle": "Make your PDFs safer and more convenient",
   "paywall.price": "One-time ¥1,980 (incl. tax)",
-  "paywall.price_desc": "Lifetime updates/1 license = 1 device/Commercial use allowed",
+  "paywall.benefit.lifetime": "Lifetime updates",
+  "paywall.benefit.commercial": "Commercial use OK",
+  "paywall.benefit.device": "1 license = 1 device",
+  "paywall.triggered": "\"{{feature}}\" is a Pro feature",
+  "paywall.trust.stripe": "Secure Stripe checkout",
+  "paywall.trust.local": "No file uploads",
+  "paywall.contact_support": "Contact support",
   "paywall.message": "These features are planned for a future release. For requests or issues, contact:",
   "paywall.contact": "Twitter: @{{handle}}",
   "contact.email": "Support: {{email}}",
@@ -165,5 +172,9 @@
   "footer.terms": "Terms of Use",
   "footer.tokushoho": "Seller Information",
   "footer.contact": "Contact",
-  "footer.about": "About"
+  "footer.about": "About",
+
+  "trial.remaining": "Free trial today: {{count}} remaining",
+  "trial.used_today": "Today's trial has been used (try again tomorrow)",
+  "trial.use_now": "Try for Free"
 }
