@@ -1,13 +1,14 @@
 import { useStore } from '../state/store'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseRanges } from '../utils/rangeParser'
 import { prepareSaveHandle } from '../utils/saveFile'
 import { useExport } from '../state/export'
 import { useToast } from '../state/toast'
 // Paywall handled globally via store/overlay
-import { guard, openPaywall } from '../utils/paywall'
+import { guard, openPaywall, tryUseTrial } from '../utils/paywall'
 import { useEntitlements } from '../state/entitlements'
+import { useTrial } from '../state/trial'
 import { buildMergedBytesBasic, sanitizeEmbedsBytes, stripJavaScriptBytes } from '../pdf/pro'
 import { saveBytes } from '../utils/saveFile'
 import { FlattenDialog } from './FlattenDialog'
@@ -107,6 +108,10 @@ export function SidebarRight() {
     strip_js: ent.features.includes('strip_js'),
   }
   const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js
+  // Trial state
+  const trialRemaining = useTrial(s => s.remaining)
+  const refreshTrial = useTrial(s => s.refresh)
+  useEffect(() => { refreshTrial() }, [])
   return (
     <>
     <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4" role="complementary" aria-label="ツール">
@@ -423,6 +428,13 @@ export function SidebarRight() {
             <span>✨</span>
             {t(anyUnlocked ? 'pro.title_unlocked' : 'pro.title_locked')}
           </h3>
+          {/* Trial banner */}
+          {!anyUnlocked && (
+            <div className={`rounded-lg p-2 mb-3 text-xs font-medium flex items-center gap-2 ${trialRemaining > 0 ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' : 'bg-gray-700/50 text-slate-400'}`}>
+              <span>{trialRemaining > 0 ? '🎁' : '⏰'}</span>
+              <span>{t(trialRemaining > 0 ? 'trial.remaining' : 'trial.used_today', { count: trialRemaining })}</span>
+            </div>
+          )}
           <div className="text-xs text-slate-400 mb-3 italic">{t('pro.desc')}</div>
           <div className="grid grid-cols-1 gap-3 text-sm">
             <button

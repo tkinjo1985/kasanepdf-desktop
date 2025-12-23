@@ -136,8 +136,15 @@
   "pro.summary.cleaned_outlines": "アウトラインのアクションをクリーン",
   "pro.locked_tooltip": "Pro機能（近日公開）",
   "paywall.title": "Pro 機能のご案内",
+  "paywall.subtitle": "PDFをもっと安全・便利に",
   "paywall.price": "買い切り ¥1,980(税込)",
-  "paywall.price_desc": "永久アップデート/１ライセンス=１台/商用利用可",
+  "paywall.benefit.lifetime": "永久アップデート",
+  "paywall.benefit.commercial": "商用利用OK",
+  "paywall.benefit.device": "1ライセンス=1台",
+  "paywall.triggered": "「{{feature}}」はPro機能です",
+  "paywall.trust.stripe": "Stripe安全決済",
+  "paywall.trust.local": "ファイル送信なし",
+  "paywall.contact_support": "サポートに連絡",
   "paywall.message": "この機能は今後のバージョンで提供予定です。ご要望・不具合のご連絡は以下までお願いします。",
   "paywall.contact": "Twitter: @{{handle}}",
   "contact.email": "サポート: {{email}}",
@@ -171,5 +178,9 @@
   "footer.terms": "利用規約",
   "footer.tokushoho": "特定商取引法表示",
   "footer.contact": "お問い合わせ",
-  "footer.about": "このアプリについて"
+  "footer.about": "このアプリについて",
+
+  "trial.remaining": "今日の無料お試し: 残り{{count}}回",
+  "trial.used_today": "今日のお試しは終了しました（明日またお試しいただけます）",
+  "trial.use_now": "無料でお試し"
 }

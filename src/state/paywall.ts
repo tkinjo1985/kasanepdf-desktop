@@ -3,14 +3,17 @@ import { create } from 'zustand'
 type PaywallState = {
   open: boolean
   featureTag?: string
-  openPaywall: (featureTag?: string) => void
+  /** Callback to execute when user uses a trial */
+  onTrialCallback?: () => void
+  openPaywall: (featureTag?: string, onTrialCallback?: () => void) => void
   closePaywall: () => void
 }
 
 export const usePaywall = create<PaywallState>((set) => ({
   open: false,
   featureTag: undefined,
-  openPaywall: (featureTag) => set({ open: true, featureTag }),
-  closePaywall: () => set({ open: false, featureTag: undefined }),
+  onTrialCallback: undefined,
+  openPaywall: (featureTag, onTrialCallback) => set({ open: true, featureTag, onTrialCallback }),
+  closePaywall: () => set({ open: false, featureTag: undefined, onTrialCallback: undefined }),
 }))
 
