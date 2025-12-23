@@ -155,7 +155,7 @@ export function TokushohoPage() {
   }, [isJa, contentText, contentTextEn])
 
   return (
-    <div className="min-h-screen bg-gray-900 text-slate-200 flex flex-col">
+    <div className="min-h-screen h-screen bg-gray-900 text-slate-200 flex flex-col overflow-hidden">
       <div className="flex-1 p-4 overflow-auto pb-14">
         <div className="max-w-4xl mx-auto">
           <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
