@@ -5,6 +5,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from '@dnd-kit/utilities'
 import { ThumbScheduler, calcPriority } from '../pdf/thumbScheduler'
 import { useTranslation } from 'react-i18next'
+import { useUiLayout } from '../state/uiLayout'
 
 function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; pageNumber: number; pos: number; setsize: number; focusable: boolean }) {
   const selection = useStore(s => s.selection)
@@ -74,7 +75,7 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
     run()
     const t = setTimeout(run, 500) // rotate等の再生成デバウンス
     return () => { cancelled = true; clearTimeout(t); if (runningId.current) ThumbScheduler.cancel(runningId.current) }
-  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate, visible])
+  }, [file?.doc, file?.id, page?.pageIndex, page?.rotate, visible, isSelected])
 
   // When selection changes, only trigger render if we don't yet have a thumbnail.
   useEffect(() => {
@@ -138,17 +139,19 @@ export function SidebarLeft() {
   const moveSelectionBy = useStore(s => s.moveSelectionBy)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
   const selection = useStore(s => s.selection)
+  const leftOpen = useUiLayout(s => s.leftOpen)
   const focusUid = selection[selection.length - 1] || pages[0]?.uid
   useEffect(() => {
-    if (listRef.current) listRef.current.setAttribute('tabindex', '0')
+    const el = listRef.current
+    if (el) el.setAttribute('tabindex', '0')
     const handler = (e: KeyboardEvent) => {
       if (!e.altKey) return
       if (e.key === 'ArrowUp') { e.preventDefault(); moveSelectionBy(-1) }
       if (e.key === 'ArrowDown') { e.preventDefault(); moveSelectionBy(1) }
     }
-    listRef.current?.addEventListener('keydown', handler)
-    return () => listRef.current?.removeEventListener('keydown', handler)
-  }, [])
+    el?.addEventListener('keydown', handler)
+    return () => el?.removeEventListener('keydown', handler)
+  }, [moveSelectionBy])
   // Light prefetch around focused page (via scheduler, lower priority)
   useEffect(() => {
     const focusedIndex = pages.findIndex(p => p.uid === focusUid)
@@ -171,7 +174,7 @@ export function SidebarLeft() {
     return () => clearTimeout(t)
   }, [focusUid, pages])
   return (
-    <aside className="w-64 shrink-0 overflow-y-auto border-r border-gray-700/50 glass p-4"
+    <aside className={`w-64 shrink-0 overflow-y-auto border-r border-gray-700/50 glass p-4 fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${leftOpen ? 'translate-x-0' : '-translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4`}
       role="region" aria-label={t('sidebar_left.title') as string}>
   <h2 id="thumbs-heading" className="text-xs uppercase text-slate-300 mb-3 font-semibold tracking-wide">{t('sidebar_left.title')}</h2>
       <DndContext sensors={sensors} onDragEnd={({ active, over }) => { if (over && active.id !== over.id) reorder(String(active.id), String(over.id)) }}>

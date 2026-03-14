@@ -116,7 +116,7 @@ export function FlattenDialog({
                 longEdgePx: Math.max(512, Math.min(4096, longEdge)),
                 quality: sliderToJpegQ(quality),
                 clean,
-                onPage: (d,t)=>exp.onPage(d,t),
+                onPage: (done,total)=>exp.onPage(done,total),
                 shouldCancel: ()=>useExport.getState().cancel,
                 meta,
               })

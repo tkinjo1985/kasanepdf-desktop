@@ -61,8 +61,6 @@ export function sanitizeBaseName(name: string): string {
   // Trim leading/trailing dots/spaces/hyphens to avoid hidden names and dangling hyphens
   base = base.replace(/^[\.\s-]+/g, '')
   base = base.replace(/[\.\s-]+$/g, '')
-  // Keep only a safe ASCII-ish set by mapping others to '-'
-  base = base.split('').map(ch => /[A-Za-z0-9 _\-.]/.test(ch) ? ch : '-').join('')
   // Reserved names (Windows): CON, PRN, AUX, NUL, COM1..9, LPT1..9
   const reserved = new Set(['CON','PRN','AUX','NUL', ...Array.from({length:9},(_,i)=>`COM${i+1}`), ...Array.from({length:9},(_,i)=>`LPT${i+1}`)])
   if (reserved.has(base.toUpperCase())) base = base + '-file'

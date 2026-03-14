@@ -62,8 +62,8 @@ export const useStore = create<State & Actions>((set, get) => ({
   setPages: (pages) => set({ pages }),
   rotateSelected: (delta) => {
     const { pages, selection } = get()
-    get().commitHistory('rotate')
     if (pages.length === 0) return
+    get().commitHistory('rotate')
     // If nothing selected, rotate the current (first) page to match preview UX
     const targetSet = selection.length ? new Set(selection) : new Set([pages[0].uid])
     const rotated = pages.map(p => targetSet.has(p.uid)
@@ -92,38 +92,41 @@ export const useStore = create<State & Actions>((set, get) => ({
     return { selection: Array.from(new Set([...selection, ...ids.slice(start, end + 1)])) }
   }),
   clearSelection: () => set({ selection: [] }),
-  moveSelectionBy: (delta) => set(state => {
+  moveSelectionBy: (delta) => {
+    const state = get()
+    if (delta === 0 || state.selection.length === 0) return
     get().commitHistory('reorder')
-    if (delta === 0 || state.selection.length === 0) return {}
     const ids = state.pages.map(p => p.uid)
     // Move first selected block by delta
     const selectedSet = new Set(state.selection)
     const block = state.pages.filter(p => selectedSet.has(p.uid))
     const others = state.pages.filter(p => !selectedSet.has(p.uid))
-    let insertIndex = Math.max(0, Math.min(others.length, ids.findIndex(id => id === block[0]?.uid) + delta))
+    const insertIndex = Math.max(0, Math.min(others.length, ids.findIndex(id => id === block[0]?.uid) + delta))
     // Reconstruct pages
     const before = others.slice(0, insertIndex)
     const after = others.slice(insertIndex)
     const newPages = [...before, ...block, ...after]
-    return { pages: newPages }
-  }),
-  reorder: (fromUid, toUid) => set(state => {
-    get().commitHistory('reorder')
+    set({ pages: newPages })
+  },
+  reorder: (fromUid, toUid) => {
+    const state = get()
     const fromIdx = state.pages.findIndex(p => p.uid === fromUid)
     const toIdx = state.pages.findIndex(p => p.uid === toUid)
-    if (fromIdx < 0 || toIdx < 0) return {}
+    if (fromIdx < 0 || toIdx < 0) return
+    get().commitHistory('reorder')
     const pages = state.pages.slice()
     const [moved] = pages.splice(fromIdx, 1)
     pages.splice(toIdx, 0, moved)
-    return { pages }
-  }),
-  deleteSelected: () => set(state => {
+    set({ pages })
+  },
+  deleteSelected: () => {
+    const state = get()
+    if (state.selection.length === 0) return
     get().commitHistory('delete')
-    if (state.selection.length === 0) return {}
     const selected = new Set(state.selection)
     const pages = state.pages.filter(p => !selected.has(p.uid))
-    return { pages, selection: [] }
-  }),
+    set({ pages, selection: [] })
+  },
   undo: () => set(state => {
     const { past, future } = state.history
     if (past.length === 0) return {}

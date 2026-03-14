@@ -14,8 +14,12 @@
   "right.rotate_right": "Rotate +90°",
   "right.delete": "Delete",
 
+  "right.history.title": "History",
+  "right.history.steps": "Steps: {{current}}/{{max}}",
+
   "right.merge.title": "Merge",
   "right.merge.loaded": "Loaded files: {{count}}",
+  "right.merge.file_pages": " ({{count}} pages)",
   "right.merge.run": "Merge and Save",
   "right.merge.confirm.default": "Proceed to merge. Only the first PDF's page labels will be kept. Continue?",
   "right.merge.confirm.inconsistent": "Proceed to merge. Inconsistent page labels detected. Only the first PDF's labels will be kept; others will be discarded. Continue?",

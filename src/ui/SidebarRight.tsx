@@ -9,6 +9,7 @@ import { useToast } from '../state/toast'
 import { guard, openPaywall, tryUseTrial } from '../utils/paywall'
 import { useEntitlements } from '../state/entitlements'
 import { useTrial } from '../state/trial'
+import { useUiLayout } from '../state/uiLayout'
 import { buildMergedBytesBasic, sanitizeEmbedsBytes, stripJavaScriptBytes } from '../pdf/pro'
 import { saveBytes } from '../utils/saveFile'
 import { FlattenDialog } from './FlattenDialog'
@@ -109,12 +110,13 @@ export function SidebarRight() {
   }
   const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js
   // Trial state
+  const rightOpen = useUiLayout(s => s.rightOpen)
   const trialRemaining = useTrial(s => s.remaining)
   const refreshTrial = useTrial(s => s.refresh)
   useEffect(() => { refreshTrial() }, [])
   return (
     <>
-    <aside className="w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4" role="complementary" aria-label="ツール">
+    <aside className={`w-80 sm:w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4 fixed inset-y-0 right-0 z-40 transform transition-transform duration-300 ease-in-out ${rightOpen ? 'translate-x-0' : 'translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4`} role="complementary" aria-label="ツール">
       <div className="space-y-4">
         <section className="card-modern p-4 rounded-xl animate-slide-up">
           <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
@@ -154,9 +156,9 @@ export function SidebarRight() {
         <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.1s' }}>
           <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
             <span>⏳</span>
-            履歴
+            {t('right.history.title')}
           </h3>
-          <div className="text-xs text-slate-300 mb-2">{`ステップ: ${history.past.length}/50`} {history.future.length>0?`(redo:${history.future.length})`:''}</div>
+          <div className="text-xs text-slate-300 mb-2">{t('right.history.steps', { current: history.past.length, max: 50 })} {history.future.length>0?`(redo:${history.future.length})`:''}</div>
           <div className="grid grid-cols-2 gap-2 text-sm">
             <button className={`px-3 py-2 rounded-lg transition-smooth font-medium ${history.past.length? 'glass-light hover:scale-105 hover:bg-gray-600/60':'glass-light opacity-50 cursor-not-allowed'}`} disabled={!history.past.length} onClick={undo}>{t('ui.undo')}</button>
             <button className={`px-3 py-2 rounded-lg transition-smooth font-medium ${history.future.length? 'glass-light hover:scale-105 hover:bg-gray-600/60':'glass-light opacity-50 cursor-not-allowed'}`} disabled={!history.future.length} onClick={redo}>{t('ui.redo')}</button>
@@ -206,11 +208,14 @@ export function SidebarRight() {
                     }
                     if (!info) {
                       // Fallback: use pdf.js fresh doc if not cached
+                      let fallbackDoc: any = null
                       try {
                         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-                        const doc = await (pdfjs as any).getDocument({ data: fileRec.data, cMapUrl: '/pdfjs/cmaps/', cMapPacked: true }).promise
-                        const res = await (doc as any).getMetadata(); info = res?.info || res
-                      } catch {}
+                        fallbackDoc = await (pdfjs as any).getDocument({ data: fileRec.data, cMapUrl: '/pdfjs/cmaps/', cMapPacked: true }).promise
+                        const res = await (fallbackDoc as any).getMetadata(); info = res?.info || res
+                      } catch {} finally {
+                        try { fallbackDoc?.destroy?.() } catch {}
+                      }
                     }
                     const t0 = info?.Title || ''
                     const a0 = info?.Author || ''
@@ -254,7 +259,7 @@ export function SidebarRight() {
           <div className="text-xs text-slate-300 mb-2 font-medium">{t('right.merge.loaded', { count: fileOrder.length })}</div>
           <ul className="max-h-24 overflow-auto text-xs text-slate-400 mb-3 list-disc pl-5 space-y-1">
             {fileOrder.map(f => (
-              <li key={f.id}>{f.name}（{f.count}ページ）</li>
+              <li key={f.id}>{f.name}{t('right.merge.file_pages', { count: f.count })}</li>
             ))}
           </ul>
           <button disabled={!canMerge} className={`w-full px-3 py-2 rounded-lg font-medium transition-smooth ${canMerge ? 'btn-gradient text-white shadow-lg hover:scale-105' : 'glass-light opacity-50 cursor-not-allowed'}`} onClick={async () => {
@@ -410,7 +415,7 @@ export function SidebarRight() {
                 quality: q,
                 mode: lwMode,
                 meta: { title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords },
-                onPage: (d,t)=>exp.onPage(d,t),
+                onPage: (done,total)=>exp.onPage(done,total),
                 shouldCancel: ()=>useExport.getState().cancel
               })
               exp.finish()

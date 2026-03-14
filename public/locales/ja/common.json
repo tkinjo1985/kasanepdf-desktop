@@ -19,8 +19,12 @@
   "right.rotate_right": "回転 +90°",
   "right.delete": "削除",
 
+  "right.history.title": "履歴",
+  "right.history.steps": "ステップ: {{current}}/{{max}}",
+
   "right.merge.title": "結合",
   "right.merge.loaded": "読み込み中のファイル: {{count}} 件",
+  "right.merge.file_pages": "（{{count}}ページ）",
   "right.merge.run": "結合して保存",
   "right.merge.confirm.default": "結合を実行します。ページラベルは先頭PDFのみ採用されます。続行しますか？",
   "right.merge.confirm.inconsistent": "結合を実行します。ページラベルに不整合が見つかりました。先頭PDFのラベルのみ採用し、他は破棄します。続行しますか？",

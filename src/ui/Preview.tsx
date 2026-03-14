@@ -14,6 +14,7 @@ export function Preview() {
   const addFileRecord = useStore(s => s.addFileRecord)
   const allocateFileId = useStore(s => s.allocateFileId)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const renderTaskRef = useRef<any>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
@@ -22,6 +23,7 @@ export function Preview() {
   const prevSrcRef = useRef<string | undefined>(undefined)
   const [zoom, setZoom] = useState(1)
   const current = pages.find(p => selection.includes(p.uid)) ?? pages[0]
+  const currentFile = current ? files[current.srcFileId] : undefined
   const ids = pages.map(p => p.uid)
   const curUid = selection[selection.length - 1] || ids[0]
   const curIndex = Math.max(0, ids.indexOf(curUid))
@@ -106,8 +108,7 @@ export function Preview() {
       const container = sectionRef.current
       const { width: rawWidth, height: rawHeight } = containerSize
       if (!container || rawWidth <= 0 || rawHeight <= 0) return
-      const file = files[current.srcFileId]
-      if (!file?.doc) return
+      if (!currentFile?.doc) return
       const style = getComputedStyle(container)
       const paddingX = parseFloat(style.paddingLeft || '0') + parseFloat(style.paddingRight || '0')
       const paddingY = parseFloat(style.paddingTop || '0') + parseFloat(style.paddingBottom || '0')
@@ -118,7 +119,7 @@ export function Preview() {
       const availWidth = Math.max(0, maxCardWidth - cardPadding - scrollbarBuffer)
       const availHeight = Math.max(0, maxCardHeight - cardPadding - scrollbarBuffer)
       if (availWidth <= 0 || availHeight <= 0) return
-      const page = await file.doc.getPage(current.pageIndex)
+      const page = await currentFile.doc.getPage(current.pageIndex)
       if (cancelled) return
       const baseViewport = page.getViewport({ scale: 1, rotation: current.rotate })
       const widthScale = availWidth / baseViewport.width
@@ -131,17 +132,20 @@ export function Preview() {
     }
     computeFitZoom()
     return () => { cancelled = true }
-  }, [current?.uid, current?.rotate, files, containerSize])
+  }, [current?.uid, current?.rotate, currentFile, containerSize])
 
   useEffect(() => {
     let cancelled = false
+    // Cancel any previous render task
+    try { renderTaskRef.current?.cancel() } catch {}
+    renderTaskRef.current = null
     async function render() {
       const canvas = canvasRef.current
       if (!canvas || !current) return
-      const file = files[current.srcFileId]
-      const doc = file?.doc
+      const doc = currentFile?.doc
       if (!doc) return
       const page = await doc.getPage(current.pageIndex)
+      if (cancelled) return
       const viewport = page.getViewport({ scale: zoom, rotation: current.rotate })
       const ctx = canvas.getContext('2d')!
       canvas.width = Math.floor(viewport.width)
@@ -151,12 +155,16 @@ export function Preview() {
       canvas.style.maxWidth = 'none'
       canvas.style.maxHeight = 'none'
       const task = page.render({ canvas, canvasContext: ctx as any, viewport })
-      await task.promise
-      if (cancelled) return
+      renderTaskRef.current = task
+      try {
+        await task.promise
+      } catch {
+        // pdf.js cancel throws RenderingCancelledException; ignore
+      }
     }
     render()
-    return () => { cancelled = true }
-  }, [current?.uid, current?.rotate, zoom, files])
+    return () => { cancelled = true; try { renderTaskRef.current?.cancel() } catch {}; renderTaskRef.current = null }
+  }, [current?.uid, current?.rotate, zoom, currentFile])
 
   // PageUp/PageDown で1ページ送り（連続スクロールではなく、選択ページを変更）
   useEffect(() => {

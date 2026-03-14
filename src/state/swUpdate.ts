@@ -9,15 +9,19 @@ type SWState = {
   applyNow: () => void
 }
 
+let dismissTimerId: ReturnType<typeof setTimeout> | null = null
+
 export const useSwUpdate = create<SWState>((set, get) => ({
   updateAvailable: false,
   registration: null,
   setWaiting: (registration) => set({ updateAvailable: true, registration }),
   dismiss: () => {
     set({ updateAvailable: false })
+    if (dismissTimerId) { clearTimeout(dismissTimerId); dismissTimerId = null }
     // Re-prompt after ~30s of idle (no export in progress)
     const schedule = () => {
-      setTimeout(() => {
+      dismissTimerId = setTimeout(() => {
+        dismissTimerId = null
         const busy = useExport.getState().exporting
         const visible = document.visibilityState === 'visible'
         const reg = get().registration
