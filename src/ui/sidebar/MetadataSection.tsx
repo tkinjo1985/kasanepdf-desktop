@@ -84,7 +84,7 @@ export function MetadataSection({ meta, setTitle, setAuthor, setSubject, setKeyw
             {metaLoading ? (
               <span className="inline-flex items-center gap-2">
                 <span className="inline-block h-3 w-3 rounded-full border-2 border-slate-300 border-t-transparent animate-spin" aria-hidden="true"></span>
-                {t('right.meta.loading', i18n.language.startsWith('ja') ? 'メタデータを読み取り中…' : 'Reading metadata…')}
+                {t('right.meta.loading')}
               </span>
             ) : (
               <span className="flex items-center justify-center gap-1">

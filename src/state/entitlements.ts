@@ -45,7 +45,7 @@ export const useEntitlements = create<EntitlementsState>((set, get) => {
 })
 
 // Dev helper (no-op in builds): allow unlocking in dev only.
-export function devUnlockPro(features: string[] = ['flatten','sanitize_embeds','strip_js','batch_process','watermark','password_protect']) {
+export function devUnlockPro(features: string[] = ['flatten','sanitize_embeds','strip_js','batch_process','watermark','password_protect','page_numbering','image_export']) {
   const isDev = import.meta.env?.DEV
   if (!isDev) return
   const e: Entitlements = { plan: 'pro', features, ver: 1 }

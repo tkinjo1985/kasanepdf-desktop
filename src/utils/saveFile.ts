@@ -72,3 +72,39 @@ export function sanitizeBaseName(name: string): string {
 }
 
 export function ensurePdfExt(name: string): string { return name.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf` }
+
+export async function saveBlob(blob: Blob, suggestedName: string, accept: Record<string, string[]>): Promise<void> {
+  const isAutomation = () => {
+    try { return (navigator as any).webdriver || /HeadlessChrome/i.test(navigator.userAgent) } catch { return false }
+  }
+  if ('showSaveFilePicker' in window) {
+    try {
+      // @ts-ignore
+      const handle = await window.showSaveFilePicker({
+        suggestedName,
+        types: [{ description: suggestedName, accept }],
+      })
+      const writable = await handle.createWritable()
+      await writable.write(blob)
+      await writable.close()
+      return
+    } catch (e: any) {
+      const isAbort = e?.name === 'AbortError' || /abort/i.test(String(e?.message || ''))
+      if (isAbort && isAutomation()) { /* fall through */ }
+      else if (isAbort) {
+        const err: any = new Error('USER_CANCELLED')
+        err.code = 'USER_CANCELLED'
+        throw err
+      }
+      // fall through to blob download
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = suggestedName
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => { try { URL.revokeObjectURL(url) } catch {} }, 1000)
+}

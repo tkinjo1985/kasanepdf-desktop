@@ -60,7 +60,7 @@ export function LightweightSection({ clean, meta, baseBytesAll }: Props) {
       </div>
       <div className="text-xs text-slate-400 mb-2">{t('right.lw.current', { name: displayPreset === 'quality' ? t('right.lw.preset_name.quality') : displayPreset === 'size' ? t('right.lw.preset_name.size') : t('right.lw.preset_name.custom') })}</div>
       <div className="text-xs text-slate-300 mb-1">{t('right.lw.quality', { value: lwQuality, preset: displayPreset })}</div>
-      <input type="range" min={10} max={100} value={lwQuality} onChange={e=>{ setLwQuality(parseInt(e.target.value)) }} className="w-full" aria-label="品質" />
+      <input type="range" min={10} max={100} value={lwQuality} onChange={e=>{ setLwQuality(parseInt(e.target.value)) }} className="w-full" aria-label={t('right.lw.quality_label')} />
       <div className="flex items-center gap-2 mt-2 text-sm">
         <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='hybrid'} onChange={()=>setLwMode('hybrid')} /> {t('right.lw.mode.hybrid')}</label>
         <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='raster_all'} onChange={()=>setLwMode('raster_all')} /> {t('right.lw.mode.raster_all')}</label>

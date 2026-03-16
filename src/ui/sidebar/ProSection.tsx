@@ -13,6 +13,8 @@ import { buildMergedBytesBasic, sanitizeEmbedsBytes, stripJavaScriptBytes } from
 import { FlattenDialog } from '../FlattenDialog'
 import { WatermarkDialog } from '../WatermarkDialog'
 import { ProtectDialog } from '../ProtectDialog'
+import { PageNumberingDialog } from '../PageNumberingDialog'
+import { ImageExportDialog } from '../ImageExportDialog'
 
 type Meta = { title: string; author: string; subject: string; keywords: string }
 type Props = {
@@ -45,6 +47,8 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
   const [flattenOpen, setFlattenOpen] = useState(false)
   const [watermarkOpen, setWatermarkOpen] = useState(false)
   const [protectOpen, setProtectOpen] = useState(false)
+  const [pageNumberingOpen, setPageNumberingOpen] = useState(false)
+  const [imageExportOpen, setImageExportOpen] = useState(false)
 
   const ent = useEntitlements(s => s.entitlements)
   const unlocked = {
@@ -53,8 +57,10 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
     strip_js: ent.features.includes('strip_js'),
     watermark: ent.features.includes('watermark'),
     password_protect: ent.features.includes('password_protect'),
+    page_numbering: ent.features.includes('page_numbering'),
+    image_export: ent.features.includes('image_export'),
   }
-  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js || unlocked.watermark || unlocked.password_protect
+  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js || unlocked.watermark || unlocked.password_protect || unlocked.page_numbering || unlocked.image_export
 
   const trialRemaining = useTrial(s => s.remaining)
   const refreshTrial = useTrial(s => s.refresh)
@@ -145,6 +151,20 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
           >
             <span className="flex items-center gap-2"><span>🔐</span>{t('pro.feature.password_protect')}</span><span aria-hidden>{unlocked.password_protect ? '✓' : '🔒'}</span>
           </button>
+          <button
+            className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
+            title={t('pro.locked_tooltip') as string}
+            onClick={async ()=> guard('page_numbering', () => setPageNumberingOpen(true))}
+          >
+            <span className="flex items-center gap-2"><span>#️⃣</span>{t('pro.feature.page_numbering')}</span><span aria-hidden>{unlocked.page_numbering ? '✓' : '🔒'}</span>
+          </button>
+          <button
+            className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
+            title={t('pro.locked_tooltip') as string}
+            onClick={async ()=> guard('image_export', () => setImageExportOpen(true))}
+          >
+            <span className="flex items-center gap-2"><span>📷</span>{t('pro.feature.image_export')}</span><span aria-hidden>{unlocked.image_export ? '✓' : '🔒'}</span>
+          </button>
         </div>
       </section>
       {createPortal(
@@ -181,6 +201,28 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
           files={files as any}
           clean={clean}
           meta={meta}
+        />,
+        document.body
+      )}
+      {createPortal(
+        <PageNumberingDialog
+          open={pageNumberingOpen}
+          onClose={()=>setPageNumberingOpen(false)}
+          pages={pages as any}
+          files={files as any}
+          clean={clean}
+          meta={meta}
+          selection={selection}
+        />,
+        document.body
+      )}
+      {createPortal(
+        <ImageExportDialog
+          open={imageExportOpen}
+          onClose={()=>setImageExportOpen(false)}
+          pages={pages as any}
+          files={files as any}
+          selection={selection}
         />,
         document.body
       )}

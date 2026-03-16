@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../../state/store'
 import { useUiLayout } from '../../state/uiLayout'
+import { useTranslation } from 'react-i18next'
 import { PageOperations } from './PageOperations'
 import { HistorySection } from './HistorySection'
 import { MetadataSection } from './MetadataSection'
@@ -11,6 +12,7 @@ import { LightweightSection } from './LightweightSection'
 import { ProSection } from './ProSection'
 
 export function SidebarRight() {
+  const { t } = useTranslation('common')
   const pages = useStore(s => s.pages)
   const files = useStore(s => s.files)
   const rightOpen = useUiLayout(s => s.rightOpen)
@@ -39,7 +41,7 @@ export function SidebarRight() {
 
   return (
     <>
-    <aside className={`w-80 sm:w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4 fixed inset-y-0 right-0 z-40 transform transition-transform duration-300 ease-in-out ${rightOpen ? 'translate-x-0' : 'translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4`} role="complementary" aria-label="ツール">
+    <aside className={`w-80 sm:w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4 fixed inset-y-0 right-0 z-40 transform transition-transform duration-300 ease-in-out ${rightOpen ? 'translate-x-0' : 'translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4`} role="complementary" aria-label={t('sidebar.tools')}>
       <div className="space-y-4">
         <PageOperations />
         <HistorySection />

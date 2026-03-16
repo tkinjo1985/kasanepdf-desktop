@@ -66,7 +66,7 @@ export function MergeSection({ clean, meta, baseBytesAll }: Props) {
         const suggested = `${(fileOrder[0]?.name || 'merged').replace(/\.pdf$/i,'')}-merged-${tsStamp(new Date())}.pdf`
         try {
           const handle = await prepareSaveHandle(suggested)
-          exp.start(pages.length, '結合して書き出し')
+          exp.start(pages.length, t('right.merge.progress'))
           const { exportAllPages } = await import('../../pdf/exporter')
           const res = await exportAllPages(pages as any, files as any, {
             filename: suggested,
