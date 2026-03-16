@@ -14,6 +14,8 @@ import { TokushohoOverlay } from './TokushohoOverlay'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
 import { ExportResultDialog } from './ExportResultDialog'
+import { ConfirmDialog } from './ConfirmDialog'
+import { PasswordDialog } from './PasswordDialog'
 import { usePaywall } from '../state/paywall'
 import { PaywallOverlay } from './PaywallOverlay'
 import { useUiLayout } from '../state/uiLayout'
@@ -75,6 +77,8 @@ export function App() {
           <ExportOverlay />
           <LoadingOverlay />
   <ExportResultDialog />
+          <ConfirmDialog />
+          <PasswordDialog />
           <UpdateToast />
           <Toast />
   <HelpOverlay open={helpOpen} onClose={()=>setHelpOpen(false)} />

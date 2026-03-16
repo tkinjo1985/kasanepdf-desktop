@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { prepareSaveHandle } from '../../utils/saveFile'
 import { useExport } from '../../state/export'
 import { useToast } from '../../state/toast'
+import { useConfirm } from '../../state/confirm'
 import { useExportResult } from '../../state/exportResult'
 
 type Meta = { title: string; author: string; subject: string; keywords: string }
@@ -59,7 +60,7 @@ export function MergeSection({ clean, meta, baseBytesAll }: Props) {
         const msg = hasLabelInconsistency
           ? (t('right.merge.confirm.inconsistent') as string)
           : (t('right.merge.confirm.default') as string)
-        const ok = window.confirm(msg)
+        const ok = await useConfirm.getState().confirm(msg)
         if (!ok) return
         try { commitHistory('merge') } catch {}
         const suggested = `${(fileOrder[0]?.name || 'merged').replace(/\.pdf$/i,'')}-merged-${tsStamp(new Date())}.pdf`

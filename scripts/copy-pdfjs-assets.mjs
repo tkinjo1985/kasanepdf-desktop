@@ -38,3 +38,27 @@ try {
   console.warn('[copy-pdfjs-assets] skipped (packages not installed yet?):', e.message)
 }
 
+// --- Download Noto Sans JP font for watermark feature ---
+async function downloadFont() {
+  const fontsDir = path.join(projectRoot, 'public', 'fonts')
+  const dest = path.join(fontsDir, 'NotoSansJP-Regular.ttf')
+  if (fs.existsSync(dest)) {
+    console.log('[fonts] NotoSansJP-Regular.ttf already exists, skipping')
+    return
+  }
+  const fontUrl = 'https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf'
+  console.log('[fonts] downloading Noto Sans JP...')
+  try {
+    const res = await fetch(fontUrl)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const buf = Buffer.from(await res.arrayBuffer())
+    ensureDir(fontsDir)
+    fs.writeFileSync(dest, buf)
+    console.log(`[fonts] saved NotoSansJP-Regular.ttf (${(buf.length / 1024 / 1024).toFixed(1)} MB)`)
+  } catch (e) {
+    console.warn('[fonts] download failed:', e.message)
+    console.warn('[fonts] watermark Japanese text will not work until font is available')
+  }
+}
+downloadFont()
+

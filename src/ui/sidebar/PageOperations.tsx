@@ -1,8 +1,9 @@
 import { useStore } from '../../state/store'
 import { useTranslation } from 'react-i18next'
+import { useConfirm } from '../../state/confirm'
 
 export function PageOperations() {
-  const { t, i18n } = useTranslation('common')
+  const { t } = useTranslation('common')
   const rotateSelected = useStore(s => s.rotateSelected)
   const deleteSelected = useStore(s => s.deleteSelected)
   const pages = useStore(s => s.pages)
@@ -33,9 +34,9 @@ export function PageOperations() {
         <button
           className={`px-3 py-2 rounded-lg col-span-2 text-white font-medium transition-smooth ${pages.length ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-lg hover:scale-105' : 'bg-red-600/30 cursor-not-allowed'}`}
           disabled={!pages.length}
-          onClick={() => {
+          onClick={async () => {
             if (!pages.length) return
-            const ok = window.confirm(i18n.language.startsWith('ja') ? '読み込んだPDFとページをすべてクリアします。よろしいですか？' : 'Clear all loaded PDFs and pages?')
+            const ok = await useConfirm.getState().confirm(t('right.pages.clear_all_confirm') as string)
             if (!ok) return
             clearAll()
           }}

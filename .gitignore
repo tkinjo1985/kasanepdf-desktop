@@ -6,6 +6,9 @@ dist/
 coverage/
 cryptography-py312-al2023-x86_64.zip
 
+# Fonts (downloaded at install time)
+public/fonts/
+
 # Environment variables
 .env*
 !.env*.example

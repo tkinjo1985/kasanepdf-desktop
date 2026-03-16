@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore } from '../../state/store'
 import { useTranslation } from 'react-i18next'
 import { prepareSaveHandle, saveBytes } from '../../utils/saveFile'
@@ -10,6 +11,8 @@ import { useTrial } from '../../state/trial'
 import { guard } from '../../utils/paywall'
 import { buildMergedBytesBasic, sanitizeEmbedsBytes, stripJavaScriptBytes } from '../../pdf/pro'
 import { FlattenDialog } from '../FlattenDialog'
+import { WatermarkDialog } from '../WatermarkDialog'
+import { ProtectDialog } from '../ProtectDialog'
 
 type Meta = { title: string; author: string; subject: string; keywords: string }
 type Props = {
@@ -35,18 +38,23 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
   const { t } = useTranslation('common')
   const pages = useStore(s => s.pages)
   const files = useStore(s => s.files)
+  const selection = useStore(s => s.selection)
   const exp = useExport()
   const toast = useToast()
   const showResult = useExportResult(s => s.show)
   const [flattenOpen, setFlattenOpen] = useState(false)
+  const [watermarkOpen, setWatermarkOpen] = useState(false)
+  const [protectOpen, setProtectOpen] = useState(false)
 
   const ent = useEntitlements(s => s.entitlements)
   const unlocked = {
     flatten: ent.features.includes('flatten'),
     sanitize_embeds: ent.features.includes('sanitize_embeds'),
     strip_js: ent.features.includes('strip_js'),
+    watermark: ent.features.includes('watermark'),
+    password_protect: ent.features.includes('password_protect'),
   }
-  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js
+  const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js || unlocked.watermark || unlocked.password_protect
 
   const trialRemaining = useTrial(s => s.remaining)
   const refreshTrial = useTrial(s => s.refresh)
@@ -123,19 +131,59 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
           >
             <span className="flex items-center gap-2"><span>🔒</span>{t('pro.feature.strip_js')}</span><span aria-hidden>{unlocked.strip_js ? '✓' : '🔒'}</span>
           </button>
+          <button
+            className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
+            title={t('pro.locked_tooltip') as string}
+            onClick={async ()=> guard('watermark', () => setWatermarkOpen(true))}
+          >
+            <span className="flex items-center gap-2"><span>💧</span>{t('pro.feature.watermark')}</span><span aria-hidden>{unlocked.watermark ? '✓' : '🔒'}</span>
+          </button>
+          <button
+            className="px-3 py-2 rounded-lg glass-light hover:bg-accent-600/20 hover:scale-105 transition-smooth flex items-center justify-between font-medium shadow"
+            title={t('pro.locked_tooltip') as string}
+            onClick={async ()=> guard('password_protect', () => setProtectOpen(true))}
+          >
+            <span className="flex items-center gap-2"><span>🔐</span>{t('pro.feature.password_protect')}</span><span aria-hidden>{unlocked.password_protect ? '✓' : '🔒'}</span>
+          </button>
         </div>
       </section>
-      <FlattenDialog
-        open={flattenOpen}
-        onClose={()=>setFlattenOpen(false)}
-        pages={pages as any}
-        files={files as any}
-        clean={clean}
-        meta={meta}
-        initialQuality={flatQuality}
-        initialLongEdge={flatLongEdge}
-        onPersistSettings={onPersistFlatSettings}
-      />
+      {createPortal(
+        <FlattenDialog
+          open={flattenOpen}
+          onClose={()=>setFlattenOpen(false)}
+          pages={pages as any}
+          files={files as any}
+          clean={clean}
+          meta={meta}
+          initialQuality={flatQuality}
+          initialLongEdge={flatLongEdge}
+          onPersistSettings={onPersistFlatSettings}
+        />,
+        document.body
+      )}
+      {createPortal(
+        <WatermarkDialog
+          open={watermarkOpen}
+          onClose={()=>setWatermarkOpen(false)}
+          pages={pages as any}
+          files={files as any}
+          clean={clean}
+          meta={meta}
+          selection={selection}
+        />,
+        document.body
+      )}
+      {createPortal(
+        <ProtectDialog
+          open={protectOpen}
+          onClose={()=>setProtectOpen(false)}
+          pages={pages as any}
+          files={files as any}
+          clean={clean}
+          meta={meta}
+        />,
+        document.body
+      )}
     </>
   )
 }

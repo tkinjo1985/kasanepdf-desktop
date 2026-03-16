@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { prepareSaveHandle } from '../../utils/saveFile'
 import { useExport } from '../../state/export'
 import { useToast } from '../../state/toast'
+import { useConfirm } from '../../state/confirm'
 import { useExportResult } from '../../state/exportResult'
 import { sliderToJpegQ } from '../../utils/quality'
 
@@ -72,7 +73,7 @@ export function LightweightSection({ clean, meta, baseBytesAll }: Props) {
         if (!pages.length) return
         const suggested = `${firstBaseName(files, pages)}-compressed-${tsStamp(new Date())}.pdf`
         try{
-          const ok = window.confirm(t('right.lw.warn_maybe_no_gain') as string)
+          const ok = await useConfirm.getState().confirm(t('right.lw.warn_maybe_no_gain') as string)
           if (!ok) return
           const handle = await prepareSaveHandle(suggested)
           exp.start(pages.length, t('right.lw.run') as string)

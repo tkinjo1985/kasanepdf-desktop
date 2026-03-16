@@ -4,6 +4,7 @@ import { loadPdf } from '../pdf/pdfLoader'
 import { buildThumbCacheKey } from '../utils/thumbCacheKey'
 import { useFileLoading } from '../state/fileLoading'
 import { useToast } from '../state/toast'
+import { usePasswordPrompt } from '../state/passwordPrompt'
 
 function yieldToMain(): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, 0))
@@ -33,8 +34,17 @@ export function useFileLoader() {
 
       try {
         const buf = await file.arrayBuffer()
-        const pdfjsData = buf.slice(0)
-        const doc = await loadPdf(pdfjsData)
+        let doc
+        try {
+          doc = await loadPdf(buf.slice(0))
+        } catch (e: any) {
+          if (e?.code === 'PDF_NEEDS_PASSWORD') {
+            doc = await promptPasswordAndLoad(buf, file.name)
+            if (!doc) continue // user cancelled
+          } else {
+            throw e
+          }
+        }
         const fileId = allocateFileId()
         const dataForPdfLib = new Uint8Array(buf)
         let hasPageLabels = false
@@ -56,15 +66,29 @@ export function useFileLoader() {
 
         fl.onFile(i + 1, file.name)
       } catch (e: any) {
-        if (e?.code === 'PDF_ENCRYPTED_UNSUPPORTED') {
-          toast.error(t('error.encrypted_pdf_unsupported', { name: file.name }) as string)
-        } else {
-          console.error('PDF load error', e)
-          toast.error(t('error.pdf_open_failed', { name: file.name }) as string)
-        }
+        console.error('PDF load error', e)
+        toast.error(t('error.pdf_open_failed', { name: file.name }) as string)
       }
     }
     useFileLoading.getState().finish()
+  }
+
+  async function promptPasswordAndLoad(buf: ArrayBuffer, filename: string) {
+    const prompt = usePasswordPrompt.getState().prompt
+    let isRetry = false
+    while (true) {
+      const pw = await prompt(filename, isRetry)
+      if (pw === null) return null
+      try {
+        return await loadPdf(buf.slice(0), pw)
+      } catch (e: any) {
+        if (e?.code === 'PDF_NEEDS_PASSWORD') {
+          isRetry = true
+          continue
+        }
+        throw e
+      }
+    }
   }
 
   return { loadFiles }

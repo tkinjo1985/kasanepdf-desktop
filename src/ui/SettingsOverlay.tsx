@@ -2,6 +2,8 @@ import { useEffect, useState, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { verifyLicense } from '../utils/licenseVerify'
 import { useEntitlements, devUnlockPro } from '../state/entitlements'
+import { useToast } from '../state/toast'
+import { useConfirm } from '../state/confirm'
 import type { Entitlements } from '../utils/entitlements'
 
 export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -125,7 +127,7 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
                 if (import.meta.env.DEV && (norm === 'dev' || norm === 'devpro' || norm === 'dev:pro')) {
                   devUnlockPro()
                   setStatus('dev_unlocked')
-                  alert('Pro unlocked (dev)')
+                  useToast.getState().show('Pro unlocked (dev)')
                   return
                 }
                 // MVP path: show coming soon (verification not implemented yet)
@@ -142,15 +144,15 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
                     const code = String((e && e.code) || 'LICENSE_RUNTIME')
                     setStatus('invalid')
                     try { console.error('[license] verify failed:', e) } catch {}
-                    alert(String(t('settings.license.invalid_with_code', { code })))
+                    useToast.getState().error(String(t('settings.license.invalid_with_code', { code })))
                   }
                 })()
               }}
             >{t('settings.license.import')}</button>
             <button
               className="px-4 py-2 rounded-lg glass-light hover:bg-red-600/30 transition-smooth text-sm font-medium border border-gray-600/50 hover:border-red-500/50"
-              onClick={() => {
-                const ok = window.confirm(String(t('settings.license.reset_confirm')))
+              onClick={async () => {
+                const ok = await useConfirm.getState().confirm(String(t('settings.license.reset_confirm')))
                 if (!ok) return
                 const e: Entitlements = { plan: 'free', features: [], ver: 1 }
                 applyEnt(e)
