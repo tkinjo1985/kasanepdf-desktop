@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { useTranslation } from 'react-i18next'
-import { loadPdf } from '../pdf/pdfLoader'
-import { buildThumbCacheKey } from '../utils/thumbCacheKey'
+import { useFileLoader } from '../hooks/useFileLoader'
+
+const features = [
+  { key: 'merge',    icon: '🔗', labelKey: 'empty.feature.merge',    descKey: 'empty.feature.merge_desc' },
+  { key: 'rotate',   icon: '🔄', labelKey: 'empty.feature.rotate',   descKey: 'empty.feature.rotate_desc' },
+  { key: 'extract',  icon: '📑', labelKey: 'empty.feature.extract',  descKey: 'empty.feature.extract_desc' },
+  { key: 'compress', icon: '📦', labelKey: 'empty.feature.compress', descKey: 'empty.feature.compress_desc' },
+] as const
 
 export function Preview() {
   const { t } = useTranslation('common')
@@ -10,9 +16,7 @@ export function Preview() {
   const selection = useStore(s => s.selection)
   const files = useStore(s => s.files)
   const selectOnly = useStore(s => s.selectOnly)
-  const addPages = useStore(s => s.addPages)
-  const addFileRecord = useStore(s => s.addFileRecord)
-  const allocateFileId = useStore(s => s.allocateFileId)
+  const { loadFiles } = useFileLoader()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const renderTaskRef = useRef<any>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -22,48 +26,13 @@ export function Preview() {
   const autoZoomRef = useRef(true)
   const prevSrcRef = useRef<string | undefined>(undefined)
   const [zoom, setZoom] = useState(1)
+  const [isDragging, setIsDragging] = useState(false)
+  const dragCountRef = useRef(0)
   const current = pages.find(p => selection.includes(p.uid)) ?? pages[0]
   const currentFile = current ? files[current.srcFileId] : undefined
   const ids = pages.map(p => p.uid)
   const curUid = selection[selection.length - 1] || ids[0]
   const curIndex = Math.max(0, ids.indexOf(curUid))
-
-  async function onFiles(files: FileList | null) {
-    if (!files) return
-    for (const file of Array.from(files)) {
-      try {
-        const buf = await file.arrayBuffer()
-        const pdfjsData = buf.slice(0)
-        const doc = await loadPdf(pdfjsData)
-        const fileId = allocateFileId()
-        const dataForPdfLib = new Uint8Array(buf)
-        let hasPageLabels = false
-        try {
-          const labels = await (doc as any).getPageLabels?.()
-          hasPageLabels = Array.isArray(labels) && labels.length === doc.numPages
-        } catch {}
-        const thumbCacheKey = await buildThumbCacheKey({ data: dataForPdfLib, fingerprint: (doc as any)?.fingerprint, fallbackId: fileId })
-        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels, thumbCacheKey })
-        const newPages = Array.from({ length: doc.numPages }).map((_, i) => ({
-          uid: `${fileId}:${i + 1}`,
-          srcFileId: fileId,
-          pageIndex: i + 1,
-          rotate: 0 as 0 | 90 | 180 | 270,
-        }))
-        addPages(newPages)
-        const hasSelection = useStore.getState().selection.length > 0
-        if (!hasSelection && newPages.length > 0) selectOnly(newPages[0].uid)
-      } catch (e: any) {
-        if (e?.code === 'PDF_ENCRYPTED_UNSUPPORTED') {
-          alert(t('error.encrypted_pdf_unsupported', { name: file.name }) as string)
-        } else {
-          console.error('PDF load error', e)
-          alert(t('error.pdf_open_failed', { name: file.name }) as string)
-        }
-      }
-    }
-    if (inputRef.current) inputRef.current.value = ''
-  }
 
   useEffect(() => {
     const el = sectionRef.current
@@ -202,27 +171,75 @@ export function Preview() {
     setZoom(fitZoom)
   }
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+  }
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault()
+    dragCountRef.current++
+    setIsDragging(true)
+  }
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault()
+    dragCountRef.current--
+    if (dragCountRef.current <= 0) {
+      dragCountRef.current = 0
+      setIsDragging(false)
+    }
+  }
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    dragCountRef.current = 0
+    setIsDragging(false)
+    loadFiles(e.dataTransfer.files)
+  }
+
   return (
     <section ref={sectionRef} className="relative flex-1 min-h-0 overflow-hidden p-8 bg-animated-gradient" role="region" aria-label="PDF Preview">
       <div className="h-full w-full flex items-center justify-center">
-        <div className="card-modern rounded-2xl min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center p-6 shadow-2xl animate-scale-in overflow-hidden">
-          {current ? (
+        {current ? (
+          <div className="card-modern rounded-2xl min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center p-6 shadow-2xl animate-scale-in overflow-hidden">
             <div className="w-full max-h-full overflow-auto flex items-center justify-center">
               <canvas ref={canvasRef} className="rounded-lg shadow-lg max-w-full h-auto" onDoubleClick={handleResetZoom} />
             </div>
-          ) : (
-            <>
-              <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
-              <div className="text-center space-y-4">
-                <div className="text-6xl animate-float">📄</div>
-                <p className="text-slate-300 text-lg font-medium">{t('ui.no_file_loaded')}</p>
-                <button className="px-6 py-3 rounded-xl btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={() => inputRef.current?.click()}>
-                  {t('ui.add_file')}
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div
+            className={`w-full max-w-2xl text-center space-y-8 p-4 sm:p-8 border-2 border-dashed rounded-2xl transition-smooth animate-scale-in ${
+              isDragging
+                ? 'border-blue-400 bg-blue-500/10'
+                : 'border-gray-600/50 hover:border-gray-500/70'
+            }`}
+            onDragOver={handleDragOver}
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={async e => { await loadFiles(e.target.files); if (inputRef.current) inputRef.current.value = '' }} />
+            <div className="space-y-4">
+              <div className="text-6xl animate-float">📄</div>
+              <p className="text-slate-200 text-xl font-semibold">{t('empty.headline')}</p>
+              <p className="text-slate-400 text-sm">{t('empty.drop_hint')}</p>
+              <button className="px-6 py-3 rounded-xl btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={() => inputRef.current?.click()}>
+                {t('ui.add_file')}
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {features.map(f => (
+                <div key={f.key} className="glass-light rounded-xl p-3 space-y-1">
+                  <div className="text-2xl">{f.icon}</div>
+                  <div className="text-sm font-medium text-slate-200">{t(f.labelKey)}</div>
+                  <div className="text-xs text-slate-400">{t(f.descKey)}</div>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
+              <span>🔒</span>
+              <span>{t('empty.privacy_badge')}</span>
+            </div>
+          </div>
+        )}
       </div>
       <div className="absolute bottom-6 right-6 z-10 flex flex-col items-center gap-3">
         <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">

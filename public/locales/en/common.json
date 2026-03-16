@@ -61,6 +61,9 @@
   "right.lw.run": "Compress and Export",
   "right.lw.warn_maybe_no_gain": "Note: File size may not decrease.\n(e.g. already highly compressed images/single JPEG page, vector-heavy pages).\nProceed?",
 
+  "overlay.loading.title": "Loading",
+  "overlay.loading.file_progress": "{{done}}/{{total}} files",
+
   "overlay.export.title": "Export Progress",
   "overlay.export.message": "Exporting",
   "overlay.cancel": "Cancel",
@@ -180,5 +183,17 @@
 
   "trial.remaining": "Free trial today: {{count}} remaining",
   "trial.used_today": "Today's trial has been used (try again tomorrow)",
-  "trial.use_now": "Try for Free"
+  "trial.use_now": "Try for Free",
+
+  "empty.headline": "Edit your PDF",
+  "empty.drop_hint": "Drag & drop files here, or click the button below",
+  "empty.privacy_badge": "100% in-browser — no file uploads",
+  "empty.feature.merge": "Merge",
+  "empty.feature.merge_desc": "Combine multiple PDFs into one",
+  "empty.feature.rotate": "Rotate",
+  "empty.feature.rotate_desc": "Fix page orientation",
+  "empty.feature.extract": "Extract",
+  "empty.feature.extract_desc": "Pull out specific pages",
+  "empty.feature.compress": "Compress",
+  "empty.feature.compress_desc": "Reduce file size"
 }

@@ -66,6 +66,9 @@
   "right.lw.run": "軽量化して書き出し",
   "right.lw.warn_maybe_no_gain": "注意: 軽量化してもファイルサイズが小さくならない場合があります。\n(例) もともと強く圧縮された画像/単一JPEGページ、ベクタ主体のページ など。\nこの設定で続行しますか？",
 
+  "overlay.loading.title": "読み込み中",
+  "overlay.loading.file_progress": "{{done}}/{{total}} ファイル",
+
   "overlay.export.title": "書き出し進捗",
   "overlay.export.message": "書き出し中",
   "overlay.cancel": "キャンセル",
@@ -186,5 +189,17 @@
 
   "trial.remaining": "今日の無料お試し: 残り{{count}}回",
   "trial.used_today": "今日のお試しは終了しました（明日またお試しいただけます）",
-  "trial.use_now": "無料でお試し"
+  "trial.use_now": "無料でお試し",
+
+  "empty.headline": "PDFを編集しよう",
+  "empty.drop_hint": "ファイルをここにドラッグ＆ドロップ、またはボタンで追加",
+  "empty.privacy_badge": "すべてブラウザ内で完結 — ファイルのアップロードなし",
+  "empty.feature.merge": "結合",
+  "empty.feature.merge_desc": "複数PDFを1つにまとめる",
+  "empty.feature.rotate": "回転",
+  "empty.feature.rotate_desc": "ページの向きを修正",
+  "empty.feature.extract": "抽出",
+  "empty.feature.extract_desc": "必要なページだけ取り出す",
+  "empty.feature.compress": "軽量化",
+  "empty.feature.compress_desc": "ファイルサイズを削減"
 }

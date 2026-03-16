@@ -1,8 +1,9 @@
 import { Header } from './Header'
 import { SidebarLeft } from './SidebarLeft'
-import { SidebarRight } from './SidebarRight'
+import { SidebarRight } from './sidebar/SidebarRight'
 import { Preview } from './Preview'
 import { ExportOverlay } from './ExportOverlay'
+import { LoadingOverlay } from './LoadingOverlay'
 import { UpdateToast } from './UpdateToast'
 import { Toast } from './Toast'
 import { HelpOverlay } from './HelpOverlay'
@@ -72,6 +73,7 @@ export function App() {
           </main>
           <Footer />
           <ExportOverlay />
+          <LoadingOverlay />
   <ExportResultDialog />
           <UpdateToast />
           <Toast />

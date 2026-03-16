@@ -1,19 +1,15 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '../state/store'
-import { loadPdf } from '../pdf/pdfLoader'
 import { navigateToLocale, type Locale } from '../i18n'
 import { useEntitlements } from '../state/entitlements'
-import { buildThumbCacheKey } from '../utils/thumbCacheKey'
 import { useUiLayout } from '../state/uiLayout'
+import { useFileLoader } from '../hooks/useFileLoader'
 
 export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHelp?: () => void; onOpenPrivacy?: () => void; onOpenSettings?: () => void }) {
   const { t, i18n } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement>(null)
-  const addPages = useStore(s => s.addPages)
-  const addFileRecord = useStore(s => s.addFileRecord)
-  const allocateFileId = useStore(s => s.allocateFileId)
-  const selectOnly = useStore(s => s.selectOnly)
+  const { loadFiles } = useFileLoader()
   const undo = useStore(s => s.undo)
   const redo = useStore(s => s.redo)
   const canUndo = useStore(s => s.history.past.length > 0)
@@ -21,43 +17,6 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
   const plan = useEntitlements(s => s.entitlements.plan)
   const toggleLeft = useUiLayout(s => s.toggleLeft)
   const toggleRight = useUiLayout(s => s.toggleRight)
-
-  async function onFiles(files: FileList | null) {
-    if (!files) return
-    for (const file of Array.from(files)) {
-      try {
-        const buf = await file.arrayBuffer()
-        const pdfjsData = buf.slice(0)
-        const doc = await loadPdf(pdfjsData)
-        const fileId = allocateFileId()
-        const dataForPdfLib = new Uint8Array(buf)
-        let hasPageLabels = false
-        try {
-          const labels = await (doc as any).getPageLabels?.()
-          hasPageLabels = Array.isArray(labels) && labels.length === doc.numPages
-        } catch {}
-        const thumbCacheKey = await buildThumbCacheKey({ data: dataForPdfLib, fingerprint: (doc as any)?.fingerprint, fallbackId: fileId })
-        addFileRecord({ id: fileId, name: file.name, data: dataForPdfLib, pageCount: doc.numPages, doc, hasPageLabels, thumbCacheKey })
-        const newPages = Array.from({ length: doc.numPages }).map((_, i) => ({
-          uid: `${fileId}:${i + 1}`,
-          srcFileId: fileId,
-          pageIndex: i + 1,
-          rotate: 0 as 0 | 90 | 180 | 270,
-        }))
-        addPages(newPages)
-        const hasSelection = useStore.getState().selection.length > 0
-        if (!hasSelection && newPages.length > 0) selectOnly(newPages[0].uid)
-      } catch (e: any) {
-        if (e?.code === 'PDF_ENCRYPTED_UNSUPPORTED') {
-          alert(t('error.encrypted_pdf_unsupported', { name: file.name }) as string)
-        } else {
-          console.error('PDF load error', e)
-          alert(t('error.pdf_open_failed', { name: file.name }) as string)
-        }
-      }
-    }
-    if (inputRef.current) inputRef.current.value = ''
-  }
 
   function switchLang(lang: 'ja'|'en') {
     try { localStorage.setItem('locale', lang) } catch {}
@@ -77,7 +36,7 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
             {t('ui.app_title')}
           </span>
         </h1>
-        <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={e => onFiles(e.target.files)} />
+        <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={async e => { await loadFiles(e.target.files); if (inputRef.current) inputRef.current.value = '' }} />
         <button className="px-3 lg:px-4 py-2 rounded-lg btn-gradient text-sm font-medium text-white shadow-lg hover:shadow-xl transition-smooth hover:scale-105" onClick={() => inputRef.current?.click()}>
           <span className="flex items-center gap-2">
             <span>📄</span>
