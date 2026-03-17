@@ -6,19 +6,19 @@ import { Footer } from './Footer'
 export function ContactPage() {
   const { i18n } = useTranslation('common')
   const isJa = i18n.language.startsWith('ja')
-  const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || 'info@example.com'
+  const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || 't.kinjo@tkdeveloper.jp'
 
   const content = useMemo(() => {
     if (isJa) {
       return (
         <>
-          <p className="text-xs text-slate-400">最終更新日: 2025年9月8日</p>
+          <p className="text-xs text-slate-400">最終更新日: 2026年3月17日</p>
           <h3 className="font-medium mt-4 mb-2">お問い合わせ</h3>
           <p>このアプリに関するご質問、ご意見、ご要望などがございましたら、以下の連絡先までお気軽にお問い合わせください。</p>
 
           <h4 className="font-medium mt-4 mb-2">連絡先</h4>
           <p><strong>メールアドレス:</strong> <a className="text-blue-400 hover:underline" href={`mailto:${contactEmail}`}>{contactEmail}</a></p>
-          <p><strong>Twitter:</strong> <a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1985" target="_blank" rel="noopener">@tkinjo1985</a></p>
+          <p><strong>Twitter:</strong> <a className="text-blue-400 hover:underline" href="https://twitter.com/tkdeveloper1985" target="_blank" rel="noopener">@tkdeveloper1985</a></p>
 
           <h4 className="font-medium mt-4 mb-2">お問い合わせの際の注意事項</h4>
           <ul className="list-disc pl-5 mt-1">
@@ -35,13 +35,13 @@ export function ContactPage() {
     } else {
       return (
         <>
-          <p className="text-xs text-slate-400">Last updated: September 8, 2025</p>
+          <p className="text-xs text-slate-400">Last updated: March 17, 2026</p>
           <h3 className="font-medium mt-4 mb-2">Contact</h3>
           <p>If you have any questions, feedback, or requests regarding this app, please feel free to contact us using the information below.</p>
 
           <h4 className="font-medium mt-4 mb-2">Contact Information</h4>
           <p><strong>Email:</strong> <a className="text-blue-400 hover:underline" href={`mailto:${contactEmail}`}>{contactEmail}</a></p>
-          <p><strong>Twitter:</strong> <a className="text-blue-400 hover:underline" href="https://twitter.com/tkinjo1985" target="_blank" rel="noopener">@tkinjo1985</a></p>
+          <p><strong>Twitter:</strong> <a className="text-blue-400 hover:underline" href="https://twitter.com/tkdeveloper1985" target="_blank" rel="noopener">@tkdeveloper1985</a></p>
 
           <h4 className="font-medium mt-4 mb-2">Contact Guidelines</h4>
           <ul className="list-disc pl-5 mt-1">

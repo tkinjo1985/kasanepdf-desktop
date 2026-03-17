@@ -43,8 +43,8 @@ export function SidebarRight() {
     <>
     <aside className={`w-80 sm:w-96 shrink-0 overflow-y-auto border-l border-gray-700/50 glass p-4 fixed inset-y-0 right-0 z-40 transform transition-transform duration-300 ease-in-out ${rightOpen ? 'translate-x-0' : 'translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4`} role="complementary" aria-label={t('sidebar.tools')}>
       <div className="space-y-4">
-        <PageOperations />
         <HistorySection />
+        <PageOperations />
         <MetadataSection
           meta={meta}
           setTitle={setMetaTitle}

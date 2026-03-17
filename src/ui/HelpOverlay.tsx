@@ -6,7 +6,7 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
   const isJa = i18n.language.startsWith('ja')
   const containerRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const email = import.meta.env.VITE_CONTACT_EMAIL || 'default@example.com'
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 't.kinjo@tkdeveloper.jp'
 
   useEffect(() => {
     if (!open) return
@@ -76,12 +76,21 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
             </li>
           </ol>
 
-          <h3 className="font-medium mt-4 mb-2">Pro機能（ライセンス）</h3>
+          <h3 className="font-medium mt-4 mb-2">Pro機能</h3>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>注釈/フォームのフラット化</strong>: ページの見た目を画像化して焼き付け、編集不能にします。設定ダイアログから品質と長辺を設定できます。</li>
-            <li><strong>埋め込みのサニタイズ</strong>: 添付ファイルやリッチメディア、ページ/カタログの関連ファイル(Associated Files)などを削除します。</li>
+            <li><strong>注釈/フォームのフラット化</strong>: ページの見た目を画像化して焼き付け、編集不能にします。品質と長辺の解像度を設定できます。</li>
+            <li><strong>埋め込みのサニタイズ</strong>: 添付ファイルやリッチメディア、ページ/カタログの関連ファイルなどを削除します。</li>
             <li><strong>JavaScriptの除去</strong>: CatalogのOpenAction/AA、Names.JavaScript、ページのAA、注釈/AcroForm/フィールド/アウトラインに含まれるスクリプト関連アクションを取り除きます。</li>
-            {/* ライセンスの適用の説明は削除されました */}
+            <li><strong>ウォーターマーク</strong>: テキストの透かしを追加します。フォントサイズ、色、透明度、角度を自由に設定でき、全ページまたは選択ページに適用可能です。</li>
+            <li><strong>パスワード保護</strong>: PDFにユーザーパスワード（閲覧制限）とオーナーパスワード（操作制限）を設定できます。印刷・コピー・変更・注釈の許可を個別に制御できます。</li>
+            <li><strong>ページ番号</strong>: ページ番号を追加します。6種類のフォーマットと6箇所の配置位置を選択でき、開始番号や適用範囲も指定できます。</li>
+            <li><strong>画像エクスポート</strong>: ページをPNGまたはJPEG画像として書き出します。DPI（72/150/300/カスタム）を選択でき、ZIPファイルで一括ダウンロードできます。</li>
+          </ul>
+
+          <h3 className="font-medium mt-4 mb-2">Proの利用方法</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong>無料お試し</strong>: Googleアカウントでログインすると、各Pro機能を1日1回無料でお試しいただけます。</li>
+            <li><strong>Pro購入</strong>: ¥1,980（税込）の買い切りで、すべてのPro機能を制限なくご利用いただけます。ヘッダーの「ログイン」ボタンからGoogleアカウントでログイン後、購入できます。</li>
           </ul>
 
           <h3 className="font-medium mt-4 mb-2">対応ブラウザ</h3>
@@ -162,12 +171,21 @@ export function HelpOverlay({ open, onClose }: { open: boolean; onClose: () => v
           </li>
         </ol>
 
-        <h3 className="font-medium mt-4 mb-2">Pro Features (License)</h3>
+        <h3 className="font-medium mt-4 mb-2">Pro Features</h3>
         <ul className="list-disc pl-5 space-y-1">
-          <li><strong>Flatten annotations/forms</strong>: Rasterizes each page to visually burn in annotations and form appearances. Opens a settings dialog (quality/long edge) before running.</li>
+          <li><strong>Flatten annotations/forms</strong>: Rasterizes each page to visually burn in annotations and form appearances. You can configure quality and long edge resolution.</li>
           <li><strong>Sanitize embedded content</strong>: Removes attachments, rich media, page/catalog associated files and related entries.</li>
           <li><strong>Strip JavaScript</strong>: Removes Catalog OpenAction/AA, Names.JavaScript, page AA, actions inside annotations/AcroForm/fields/outlines.</li>
-          <li><strong>Apply a license</strong>: Open "Settings" → "License", paste your token and Import. It is verified offline and unlocks immediately (syncs across tabs).</li>
+          <li><strong>Watermark</strong>: Adds a text watermark to your pages. Customize font size, color, opacity, and rotation angle. Apply to all pages or selected pages only.</li>
+          <li><strong>Password Protection</strong>: Set a user password (to restrict opening) and an owner password (to restrict operations). Control printing, copying, modifying, and annotation permissions individually.</li>
+          <li><strong>Page Numbering</strong>: Adds page numbers to your document. Choose from 6 formats and 6 positions, with customizable start number and page range.</li>
+          <li><strong>Image Export</strong>: Exports pages as PNG or JPEG images. Select DPI (72/150/300/custom) and download all images as a ZIP file.</li>
+        </ul>
+
+        <h3 className="font-medium mt-4 mb-2">How to Get Pro</h3>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong>Free Trial</strong>: Sign in with your Google account to try each Pro feature once per day for free.</li>
+          <li><strong>Purchase Pro</strong>: A one-time payment of ¥1,980 (tax included) unlocks all Pro features with no restrictions. Sign in with Google via the "Login" button in the header to purchase.</li>
         </ul>
 
         <h3 className="font-medium mt-4 mb-2">Supported Browsers</h3>

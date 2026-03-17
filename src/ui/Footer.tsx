@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer
       role="contentinfo"
-      className="fixed bottom-0 left-0 right-0 z-40 text-xs text-slate-400 border-t border-gray-700 px-3 py-2 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-3 bg-gray-900"
+      className="fixed bottom-0 left-0 right-0 z-40 text-xs text-slate-400 border-t border-gray-700 px-3 py-2 flex flex-col items-center gap-1 sm:flex-row sm:justify-between sm:gap-3 bg-gray-900"
     >
       <div className="shrink-0 hidden sm:block">{t('footer.local_only')}</div>
       <nav className="flex-1 mx-0 sm:mx-3" aria-label="Footer">
@@ -27,7 +27,7 @@ export function Footer() {
             to="/privacy"
             className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 border border-gray-700 text-slate-200"
           >
-            {t('ui.privacy_policy')}
+            {t('footer.privacy')}
           </Link>
           <Link
             to="/contact"
@@ -43,7 +43,7 @@ export function Footer() {
           </Link>
         </div>
       </nav>
-      <div className="shrink-0 hidden sm:block">© 2025 tkinjo. All rights reserved.</div>
+      <div className="shrink-0">&copy; {new Date().getFullYear()} tkdeveloper. All rights reserved.</div>
     </footer>
   )
 }

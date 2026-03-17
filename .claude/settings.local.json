@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__stripe__get_stripe_account_info",
+      "Bash(npm run:*)"
+    ]
+  }
+}

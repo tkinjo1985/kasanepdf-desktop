@@ -1,21 +1,29 @@
 import { create } from 'zustand'
-
-const STORAGE_KEY = 'kasanepdf_trial'
-const DAILY_LIMIT = 1
+import { kvGet, kvSet } from '../utils/idbKv'
 
 type TrialData = {
   date: string // YYYY-MM-DD
-  used: number
+  usedFeatures: string[]
 }
 
 type TrialState = {
-  remaining: number
-  /** Check if a trial use is available today */
-  canUseTrial: () => boolean
-  /** Consume one trial use. Returns true if successful. */
-  useTrial: () => boolean
-  /** Refresh remaining count from storage (call on mount) */
-  refresh: () => void
+  usedFeatures: string[]
+  pendingFeature: string | null
+  pendingUid: string | null
+  /** Check if a trial use is available for a specific feature today (login required) */
+  canUseTrial: (feature: string, uid?: string | null) => boolean
+  /** Consume one trial use for a feature. Returns true if successful. */
+  useTrial: (feature: string, uid?: string | null) => boolean
+  /** Grant a pending trial (does not consume yet) */
+  grantTrial: (feature: string, uid: string) => void
+  /** Commit the pending trial (actually consume it) */
+  commitPendingTrial: () => void
+  /** Clear pending trial without consuming */
+  clearPendingTrial: () => void
+  /** Check if a feature has a pending trial grant */
+  hasPendingTrial: (feature: string) => boolean
+  /** Refresh state from storage (call on mount or auth change) */
+  refresh: (uid?: string | null) => void
 }
 
 function getTodayKey(): string {
@@ -23,52 +31,115 @@ function getTodayKey(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function loadTrialData(): TrialData {
+function getStorageKey(uid: string): string {
+  return `kasanepdf_trial_${uid}`
+}
+
+function loadTrialData(uid?: string | null): TrialData {
+  if (!uid) return { date: getTodayKey(), usedFeatures: [] }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(getStorageKey(uid))
     if (raw) {
       const data = JSON.parse(raw) as TrialData
-      // If it's a new day, reset
       if (data.date !== getTodayKey()) {
-        return { date: getTodayKey(), used: 0 }
+        return { date: getTodayKey(), usedFeatures: [] }
       }
-      return data
+      return {
+        date: data.date,
+        usedFeatures: Array.isArray(data.usedFeatures) ? data.usedFeatures : [],
+      }
     }
   } catch {
     // ignore
   }
-  return { date: getTodayKey(), used: 0 }
+  return { date: getTodayKey(), usedFeatures: [] }
 }
 
-function saveTrialData(data: TrialData): void {
+function getIdbKey(uid: string): string {
+  return `trial_${uid}`
+}
+
+function saveTrialData(uid: string | null | undefined, data: TrialData): void {
+  if (!uid) return
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    localStorage.setItem(getStorageKey(uid), JSON.stringify(data))
   } catch {
     // ignore
   }
+  // Best-effort async persist to IDB
+  kvSet(getIdbKey(uid), data).catch(() => {})
+}
+
+async function loadTrialDataAsync(uid: string): Promise<TrialData> {
+  const today = getTodayKey()
+  const ls = loadTrialData(uid)
+  const idb = await kvGet<TrialData>(getIdbKey(uid))
+
+  if (!idb || idb.date !== today) return ls
+
+  // usedFeaturesが多い方を採用（改ざんで減らされた場合を検出）
+  if (idb.usedFeatures.length >= ls.usedFeatures.length) {
+    try { localStorage.setItem(getStorageKey(uid), JSON.stringify(idb)) } catch {}
+    return idb
+  }
+  return ls
 }
 
 export const useTrial = create<TrialState>((set, get) => ({
-  remaining: DAILY_LIMIT - loadTrialData().used,
+  usedFeatures: [],
+  pendingFeature: null,
+  pendingUid: null,
 
-  canUseTrial: () => {
-    const data = loadTrialData()
-    return data.used < DAILY_LIMIT
+  canUseTrial: (feature: string, uid?: string | null) => {
+    if (!uid) return false
+    const data = loadTrialData(uid)
+    return !data.usedFeatures.includes(feature)
   },
 
-  useTrial: () => {
-    const data = loadTrialData()
-    if (data.used >= DAILY_LIMIT) {
-      return false
+  useTrial: (feature: string, uid?: string | null) => {
+    if (!uid) return false
+    const data = loadTrialData(uid)
+    if (data.usedFeatures.includes(feature)) return false
+    const newData: TrialData = {
+      date: getTodayKey(),
+      usedFeatures: [...data.usedFeatures, feature],
     }
-    const newData = { date: getTodayKey(), used: data.used + 1 }
-    saveTrialData(newData)
-    set({ remaining: DAILY_LIMIT - newData.used })
+    saveTrialData(uid, newData)
+    set({ usedFeatures: newData.usedFeatures })
     return true
   },
 
-  refresh: () => {
-    const data = loadTrialData()
-    set({ remaining: DAILY_LIMIT - data.used })
+  grantTrial: (feature: string, uid: string) => {
+    set({ pendingFeature: feature, pendingUid: uid })
+  },
+
+  commitPendingTrial: () => {
+    const { pendingFeature, pendingUid } = get()
+    if (pendingFeature && pendingUid) {
+      get().useTrial(pendingFeature, pendingUid)
+    }
+    set({ pendingFeature: null, pendingUid: null })
+  },
+
+  clearPendingTrial: () => {
+    set({ pendingFeature: null, pendingUid: null })
+  },
+
+  hasPendingTrial: (feature: string) => {
+    return get().pendingFeature === feature
+  },
+
+  refresh: (uid?: string | null) => {
+    const data = loadTrialData(uid)
+    set({ usedFeatures: data.usedFeatures })
+
+    // 非同期でIDB照合し、localStorageが改ざんされていれば復元
+    if (uid) {
+      loadTrialDataAsync(uid).then(idbData => {
+        if (idbData.usedFeatures.length > data.usedFeatures.length) {
+          set({ usedFeatures: idbData.usedFeatures })
+        }
+      })
+    }
   },
 }))

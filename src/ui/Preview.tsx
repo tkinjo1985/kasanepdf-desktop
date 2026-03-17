@@ -4,10 +4,23 @@ import { useTranslation } from 'react-i18next'
 import { useFileLoader } from '../hooks/useFileLoader'
 
 const features = [
-  { key: 'merge',    icon: '🔗', labelKey: 'empty.feature.merge',    descKey: 'empty.feature.merge_desc' },
   { key: 'rotate',   icon: '🔄', labelKey: 'empty.feature.rotate',   descKey: 'empty.feature.rotate_desc' },
+  { key: 'delete',   icon: '🗑️', labelKey: 'empty.feature.delete',   descKey: 'empty.feature.delete_desc' },
+  { key: 'metadata', icon: '📝', labelKey: 'empty.feature.metadata', descKey: 'empty.feature.metadata_desc' },
+  { key: 'merge',    icon: '🔗', labelKey: 'empty.feature.merge',    descKey: 'empty.feature.merge_desc' },
+  { key: 'export',   icon: '💾', labelKey: 'empty.feature.export',   descKey: 'empty.feature.export_desc' },
   { key: 'extract',  icon: '📑', labelKey: 'empty.feature.extract',  descKey: 'empty.feature.extract_desc' },
   { key: 'compress', icon: '📦', labelKey: 'empty.feature.compress', descKey: 'empty.feature.compress_desc' },
+] as const
+
+const proFeatures = [
+  { key: 'flatten',          icon: '🎨', labelKey: 'pro.feature.flatten',          descKey: 'pro.feature.flatten_desc' },
+  { key: 'sanitize_embeds',  icon: '🛡️', labelKey: 'pro.feature.sanitize_embeds',  descKey: 'pro.feature.sanitize_embeds_desc' },
+  { key: 'strip_js',         icon: '🔒', labelKey: 'pro.feature.strip_js',         descKey: 'pro.feature.strip_js_desc' },
+  { key: 'watermark',        icon: '💧', labelKey: 'pro.feature.watermark',        descKey: 'pro.feature.watermark_desc' },
+  { key: 'password_protect', icon: '🔐', labelKey: 'pro.feature.password_protect', descKey: 'pro.feature.password_protect_desc' },
+  { key: 'page_numbering',   icon: '#️⃣', labelKey: 'pro.feature.page_numbering',  descKey: 'pro.feature.page_numbering_desc' },
+  { key: 'image_export',     icon: '📷', labelKey: 'pro.feature.image_export',     descKey: 'pro.feature.image_export_desc' },
 ] as const
 
 export function Preview() {
@@ -196,8 +209,8 @@ export function Preview() {
   }
 
   return (
-    <section ref={sectionRef} className="relative flex-1 min-h-0 overflow-hidden p-8 bg-animated-gradient" role="region" aria-label="PDF Preview">
-      <div className="h-full w-full flex items-center justify-center">
+    <section ref={sectionRef} className={`relative flex-1 min-h-0 overflow-hidden bg-animated-gradient ${current ? 'p-8' : 'p-2'}`} role="region" aria-label="PDF Preview">
+      <div className="h-full w-full flex items-center justify-center overflow-y-auto">
         {current ? (
           <div className="card-modern rounded-2xl min-w-[320px] max-w-[90%] max-h-full flex flex-col items-center justify-center p-6 shadow-2xl animate-scale-in overflow-hidden">
             <div className="w-full max-h-full overflow-auto flex items-center justify-center">
@@ -206,7 +219,7 @@ export function Preview() {
           </div>
         ) : (
           <div
-            className={`w-full max-w-2xl text-center space-y-8 p-4 sm:p-8 border-2 border-dashed rounded-2xl transition-smooth animate-scale-in ${
+            className={`w-full max-w-3xl text-center space-y-3 p-3 sm:p-4 border-2 border-dashed rounded-2xl transition-smooth animate-scale-in ${
               isDragging
                 ? 'border-blue-400 bg-blue-500/10'
                 : 'border-gray-600/50 hover:border-gray-500/70'
@@ -217,22 +230,41 @@ export function Preview() {
             onDrop={handleDrop}
           >
             <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={async e => { await loadFiles(e.target.files); if (inputRef.current) inputRef.current.value = '' }} />
-            <div className="space-y-4">
-              <div className="text-6xl animate-float">📄</div>
-              <p className="text-slate-200 text-xl font-semibold">{t('empty.headline')}</p>
+            <div className="space-y-2">
+              <div className="text-4xl animate-float">📄</div>
+              <p className="text-slate-200 text-lg font-semibold">{t('empty.headline')}</p>
               <p className="text-slate-400 text-sm">{t('empty.drop_hint')}</p>
-              <button className="px-6 py-3 rounded-xl btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={() => inputRef.current?.click()}>
+              <button className="px-5 py-2 rounded-xl btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={() => inputRef.current?.click()}>
                 {t('ui.add_file')}
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {features.map(f => (
-                <div key={f.key} className="glass-light rounded-xl p-3 space-y-1">
-                  <div className="text-2xl">{f.icon}</div>
-                  <div className="text-sm font-medium text-slate-200">{t(f.labelKey)}</div>
-                  <div className="text-xs text-slate-400">{t(f.descKey)}</div>
-                </div>
-              ))}
+            <div className="space-y-1">
+              <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                {t('plan.free')}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {features.map(f => (
+                  <div key={f.key} className="glass-light rounded-xl p-2 space-y-1">
+                    <div className="text-2xl">{f.icon}</div>
+                    <div className="text-sm font-medium text-slate-200">{t(f.labelKey)}</div>
+                    <div className="text-xs text-slate-400">{t(f.descKey)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-xs font-semibold text-accent-400 uppercase tracking-wider flex items-center justify-center gap-1">
+                <span>✨</span> {t('plan.pro')}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {proFeatures.map(f => (
+                  <div key={f.key} className="glass-light rounded-xl p-2 space-y-1 border border-accent-600/30">
+                    <div className="text-2xl">{f.icon}</div>
+                    <div className="text-sm font-medium text-slate-200">{t(f.labelKey)}</div>
+                    <div className="text-xs text-slate-400">{t(f.descKey)}</div>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
               <span>🔒</span>
@@ -241,7 +273,7 @@ export function Preview() {
           </div>
         )}
       </div>
-      <div className="absolute bottom-6 right-6 z-10 flex flex-col items-center gap-3">
+      {pages.length > 0 && <div className="absolute bottom-6 right-6 z-10 flex flex-col items-center gap-3">
         <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">
           <button
             className={`p-2 rounded-full transition-smooth ${curIndex>0 ? 'hover:bg-gray-700 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
@@ -273,7 +305,7 @@ export function Preview() {
             <span className="text-xl font-bold">−</span>
           </button>
         </div>
-      </div>
+      </div>}
     </section>
   )
 }

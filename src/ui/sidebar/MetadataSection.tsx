@@ -1,6 +1,7 @@
 import { useStore } from '../../state/store'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { pdfjsLib } from '../../pdf/pdfLoader'
 
 type Meta = { title: string; author: string; subject: string; keywords: string }
 type MetaSetters = {
@@ -59,8 +60,7 @@ export function MetadataSection({ meta, setTitle, setAuthor, setSubject, setKeyw
                 if (!info) {
                   let fallbackDoc: any = null
                   try {
-                    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-                    fallbackDoc = await (pdfjs as any).getDocument({ data: fileRec.data, cMapUrl: '/pdfjs/cmaps/', cMapPacked: true }).promise
+                    fallbackDoc = await (pdfjsLib as any).getDocument({ data: fileRec.data, cMapUrl: '/pdfjs/cmaps/', cMapPacked: true }).promise
                     const res = await (fallbackDoc as any).getMetadata(); info = res?.info || res
                   } catch {} finally {
                     try { fallbackDoc?.destroy?.() } catch {}

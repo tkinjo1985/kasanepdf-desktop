@@ -181,7 +181,7 @@
   "paywall.message": "この機能は今後のバージョンで提供予定です。ご要望・不具合のご連絡は以下までお願いします。",
   "paywall.contact": "Twitter: @{{handle}}",
   "contact.email": "サポート: {{email}}",
-  "paywall.license_link": "ライセンスをお持ちの方",
+  "paywall.checkout_loading": "チェックアウトへ移動中…",
   "paywall.close": "閉じる",
 
   "password.dialog_title": "パスワードを入力",
@@ -267,22 +267,13 @@
   "confirm.cancel": "キャンセル"
   ,
   "settings.title": "設定",
-  "settings.license.title": "ライセンス",
-  "settings.license.placeholder": "ここにライセンス文字列を貼り付け",
-  "settings.license.import": "インポート",
-  "settings.license.soon": "ライセンスの取り込み",
-  "settings.license.dev_hint": "開発モードでは DEV:pro で一時解錠できます。",
+  "settings.account.title": "アカウント",
+  "settings.account.not_logged_in": "ログインしていません",
+  "settings.account.manage_subscription": "購入管理",
   "settings.license.current_plan": "現在のプラン",
   "settings.license.features": "付与機能",
   "settings.license.none": "なし",
-  "settings.license.reset": "Freeにリセット",
-  "settings.license.reset_confirm": "エンタイトルメントをFreeにリセットしますか？Pro機能はロックされます。",
-  "settings.license.status": "検証ステータス",
-  "settings.license.status.unverified": "未検証",
-  "settings.license.status.valid": "有効なライセンス",
-  "settings.license.status.invalid": "無効なライセンス",
-  "settings.license.status.dev_unlocked": "開発用の一時解錠が有効（ライセンスではありません）",
-  "settings.license.invalid_with_code": "無効なライセンス（{{code}}）",
+  "settings.license.dev_hint": "開発モードでは Dev Unlock Pro で一時解錠できます。",
   
   "history.last_action": "直前の操作: {{op}}",
   "history.op.reorder": "並べ替え",
@@ -292,12 +283,20 @@
 
   "footer.terms": "利用規約",
   "footer.tokushoho": "特定商取引法表示",
+  "footer.privacy": "プライバシーポリシー",
   "footer.contact": "お問い合わせ",
   "footer.about": "このアプリについて",
+
+  "auth.login": "Googleでログイン",
+  "auth.logout": "ログアウト",
+  "auth.logging_in": "ログイン中…",
 
   "trial.remaining": "今日の無料お試し: 残り{{count}}回",
   "trial.used_today": "今日のお試しは終了しました（明日またお試しいただけます）",
   "trial.use_now": "無料でお試し",
+  "trial.login_required": "ログインして無料トライアルを利用",
+  "trial.available": "この機能のお試しが利用できます",
+  "trial.used_feature": "この機能は今日お試し済みです",
 
   "empty.headline": "PDFを編集しよう",
   "empty.drop_hint": "ファイルをここにドラッグ＆ドロップ、またはボタンで追加",
@@ -309,5 +308,11 @@
   "empty.feature.extract": "抽出",
   "empty.feature.extract_desc": "必要なページだけ取り出す",
   "empty.feature.compress": "軽量化",
-  "empty.feature.compress_desc": "ファイルサイズを削減"
+  "empty.feature.compress_desc": "ファイルサイズを削減",
+  "empty.feature.delete": "削除",
+  "empty.feature.delete_desc": "不要なページを削除",
+  "empty.feature.metadata": "メタデータ編集",
+  "empty.feature.metadata_desc": "タイトル・作成者などを編集",
+  "empty.feature.export": "書き出し",
+  "empty.feature.export_desc": "編集結果をPDFとして保存"
 }

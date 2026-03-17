@@ -6,6 +6,7 @@ import { useToast } from '../state/toast'
 import { prepareSaveHandle, saveBytes } from '../utils/saveFile'
 import { buildMergedBytesBasic } from '../pdf/pro'
 import { encryptPdfBytes, type EncryptOptions } from '../pdf/encrypt'
+import { useTrial } from '../state/trial'
 
 type FilesMap = Record<string, { id: string; name: string; data: Uint8Array; pageCount?: number; doc?: any }>
 
@@ -52,7 +53,7 @@ export function ProtectDialog({
     if (!open) return
     closeBtnRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose() }
+      if (e.key === 'Escape') { e.preventDefault(); useTrial.getState().clearPendingTrial(); onClose() }
       if (e.key === 'Tab' && containerRef.current) {
         const focusables = containerRef.current.querySelectorAll<HTMLElement>('button, input, [tabindex]:not([tabindex="-1"])')
         const list = Array.from(focusables).filter(el => !el.hasAttribute('disabled'))
@@ -95,6 +96,7 @@ export function ProtectDialog({
         added: pages.length,
         notes: [],
       })
+      useTrial.getState().commitPendingTrial()
     } catch (e) {
       console.error(e)
       toast.error(t('error.export_failed') as string)
@@ -112,7 +114,7 @@ export function ProtectDialog({
           <h3 className="text-xl font-bold text-slate-100 flex items-center gap-2">
             <span>🔒</span>{t('protect.dialog_title')}
           </h3>
-          <button ref={closeBtnRef} className="text-slate-400 hover:text-white text-lg" onClick={onClose} aria-label={t('overlay.close') as string}>&times;</button>
+          <button ref={closeBtnRef} className="text-slate-400 hover:text-white text-lg" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }} aria-label={t('overlay.close') as string}>&times;</button>
         </div>
 
         {/* User password */}
@@ -164,7 +166,7 @@ export function ProtectDialog({
 
         {/* Actions */}
         <div className="flex justify-end gap-3">
-          <button className="px-4 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={onClose}>
+          <button className="px-4 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
             {t('overlay.close')}
           </button>
           <button

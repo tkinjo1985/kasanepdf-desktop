@@ -69,7 +69,7 @@ export function App() {
             {(leftOpen || rightOpen) && (
               <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={closeAll} />
             )}
-            <SidebarLeft />
+            <SidebarLeft onOpenHelp={()=>setHelpOpen(true)} onOpenSettings={()=>setSettingsOpen(true)} />
             <Preview />
             <SidebarRight />
           </main>
@@ -84,7 +84,7 @@ export function App() {
   <HelpOverlay open={helpOpen} onClose={()=>setHelpOpen(false)} />
   <PrivacyOverlay open={privacyOpen} onClose={()=>setPrivacyOpen(false)} />
   <SettingsOverlay open={settingsOpen} onClose={()=>setSettingsOpen(false)} />
-  <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} onOpenSettings={() => setSettingsOpen(true)} />
+  <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} />
   <TermsOverlay open={termsOpen} onClose={() => setTermsOpen(false)} />
   <TokushohoOverlay open={tokushoOpen} onClose={() => setTokushoOpen(false)} />
         </div>

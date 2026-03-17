@@ -1,15 +1,23 @@
 import { hasFeature } from './entitlements'
 import { usePaywall } from '../state/paywall'
 import { useTrial } from '../state/trial'
+import { useAuth } from '../state/auth'
 
 export function guard(feature: string, onOk: () => void) {
-  if (hasFeature(feature)) return onOk()
-  try {
-    // Pass onOk as the trial callback so user can use trial from paywall
-    usePaywall.getState().openPaywall(feature, onOk)
-  } catch {
-    // Fallback: open without tag
-    try { usePaywall.getState().openPaywall() } catch {}
+  if (hasFeature(feature) || useTrial.getState().hasPendingTrial(feature)) return onOk()
+
+  const user = useAuth.getState().user
+  if (!user) {
+    // Not logged in — prompt login
+    usePaywall.getState().openPaywall(feature, onOk, 'not_logged_in')
+    return
+  }
+
+  const canTrial = useTrial.getState().canUseTrial(feature, user.uid)
+  if (canTrial) {
+    usePaywall.getState().openPaywall(feature, onOk, 'trial_available')
+  } else {
+    usePaywall.getState().openPaywall(feature, onOk, 'trial_exhausted')
   }
 }
 
@@ -22,8 +30,9 @@ export function tryUseTrial(feature: string, onOk: () => void): boolean {
     onOk()
     return true
   }
+  const uid = useAuth.getState().user?.uid
   const trial = useTrial.getState()
-  if (trial.useTrial()) {
+  if (trial.useTrial(feature, uid)) {
     onOk()
     return true
   }
@@ -31,13 +40,13 @@ export function tryUseTrial(feature: string, onOk: () => void): boolean {
 }
 
 /**
- * Check if a trial is available (without consuming it)
+ * Check if a trial is available for a specific feature (without consuming it)
  */
-export function canUseTrial(): boolean {
-  return useTrial.getState().canUseTrial()
+export function canUseTrial(feature: string): boolean {
+  const uid = useAuth.getState().user?.uid
+  return useTrial.getState().canUseTrial(feature, uid)
 }
 
 export function openPaywall(feature?: string, onTrialCallback?: () => void) {
   try { usePaywall.getState().openPaywall(feature, onTrialCallback) } catch {}
 }
-

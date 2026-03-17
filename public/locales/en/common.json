@@ -175,7 +175,7 @@
   "paywall.message": "These features are planned for a future release. For requests or issues, contact:",
   "paywall.contact": "Twitter: @{{handle}}",
   "contact.email": "Support: {{email}}",
-  "paywall.license_link": "Already have a license?",
+  "paywall.checkout_loading": "Redirecting to checkout…",
   "paywall.close": "Close",
 
   "password.dialog_title": "Enter Password",
@@ -261,22 +261,13 @@
   "confirm.cancel": "Cancel"
   ,
   "settings.title": "Settings",
-  "settings.license.title": "License (Coming soon)",
-  "settings.license.placeholder": "Paste your license string here",
-  "settings.license.import": "Import",
-  "settings.license.soon": "License import/verification will be available in a future release.",
-  "settings.license.dev_hint": "Dev only: enter DEV:pro to temporarily unlock.",
+  "settings.account.title": "Account",
+  "settings.account.not_logged_in": "Not logged in",
+  "settings.account.manage_subscription": "Manage Purchase",
   "settings.license.current_plan": "Current plan",
   "settings.license.features": "Granted features",
   "settings.license.none": "None",
-  "settings.license.reset": "Reset to Free",
-  "settings.license.reset_confirm": "Reset entitlements to Free? This will lock Pro features.",
-  "settings.license.status": "Verification status",
-  "settings.license.status.unverified": "Not verified",
-  "settings.license.status.valid": "Valid license",
-  "settings.license.status.invalid": "Invalid license",
-  "settings.license.status.dev_unlocked": "Dev unlock active (not a license)",
-  "settings.license.invalid_with_code": "Invalid license ({{code}})",
+  "settings.license.dev_hint": "Dev only: click Dev Unlock Pro to temporarily unlock.",
   
   "history.last_action": "Last action: {{op}}",
   "history.op.reorder": "Reorder",
@@ -286,12 +277,20 @@
 
   "footer.terms": "Terms of Use",
   "footer.tokushoho": "Seller Information",
+  "footer.privacy": "Privacy Policy",
   "footer.contact": "Contact",
   "footer.about": "About",
+
+  "auth.login": "Login with Google",
+  "auth.logout": "Logout",
+  "auth.logging_in": "Logging in…",
 
   "trial.remaining": "Free trial today: {{count}} remaining",
   "trial.used_today": "Today's trial has been used (try again tomorrow)",
   "trial.use_now": "Try for Free",
+  "trial.login_required": "Login to use free trial",
+  "trial.available": "Trial available for this feature",
+  "trial.used_feature": "Trial already used for this feature today",
 
   "empty.headline": "Edit your PDF",
   "empty.drop_hint": "Drag & drop files here, or click the button below",
@@ -303,5 +302,11 @@
   "empty.feature.extract": "Extract",
   "empty.feature.extract_desc": "Pull out specific pages",
   "empty.feature.compress": "Compress",
-  "empty.feature.compress_desc": "Reduce file size"
+  "empty.feature.compress_desc": "Reduce file size",
+  "empty.feature.delete": "Delete",
+  "empty.feature.delete_desc": "Remove unwanted pages",
+  "empty.feature.metadata": "Metadata",
+  "empty.feature.metadata_desc": "Edit title, author, and more",
+  "empty.feature.export": "Export",
+  "empty.feature.export_desc": "Save edits as a new PDF"
 }

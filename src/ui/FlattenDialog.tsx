@@ -5,6 +5,7 @@ import { useExportResult } from '../state/exportResult'
 import { prepareSaveHandle, saveBytes } from '../utils/saveFile'
 import { sliderToJpegQ } from '../utils/quality'
 import { flattenPagesRaster } from '../pdf/pro'
+import { useTrial } from '../state/trial'
 
 type FilesMap = Record<string, { id: string; name: string; data: Uint8Array; pageCount?: number; doc?: any }>
 
@@ -36,13 +37,14 @@ export function FlattenDialog({
   const [longEdge, setLongEdge] = useState(initialLongEdge)
   const exp = useExport()
   const showResult = useExportResult(s => s.show)
+  const handleClose = () => { useTrial.getState().clearPendingTrial(); onClose() }
 
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     // Focus primary action
     (runBtnRef.current || closeBtnRef.current)?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); handleClose() } }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
   }, [open, onClose])
@@ -102,7 +104,7 @@ export function FlattenDialog({
         </div>
         
         <div className="flex justify-end gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={onClose}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={handleClose}>
             {t('overlay.close')}
           </button>
           <button ref={runBtnRef} className="px-5 py-2 rounded-lg btn-gradient text-white font-semibold shadow-lg hover:scale-105 transition-smooth" onClick={async ()=>{
@@ -123,6 +125,7 @@ export function FlattenDialog({
               await saveBytes(outBytes, suggested, handle)
               exp.finish()
               showResult({ filename: suggested, outBytes: outBytes.byteLength, baseBytes: undefined, attempted: pages.length, added: pages.length })
+              useTrial.getState().commitPendingTrial()
               onClose()
             }catch(e){ console.error(e); exp.finish() }
           }}>

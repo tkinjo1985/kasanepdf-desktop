@@ -1,46 +1,49 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { track } from '../analytics'
 import { useTrial } from '../state/trial'
-import { usePaywall } from '../state/paywall'
+import { usePaywall, type PaywallReason } from '../state/paywall'
+import { useAuth } from '../state/auth'
+import { createCheckoutSession } from '../utils/stripe'
 
 const FEATURES = [
   { key: 'flatten', icon: '🎨', tag: 'flatten' },
   { key: 'sanitize_embeds', icon: '🛡️', tag: 'sanitize_embeds' },
   { key: 'strip_js', icon: '🔒', tag: 'strip_js' },
+  { key: 'watermark', icon: '💧', tag: 'watermark' },
+  { key: 'password_protect', icon: '🔐', tag: 'password_protect' },
+  { key: 'page_numbering', icon: '#️⃣', tag: 'page_numbering' },
+  { key: 'image_export', icon: '📷', tag: 'image_export' },
 ] as const
 
-export function PaywallOverlay({ open, onClose, featureTag, onOpenSettings }: { open: boolean; onClose: () => void; featureTag?: string; onOpenSettings?: () => void }) {
+export function PaywallOverlay({ open, onClose, featureTag }: { open: boolean; onClose: () => void; featureTag?: string }) {
   const { t, i18n } = useTranslation('common')
-  const buyBtnRef = useRef<HTMLAnchorElement>(null)
-  const trialBtnRef = useRef<HTMLButtonElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const email = import.meta.env.VITE_CONTACT_EMAIL || 'default@example.com'
-  const trialRemaining = useTrial(s => s.remaining)
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 't.kinjo@tkdeveloper.jp'
+  const user = useAuth(s => s.user)
+  const signIn = useAuth(s => s.signIn)
+  const uid = user?.uid
+  const canTrial = useTrial(s => featureTag ? s.canUseTrial(featureTag, uid) : false)
   const refreshTrial = useTrial(s => s.refresh)
   const useTr = useTrial(s => s.useTrial)
   const onTrialCallback = usePaywall(s => s.onTrialCallback)
+  const reason = usePaywall(s => s.reason)
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
 
   useEffect(() => {
     if (!open) return
-    refreshTrial()
+    refreshTrial(uid)
     const prev = document.activeElement as HTMLElement | null
-    // Focus the trial button if available, otherwise buy button
-    if (trialRemaining > 0 && trialBtnRef.current) {
-      trialBtnRef.current.focus()
-    } else {
-      buyBtnRef.current?.focus()
-    }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
-  }, [open, onClose, trialRemaining])
+  }, [open, onClose])
 
-  // Track when the paywall modal becomes visible
   useEffect(() => {
     if (!open) return
     track('pro_modal_view', {
       feature_tag: featureTag || 'unknown',
+      reason: reason || 'unknown',
       page_path: location.pathname,
       language: i18n?.language,
     })
@@ -48,13 +51,32 @@ export function PaywallOverlay({ open, onClose, featureTag, onOpenSettings }: { 
 
   if (!open) return null
 
-  // Find the triggered feature for context display
   const triggeredFeature = featureTag ? FEATURES.find(f => f.tag === featureTag) : null
+
+  async function handleCheckout() {
+    if (!user) return
+    setCheckoutLoading(true)
+    try {
+      await createCheckoutSession(user.uid)
+    } catch (e) {
+      console.error('Checkout error:', e)
+      setCheckoutLoading(false)
+    }
+  }
+
+  async function handleLogin() {
+    try {
+      await signIn()
+      onClose()
+    } catch {
+      // user cancelled popup
+    }
+  }
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in p-4" role="dialog" aria-modal="true" aria-label={t('paywall.title') as string}>
-      <div className="card-modern border-2 border-yellow-500/40 rounded-2xl p-6 w-[min(640px,100%)] text-slate-200 shadow-2xl animate-scale-in relative">
-        {/* Close button (top-right) */}
+      <div className="card-modern border-2 border-yellow-500/40 rounded-2xl p-6 w-[min(640px,100%)] max-h-[90vh] overflow-y-auto text-slate-200 shadow-2xl animate-scale-in relative">
+        {/* Close button */}
         <button
           ref={closeBtnRef}
           className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full glass-light hover:bg-gray-600/60 transition-smooth text-slate-400 hover:text-slate-200"
@@ -91,7 +113,7 @@ export function PaywallOverlay({ open, onClose, featureTag, onOpenSettings }: { 
           </div>
         </div>
 
-        {/* Features - 3-column cards */}
+        {/* Features */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
           {FEATURES.map((f, idx) => (
             <div
@@ -108,46 +130,67 @@ export function PaywallOverlay({ open, onClose, featureTag, onOpenSettings }: { 
           ))}
         </div>
 
-        {/* Primary CTA */}
+        {/* CTA area - depends on reason */}
         <div className="text-center mb-4 space-y-3">
-          {/* Trial button - show if trial available and callback exists */}
-          {trialRemaining > 0 && featureTag && onTrialCallback && (
-            <button
-              ref={trialBtnRef}
-              className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg shadow-lg hover:scale-105 hover:shadow-emerald-500/30 transition-smooth w-full sm:w-auto"
-              onClick={() => {
-                if (onTrialCallback && useTr()) {
-                  track('trial_used', { feature_tag: featureTag, language: i18n?.language })
-                  onClose()
-                  // Execute the callback after closing
-                  setTimeout(() => onTrialCallback(), 50)
-                }
-              }}
-            >
-              <span>🎁</span>
-              <span>{t('trial.use_now')}</span>
-            </button>
+          {reason === 'not_logged_in' && (
+            <>
+              <div className="glass-light rounded-lg p-2 mb-2 text-xs text-slate-400 flex items-center justify-center gap-2">
+                <span>🔑</span>
+                <span>{t('trial.login_required')}</span>
+              </div>
+              <button
+                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold text-lg shadow-lg hover:scale-105 hover:shadow-blue-500/30 transition-smooth w-full sm:w-auto"
+                onClick={handleLogin}
+              >
+                <span>🔐</span>
+                <span>{t('auth.login')}</span>
+              </button>
+            </>
           )}
-          {trialRemaining > 0 && featureTag && onTrialCallback && (
-            <div className="text-xs text-emerald-400">{t('trial.remaining', { count: trialRemaining })}</div>
+
+          {reason === 'trial_available' && featureTag && onTrialCallback && (
+            <>
+              <button
+                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg shadow-lg hover:scale-105 hover:shadow-emerald-500/30 transition-smooth w-full sm:w-auto"
+                onClick={() => {
+                  if (onTrialCallback && uid) {
+                    useTrial.getState().grantTrial(featureTag, uid)
+                    track('trial_started', { feature_tag: featureTag, language: i18n?.language })
+                    onClose()
+                    setTimeout(() => onTrialCallback(), 50)
+                  }
+                }}
+              >
+                <span>🎁</span>
+                <span>{t('trial.use_now')}</span>
+              </button>
+              <div className="text-xs text-emerald-400">{t('trial.available')}</div>
+              <button
+                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-500 text-gray-900 font-bold text-lg shadow-lg hover:scale-105 hover:shadow-yellow-500/30 transition-smooth w-full sm:w-auto"
+                onClick={handleCheckout}
+                disabled={checkoutLoading}
+              >
+                <span>💳</span>
+                <span>{checkoutLoading ? t('paywall.checkout_loading') : t('pro.buy_link_text')}</span>
+              </button>
+            </>
           )}
-          {trialRemaining === 0 && (
-            <div className="glass-light rounded-lg p-2 mb-2 text-xs text-slate-400 flex items-center justify-center gap-2">
-              <span>⏰</span>
-              <span>{t('trial.used_today')}</span>
-            </div>
-          )}
-          {t('pro.buy_url') && (
-            <a
-              ref={buyBtnRef}
-              className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-500 text-gray-900 font-bold text-lg shadow-lg hover:scale-105 hover:shadow-yellow-500/30 transition-smooth w-full sm:w-auto"
-              href={t('pro.buy_url')}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              <span>💳</span>
-              <span>{t('pro.buy_link_text')}</span>
-            </a>
+
+          {reason === 'trial_exhausted' && (
+            <>
+              <div className="glass-light rounded-lg p-2 mb-2 text-xs text-slate-400 flex items-center justify-center gap-2">
+                <span>⏰</span>
+                <span>{t('trial.used_feature')}</span>
+              </div>
+              <button
+                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-500 text-gray-900 font-bold text-lg shadow-lg hover:scale-105 hover:shadow-yellow-500/30 transition-smooth w-full sm:w-auto"
+                onClick={handleCheckout}
+                disabled={checkoutLoading}
+              >
+                <span>💳</span>
+                <span>{checkoutLoading ? t('paywall.checkout_loading') : t('pro.buy_link_text')}</span>
+              </button>
+            </>
           )}
         </div>
 
@@ -161,17 +204,8 @@ export function PaywallOverlay({ open, onClose, featureTag, onOpenSettings }: { 
           </span>
         </div>
 
-        {/* Secondary actions */}
+        {/* Contact */}
         <div className="flex flex-wrap justify-center items-center gap-4 text-sm border-t border-gray-700/50 pt-4">
-          {onOpenSettings && (
-            <button
-              className="flex items-center gap-2 text-primary-400 hover:text-primary-300 transition-smooth font-medium"
-              onClick={() => { onClose(); onOpenSettings(); }}
-            >
-              <span>🔑</span>
-              <span>{t('paywall.license_link')}</span>
-            </button>
-          )}
           <a
             className="flex items-center gap-2 text-slate-400 hover:text-slate-300 transition-smooth"
             href={`mailto:${email}`}

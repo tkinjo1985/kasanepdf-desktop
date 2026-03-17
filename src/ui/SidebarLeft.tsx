@@ -6,6 +6,9 @@ import { CSS } from '@dnd-kit/utilities'
 import { ThumbScheduler, calcPriority } from '../pdf/thumbScheduler'
 import { useTranslation } from 'react-i18next'
 import { useUiLayout } from '../state/uiLayout'
+import { navigateToLocale, type Locale } from '../i18n'
+import { useEntitlements } from '../state/entitlements'
+import { useAuth } from '../state/auth'
 
 function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; pageNumber: number; pos: number; setsize: number; focusable: boolean }) {
   const selection = useStore(s => s.selection)
@@ -131,8 +134,8 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
   )
 }
 
-export function SidebarLeft() {
-  const { t } = useTranslation('common')
+export function SidebarLeft({ onOpenHelp, onOpenSettings }: { onOpenHelp?: () => void; onOpenSettings?: () => void } = {}) {
+  const { t, i18n } = useTranslation('common')
   const listRef = useRef<HTMLDivElement>(null)
   const pages = useStore(s => s.pages)
   const reorder = useStore(s => s.reorder)
@@ -140,6 +143,18 @@ export function SidebarLeft() {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
   const selection = useStore(s => s.selection)
   const leftOpen = useUiLayout(s => s.leftOpen)
+  const closeAll = useUiLayout(s => s.closeAll)
+  const plan = useEntitlements(s => s.entitlements.plan)
+  const user = useAuth(s => s.user)
+  const authLoading = useAuth(s => s.loading)
+  const signIn = useAuth(s => s.signIn)
+  const signOut = useAuth(s => s.signOut)
+
+  function switchLang(lang: 'ja'|'en') {
+    try { localStorage.setItem('locale', lang) } catch {}
+    i18n.changeLanguage(lang)
+    navigateToLocale(lang as Locale)
+  }
   const focusUid = selection[selection.length - 1] || pages[0]?.uid
   useEffect(() => {
     const el = listRef.current
@@ -174,7 +189,7 @@ export function SidebarLeft() {
     return () => clearTimeout(t)
   }, [focusUid, pages])
   return (
-    <aside className={`w-64 shrink-0 overflow-y-auto border-r border-gray-700/50 glass p-4 fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${leftOpen ? 'translate-x-0' : '-translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4`}
+    <aside className={`w-64 shrink-0 overflow-y-auto border-r border-gray-700/50 glass p-4 fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${leftOpen ? 'translate-x-0' : '-translate-x-full'} lg:static lg:translate-x-0 lg:z-auto pt-16 lg:pt-4 flex flex-col`}
       role="region" aria-label={t('sidebar_left.title') as string}>
   <h2 id="thumbs-heading" className="text-xs uppercase text-slate-300 mb-3 font-semibold tracking-wide">{t('sidebar_left.title')}</h2>
       <DndContext sensors={sensors} onDragEnd={({ active, over }) => { if (over && active.id !== over.id) reorder(String(active.id), String(over.id)) }}>
@@ -193,6 +208,60 @@ export function SidebarLeft() {
         </SortableContext>
       </DndContext>
       <div className="sr-only" role="status" aria-live="polite">Selected: {selection.length}</div>
+
+      {/* Mobile-only menu section */}
+      <div className="lg:hidden mt-auto pt-4 border-t border-gray-700/50 space-y-2 text-sm">
+        {!authLoading && !user && (
+          <button
+            className="w-full px-3 py-2 rounded-lg btn-gradient text-sm font-medium text-white shadow hover:shadow-lg transition-smooth"
+            onClick={() => { signIn(); closeAll() }}
+          >
+            {t('auth.login')}
+          </button>
+        )}
+        {user && (
+          <div className="flex items-center gap-2 px-2 py-1.5">
+            {user.photoURL && (
+              <img src={user.photoURL} alt="" className="w-7 h-7 rounded-full border border-gray-600/50" referrerPolicy="no-referrer" />
+            )}
+            <span className="text-xs text-slate-300 truncate flex-1">{user.displayName || user.email}</span>
+            <button
+              className="px-2 py-1 rounded-lg glass-light hover:bg-gray-700/60 text-xs text-slate-300 transition-smooth"
+              onClick={() => { signOut(); closeAll() }}
+            >
+              {t('auth.logout')}
+            </button>
+          </div>
+        )}
+        <div className="flex items-center justify-between px-2">
+          <span aria-live="polite" className={`px-3 py-1.5 rounded-lg font-medium text-xs transition-smooth ${plan==='pro' ? 'bg-gradient-to-r from-yellow-500/30 to-amber-600/30 border border-yellow-500/50 text-yellow-100 shadow-lg' : 'glass-light text-slate-200'}`}>
+            {t(plan === 'pro' ? 'plan.pro' : 'plan.free')}
+          </span>
+        </div>
+        <button
+          className="w-full px-3 py-2 rounded-lg glass-light hover:bg-gray-700/60 border border-gray-600/50 text-slate-200 transition-smooth text-left"
+          onClick={() => { onOpenSettings?.(); closeAll() }}
+        >
+          <span className="flex items-center gap-1.5">
+            <span>⚙️</span>
+            {t('ui.settings')}
+          </span>
+        </button>
+        <button
+          className="w-full px-3 py-2 rounded-lg glass-light hover:bg-gray-700/60 border border-gray-600/50 text-slate-200 transition-smooth text-left"
+          onClick={() => { onOpenHelp?.(); closeAll() }}
+        >
+          <span className="flex items-center gap-1.5">
+            <span>❓</span>
+            {t('ui.help')}
+          </span>
+        </button>
+        <div className="flex items-center gap-2 glass-light px-3 py-2 rounded-lg border border-gray-600/50">
+          <span className="text-slate-300 text-xs">{t('lang.switch')}:</span>
+          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('ja') ? 'bg-primary-600 text-white shadow' : 'hover:bg-gray-700/60'}`} onClick={() => switchLang('ja')}>{t('lang.ja')}</button>
+          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('en') ? 'bg-primary-600 text-white shadow' : 'hover:bg-gray-700/60'}`} onClick={() => switchLang('en')}>{t('lang.en')}</button>
+        </div>
+      </div>
     </aside>
   )
 }

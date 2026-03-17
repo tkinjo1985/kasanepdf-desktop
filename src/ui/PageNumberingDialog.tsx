@@ -6,6 +6,7 @@ import { useToast } from '../state/toast'
 import { prepareSaveHandle, saveBytes } from '../utils/saveFile'
 import { buildMergedBytesBasic } from '../pdf/pro'
 import { parseRanges } from '../utils/rangeParser'
+import { useTrial } from '../state/trial'
 import {
   addPageNumberingBytes,
   formatPageNumber,
@@ -83,7 +84,7 @@ export function PageNumberingDialog({
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     ;(runBtnRef.current || closeBtnRef.current)?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); useTrial.getState().clearPendingTrial(); onClose() } }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
   }, [open, onClose])
@@ -198,6 +199,7 @@ export function PageNumberingDialog({
         attempted: pages.length,
         added: pageIndices?.length ?? pages.length,
       })
+      useTrial.getState().commitPendingTrial()
       onClose()
     } catch (e) {
       console.error(e)
@@ -354,7 +356,7 @@ export function PageNumberingDialog({
 
         {/* Actions */}
         <div className="flex justify-center gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={onClose}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
             {t('overlay.close')}
           </button>
           <button

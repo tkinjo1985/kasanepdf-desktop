@@ -3,6 +3,8 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 // Public assets layout (per spec): /pdfjs/pdf.worker.min.mjs and /pdfjs/cmaps/**
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
 
+export { pdfjsLib };
+
 export async function loadPdf(data: ArrayBuffer | Uint8Array, password?: string) {
   const loadingTask: any = pdfjsLib.getDocument({
     data,

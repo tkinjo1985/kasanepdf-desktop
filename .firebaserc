@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "kasanepdf-20260227"
+  },
+  "targets": {},
+  "etags": {
+    "kasanepdf-20260227": {
+      "extensionInstances": {
+        "firestore-stripe-payments": "8cbf9e5cbca5579adc70ece952900088b20f06d2813f202362cd9fbf00f8b335"
+      }
+    }
   }
 }

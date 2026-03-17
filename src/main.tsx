@@ -6,8 +6,10 @@ import { App } from './ui/App'
 import { initI18n } from './i18n'
 import './analytics'
 import { maybeClearCacheOnTop } from './utils/cacheBuster'
+import { useAuth } from './state/auth'
 
 async function bootstrap() {
+  useAuth.getState()._init()
   const basename = await initI18n()
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

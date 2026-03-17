@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useStore } from '../state/store'
 import { navigateToLocale, type Locale } from '../i18n'
 import { useEntitlements } from '../state/entitlements'
+import { useAuth } from '../state/auth'
 import { useUiLayout } from '../state/uiLayout'
 import { useFileLoader } from '../hooks/useFileLoader'
 
@@ -10,11 +10,11 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
   const { t, i18n } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement>(null)
   const { loadFiles } = useFileLoader()
-  const undo = useStore(s => s.undo)
-  const redo = useStore(s => s.redo)
-  const canUndo = useStore(s => s.history.past.length > 0)
-  const canRedo = useStore(s => s.history.future.length > 0)
   const plan = useEntitlements(s => s.entitlements.plan)
+  const user = useAuth(s => s.user)
+  const authLoading = useAuth(s => s.loading)
+  const signIn = useAuth(s => s.signIn)
+  const signOut = useAuth(s => s.signOut)
   const toggleLeft = useUiLayout(s => s.toggleLeft)
   const toggleRight = useUiLayout(s => s.toggleRight)
 
@@ -48,6 +48,27 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
         <button className="lg:hidden p-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth" onClick={toggleRight} aria-label="Toggle tools">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
         </button>
+        {!authLoading && !user && (
+          <button
+            className="hidden lg:flex px-3 py-1.5 rounded-lg btn-gradient text-sm font-medium text-white shadow hover:shadow-lg transition-smooth hover:scale-105"
+            onClick={signIn}
+          >
+            {t('auth.login')}
+          </button>
+        )}
+        {user && (
+          <div className="hidden lg:flex items-center gap-2">
+            {user.photoURL && (
+              <img src={user.photoURL} alt="" className="w-7 h-7 rounded-full border border-gray-600/50" referrerPolicy="no-referrer" />
+            )}
+            <button
+              className="px-2 py-1 rounded-lg glass-light hover:bg-gray-700/60 text-xs text-slate-300 transition-smooth"
+              onClick={signOut}
+            >
+              {t('auth.logout')}
+            </button>
+          </div>
+        )}
         <span aria-live="polite" className={`hidden lg:inline-flex px-3 py-1.5 rounded-lg font-medium transition-smooth ${plan==='pro' ? 'bg-gradient-to-r from-yellow-500/30 to-amber-600/30 border border-yellow-500/50 text-yellow-100 shadow-lg' : 'glass-light text-slate-200'}`}>
             {t(plan === 'pro' ? 'plan.pro' : 'plan.free')}
           </span>

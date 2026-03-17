@@ -8,6 +8,7 @@ import { useToast } from '../../state/toast'
 import { useExportResult } from '../../state/exportResult'
 import { useEntitlements } from '../../state/entitlements'
 import { useTrial } from '../../state/trial'
+import { useAuth } from '../../state/auth'
 import { guard } from '../../utils/paywall'
 import { buildMergedBytesBasic, sanitizeEmbedsBytes, stripJavaScriptBytes } from '../../pdf/pro'
 import { FlattenDialog } from '../FlattenDialog'
@@ -50,6 +51,8 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
   const [pageNumberingOpen, setPageNumberingOpen] = useState(false)
   const [imageExportOpen, setImageExportOpen] = useState(false)
 
+  const user = useAuth(s => s.user)
+  const uid = user?.uid
   const ent = useEntitlements(s => s.entitlements)
   const unlocked = {
     flatten: ent.features.includes('flatten'),
@@ -62,9 +65,14 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
   }
   const anyUnlocked = unlocked.flatten || unlocked.sanitize_embeds || unlocked.strip_js || unlocked.watermark || unlocked.password_protect || unlocked.page_numbering || unlocked.image_export
 
-  const trialRemaining = useTrial(s => s.remaining)
+  const canTrialAny = useTrial(s => {
+    // Check if at least one feature has trial available
+    const features = ['flatten','sanitize_embeds','strip_js','watermark','password_protect','page_numbering','image_export']
+    return features.some(f => s.canUseTrial(f, uid))
+  })
+  const canTrialFor = useTrial(s => s.canUseTrial)
   const refreshTrial = useTrial(s => s.refresh)
-  useEffect(() => { refreshTrial() }, [])
+  useEffect(() => { refreshTrial(uid) }, [uid])
 
   return (
     <>
@@ -74,9 +82,9 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
           {t(anyUnlocked ? 'pro.title_unlocked' : 'pro.title_locked')}
         </h3>
         {!anyUnlocked && (
-          <div className={`rounded-lg p-2 mb-3 text-xs font-medium flex items-center gap-2 ${trialRemaining > 0 ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' : 'bg-gray-700/50 text-slate-400'}`}>
-            <span>{trialRemaining > 0 ? '🎁' : '⏰'}</span>
-            <span>{t(trialRemaining > 0 ? 'trial.remaining' : 'trial.used_today', { count: trialRemaining })}</span>
+          <div className={`rounded-lg p-2 mb-3 text-xs font-medium flex items-center gap-2 ${!uid ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : canTrialAny ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30' : 'bg-gray-700/50 text-slate-400'}`}>
+            <span>{!uid ? '🔑' : canTrialAny ? '🎁' : '⏰'}</span>
+            <span>{t(!uid ? 'trial.login_required' : canTrialAny ? 'trial.available' : 'trial.used_today')}</span>
           </div>
         )}
         <div className="text-xs text-slate-400 mb-3 italic">{t('pro.desc')}</div>
@@ -106,6 +114,7 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
                   `${t('pro.summary.removed_portfolio')}: ${res.summary.removedPortfolio}`,
                   `${t('pro.summary.removed_names_embedded')}: ${res.summary.removedNamesEmbedded}`,
                 ] })
+                useTrial.getState().commitPendingTrial()
               }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
             })}
           >
@@ -132,6 +141,7 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
                   `${t('pro.summary.removed_field_actions')}: ${res.summary.removedFieldActions}`,
                   `${t('pro.summary.cleaned_outlines')}: ${res.summary.cleanedOutlines}`,
                 ] })
+                useTrial.getState().commitPendingTrial()
               }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
             })}
           >
