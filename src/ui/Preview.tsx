@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { useTranslation } from 'react-i18next'
 import { useFileLoader } from '../hooks/useFileLoader'
-import { FileText, Lock, ChevronLeft, ChevronRight, Maximize, Plus, Minus, RotateCw, Trash2, FileEdit, Link as LinkIcon, Save, Scissors, Package, Palette, Shield, Droplet, KeyRound, Hash, Camera, Sparkles } from 'lucide-react'
+import { FileText, Lock, ChevronLeft, ChevronRight, ChevronDown, Maximize, Plus, Minus, RotateCw, Trash2, FileEdit, Link as LinkIcon, Save, Scissors, Package, Palette, Shield, Droplet, KeyRound, Hash, Camera, Sparkles, GripVertical, SlidersHorizontal } from 'lucide-react'
 
 export function Preview() {
   const { t } = useTranslation('common')
@@ -21,6 +21,7 @@ export function Preview() {
   const prevSrcRef = useRef<string | undefined>(undefined)
   const [zoom, setZoom] = useState(1)
   const [isDragging, setIsDragging] = useState(false)
+  const [controlsCollapsed, setControlsCollapsed] = useState(() => window.innerWidth < 640)
   const dragCountRef = useRef(0)
   const current = pages.find(p => selection.includes(p.uid)) ?? pages[0]
   const currentFile = current ? files[current.srcFileId] : undefined
@@ -125,8 +126,8 @@ export function Preview() {
         // pdf.js cancel throws RenderingCancelledException; ignore
       }
     }
-    render()
-    return () => { cancelled = true; try { renderTaskRef.current?.cancel() } catch {}; renderTaskRef.current = null }
+    const timer = setTimeout(render, 80)
+    return () => { clearTimeout(timer); cancelled = true; try { renderTaskRef.current?.cancel() } catch {}; renderTaskRef.current = null }
   }, [current?.uid, current?.rotate, zoom, currentFile])
 
   // PageUp/PageDown で1ページ送り（連続スクロールではなく、選択ページを変更）
@@ -225,6 +226,7 @@ export function Preview() {
               <p className="text-[#E8E0D4]/50 text-xs font-semibold tracking-wider uppercase">{t('plan.free')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 {([
+                  { icon: GripVertical, name: 'empty.feature.reorder', desc: 'empty.feature.reorder_desc' },
                   { icon: RotateCw, name: 'empty.feature.rotate', desc: 'empty.feature.rotate_desc' },
                   { icon: Trash2, name: 'empty.feature.delete', desc: 'empty.feature.delete_desc' },
                   { icon: FileEdit, name: 'empty.feature.metadata', desc: 'empty.feature.metadata_desc' },
@@ -274,38 +276,57 @@ export function Preview() {
           </div>
         )}
       </div>
-      {pages.length > 0 && <div className="absolute bottom-6 right-6 z-10 flex flex-col items-center gap-3">
-        <div className="flex items-center gap-4 text-[#E8E0D4] glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-accent-700/20">
+      {pages.length > 0 && <div className="absolute bottom-6 right-6 z-10 flex flex-col items-end gap-3">
+        {controlsCollapsed ? (
           <button
-            className={`p-2 rounded-full transition-smooth ${curIndex>0 ? 'hover:bg-primary-600 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
-            aria-label={t('preview.prev_page') as string}
-            disabled={curIndex===0}
-            onClick={()=>{ if (curIndex>0) selectOnly(ids[curIndex-1]) }}
+            className="p-3 rounded-full glass shadow-xl backdrop-blur-xl border border-accent-700/20 text-[#E8E0D4] hover:bg-primary-600 hover:scale-110 transition-smooth"
+            aria-label={t('preview.toggle_controls') as string}
+            onClick={() => setControlsCollapsed(false)}
           >
-            <ChevronLeft size={20} strokeWidth={1.5} />
+            <SlidersHorizontal size={20} strokeWidth={1.5} />
           </button>
-          <span className="text-sm font-medium select-none min-w-[60px] text-center">{curIndex+1} / {pages.length}</span>
-          <button
-            className={`p-2 rounded-full transition-smooth ${curIndex<pages.length-1 ? 'hover:bg-primary-600 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
-            aria-label={t('preview.next_page') as string}
-            disabled={curIndex>=pages.length-1}
-            onClick={()=>{ if (curIndex<pages.length-1) selectOnly(ids[curIndex+1]) }}
-          >
-            <ChevronRight size={20} strokeWidth={1.5} />
-          </button>
-        </div>
-        <div className="flex items-center gap-4 text-[#E8E0D4] glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-accent-700/20">
-          <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_fit') as string} onClick={handleResetZoom}>
-            <Maximize size={18} strokeWidth={1.5} />
-          </button>
-          <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={handleZoomIn}>
-            <Plus size={20} strokeWidth={1.5} />
-          </button>
-          <span className="text-sm font-medium w-16 text-center select-none">{Math.round(zoom * 100)}%</span>
-          <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={handleZoomOut}>
-            <Minus size={20} strokeWidth={1.5} />
-          </button>
-        </div>
+        ) : (
+          <>
+            <button
+              className="p-1.5 rounded-full glass shadow-xl backdrop-blur-xl border border-accent-700/20 text-[#E8E0D4]/60 hover:text-[#E8E0D4] hover:bg-primary-600 transition-smooth"
+              aria-label={t('preview.toggle_controls') as string}
+              onClick={() => setControlsCollapsed(true)}
+            >
+              <ChevronDown size={16} strokeWidth={1.5} />
+            </button>
+            <div className="flex items-center gap-4 text-[#E8E0D4] glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-accent-700/20">
+              <button
+                className={`p-2 rounded-full transition-smooth ${curIndex>0 ? 'hover:bg-primary-600 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
+                aria-label={t('preview.prev_page') as string}
+                disabled={curIndex===0}
+                onClick={()=>{ if (curIndex>0) selectOnly(ids[curIndex-1]) }}
+              >
+                <ChevronLeft size={20} strokeWidth={1.5} />
+              </button>
+              <span className="text-sm font-medium select-none min-w-[60px] text-center">{curIndex+1} / {pages.length}</span>
+              <button
+                className={`p-2 rounded-full transition-smooth ${curIndex<pages.length-1 ? 'hover:bg-primary-600 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
+                aria-label={t('preview.next_page') as string}
+                disabled={curIndex>=pages.length-1}
+                onClick={()=>{ if (curIndex<pages.length-1) selectOnly(ids[curIndex+1]) }}
+              >
+                <ChevronRight size={20} strokeWidth={1.5} />
+              </button>
+            </div>
+            <div className="flex items-center gap-4 text-[#E8E0D4] glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-accent-700/20">
+              <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_fit') as string} onClick={handleResetZoom}>
+                <Maximize size={18} strokeWidth={1.5} />
+              </button>
+              <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={handleZoomIn}>
+                <Plus size={20} strokeWidth={1.5} />
+              </button>
+              <span className="text-sm font-medium w-16 text-center select-none">{Math.round(zoom * 100)}%</span>
+              <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={handleZoomOut}>
+                <Minus size={20} strokeWidth={1.5} />
+              </button>
+            </div>
+          </>
+        )}
       </div>}
     </section>
   )
