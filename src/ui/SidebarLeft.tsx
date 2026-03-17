@@ -6,7 +6,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { ThumbScheduler, calcPriority } from '../pdf/thumbScheduler'
 import { useTranslation } from 'react-i18next'
 import { useUiLayout } from '../state/uiLayout'
-import { navigateToLocale, type Locale } from '../i18n'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { useEntitlements } from '../state/entitlements'
 import { useAuth } from '../state/auth'
 import { Settings, HelpCircle } from 'lucide-react'
@@ -135,8 +135,8 @@ function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; 
   )
 }
 
-export function SidebarLeft({ onOpenHelp, onOpenSettings }: { onOpenHelp?: () => void; onOpenSettings?: () => void } = {}) {
-  const { t, i18n } = useTranslation('common')
+export function SidebarLeft() {
+  const { t } = useTranslation('common')
   const listRef = useRef<HTMLDivElement>(null)
   const pages = useStore(s => s.pages)
   const reorder = useStore(s => s.reorder)
@@ -145,17 +145,13 @@ export function SidebarLeft({ onOpenHelp, onOpenSettings }: { onOpenHelp?: () =>
   const selection = useStore(s => s.selection)
   const leftOpen = useUiLayout(s => s.leftOpen)
   const closeAll = useUiLayout(s => s.closeAll)
+  const openOverlay = useUiLayout(s => s.openOverlay)
   const plan = useEntitlements(s => s.entitlements.plan)
   const user = useAuth(s => s.user)
   const authLoading = useAuth(s => s.loading)
   const signIn = useAuth(s => s.signIn)
   const signOut = useAuth(s => s.signOut)
 
-  function switchLang(lang: 'ja'|'en') {
-    try { localStorage.setItem('locale', lang) } catch {}
-    i18n.changeLanguage(lang)
-    navigateToLocale(lang as Locale)
-  }
   const focusUid = selection[selection.length - 1] || pages[0]?.uid
   useEffect(() => {
     const el = listRef.current
@@ -241,7 +237,7 @@ export function SidebarLeft({ onOpenHelp, onOpenSettings }: { onOpenHelp?: () =>
         </div>
         <button
           className="w-full px-3 py-2 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth text-left"
-          onClick={() => { onOpenSettings?.(); closeAll() }}
+          onClick={() => { closeAll(); openOverlay('settings') }}
         >
           <span className="flex items-center gap-1.5">
             <Settings size={16} strokeWidth={1.5} />
@@ -250,18 +246,14 @@ export function SidebarLeft({ onOpenHelp, onOpenSettings }: { onOpenHelp?: () =>
         </button>
         <button
           className="w-full px-3 py-2 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth text-left"
-          onClick={() => { onOpenHelp?.(); closeAll() }}
+          onClick={() => { closeAll(); openOverlay('help') }}
         >
           <span className="flex items-center gap-1.5">
             <HelpCircle size={16} strokeWidth={1.5} />
             {t('ui.help')}
           </span>
         </button>
-        <div className="flex items-center gap-2 glass-light px-3 py-2 rounded-lg border border-accent-700/20">
-          <span className="text-[#E8E0D4]/80 text-xs">{t('lang.switch')}:</span>
-          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('ja') ? 'bg-primary-600 text-white shadow' : 'hover:bg-primary-600/60'}`} onClick={() => switchLang('ja')}>{t('lang.ja')}</button>
-          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('en') ? 'bg-primary-600 text-white shadow' : 'hover:bg-primary-600/60'}`} onClick={() => switchLang('en')}>{t('lang.en')}</button>
-        </div>
+        <LanguageSwitcher labelClassName="text-xs" />
       </div>
     </aside>
   )

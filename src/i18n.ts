@@ -72,10 +72,11 @@ export async function initI18n(locale?: Locale): Promise<string> {
       resources,
       interpolation: { escapeValue: false },
     })
-  // Reflect html attributes
+  // Reflect html attributes & meta
   try {
     document.documentElement.lang = effective
     document.documentElement.dir = 'ltr'
+    updateHeadMeta(effective)
   } catch {}
 
   // 言語切替時に動的ロード（未ロード時のみ）
@@ -87,7 +88,10 @@ export async function initI18n(locale?: Locale): Promise<string> {
         i18n.addResourceBundle(loc, 'common', msgs, true, true)
       } catch {}
     }
-    try { document.documentElement.lang = loc } catch {}
+    try {
+      document.documentElement.lang = loc
+      updateHeadMeta(loc)
+    } catch {}
   })
 
   // URLのpopstateに追従してロケール反映
@@ -109,6 +113,24 @@ export function detectLocale(): Locale {
   if (saved === 'ja' || saved === 'en') return saved
   // 3) navigator
   return navigator.language.startsWith('ja') ? 'ja' : 'en'
+}
+
+const HEAD_META: Record<Locale, { title: string; description: string }> = {
+  ja: {
+    title: 'kasanepdf - 無料ブラウザPDFエディタ（アップロード不要）',
+    description: '結合・回転・抽出・軽量化。すべてブラウザ内で完結、ファイルのアップロードなし。無料で使えるPDF編集ツール。',
+  },
+  en: {
+    title: 'kasanepdf - Free Browser PDF Editor (No Uploads)',
+    description: 'Merge, rotate, extract, compress. 100% in-browser, no file uploads. Free PDF editing tool.',
+  },
+}
+
+function updateHeadMeta(locale: Locale) {
+  const meta = HEAD_META[locale]
+  document.title = meta.title
+  const descEl = document.querySelector('meta[name="description"]')
+  if (descEl) descEl.setAttribute('content', meta.description)
 }
 
 async function importOptional(mod: string) {

@@ -7,7 +7,7 @@ import { LoadingOverlay } from './LoadingOverlay'
 import { UpdateToast } from './UpdateToast'
 import { Toast } from './Toast'
 import { HelpOverlay } from './HelpOverlay'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect } from 'react'
 import { PrivacyOverlay } from './PrivacyOverlay'
 import { TermsOverlay } from './TermsOverlay'
 import { TokushohoOverlay } from './TokushohoOverlay'
@@ -28,16 +28,12 @@ import { PrivacyPage } from './PrivacyPage'
 import { TokushohoPage } from './TokushohoPage'
 import { ContactPage } from './ContactPage'
 import { AboutPage } from './AboutPage'
+import { HelpPage } from './HelpPage'
 
 export function App() {
   const { t } = useTranslation('common')
   const undo = useStore(s => s.undo)
   const redo = useStore(s => s.redo)
-  const [helpOpen, setHelpOpen] = useState(false)
-  const [privacyOpen, setPrivacyOpen] = useState(false)
-  const [termsOpen, setTermsOpen] = useState(false)
-  const [tokushoOpen, setTokushoOpen] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const paywall = usePaywall()
   const { leftOpen, rightOpen, closeAll } = useUiLayout()
   const loadEnt = useEntitlements(s => s.load)
@@ -63,12 +59,12 @@ export function App() {
       <Route path="/" element={
         <div className="flex flex-col h-screen bg-animated-gradient text-[#E8E0D4] overflow-hidden pb-0">
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-primary-700 focus:text-white focus:px-3 focus:py-1 rounded">Skip to main content</a>
-  <Header onOpenHelp={()=>setHelpOpen(true)} onOpenPrivacy={()=>setPrivacyOpen(true)} onOpenSettings={()=>setSettingsOpen(true)} />
+  <Header />
           <main id="main" className="flex flex-1 min-h-0 overflow-hidden relative">
             {(leftOpen || rightOpen) && (
               <div className="fixed inset-0 bg-black/50 z-30 lg:hidden" onClick={closeAll} />
             )}
-            <SidebarLeft onOpenHelp={()=>setHelpOpen(true)} onOpenSettings={()=>setSettingsOpen(true)} />
+            <SidebarLeft />
             <Preview />
             <SidebarRight />
           </main>
@@ -79,12 +75,12 @@ export function App() {
           <PasswordDialog />
           <UpdateToast />
           <Toast />
-  <HelpOverlay open={helpOpen} onClose={()=>setHelpOpen(false)} />
-  <PrivacyOverlay open={privacyOpen} onClose={()=>setPrivacyOpen(false)} />
-  <SettingsOverlay open={settingsOpen} onClose={()=>setSettingsOpen(false)} />
+  <HelpOverlay />
+  <PrivacyOverlay />
+  <SettingsOverlay />
   <PaywallOverlay open={paywall.open} onClose={paywall.closePaywall} featureTag={paywall.featureTag} />
-  <TermsOverlay open={termsOpen} onClose={() => setTermsOpen(false)} />
-  <TokushohoOverlay open={tokushoOpen} onClose={() => setTokushoOpen(false)} />
+  <TermsOverlay />
+  <TokushohoOverlay />
         </div>
       } />
       <Route path="/terms" element={<TermsPage />} />
@@ -92,6 +88,7 @@ export function App() {
       <Route path="/tokushoho" element={<TokushohoPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/help" element={<HelpPage />} />
     </Routes>
   )
 }

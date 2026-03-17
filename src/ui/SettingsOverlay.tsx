@@ -5,10 +5,13 @@ import { Settings, User, Check, X } from 'lucide-react'
 import { useEntitlements, devUnlockPro } from '../state/entitlements'
 import { useAuth } from '../state/auth'
 import { getCustomerPortalUrl } from '../utils/stripe'
+import { useUiLayout } from '../state/uiLayout'
 
-export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SettingsOverlay() {
   const { t } = useTranslation('common')
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const open = useUiLayout(s => s.overlay === 'settings')
+  const closeOverlay = useUiLayout(s => s.closeOverlay)
   const ent = useEntitlements(s => s.entitlements)
   const user = useAuth(s => s.user)
   const signIn = useAuth(s => s.signIn)
@@ -29,10 +32,10 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     closeBtnRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); closeOverlay() } }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
-  }, [open, onClose])
+  }, [open, closeOverlay])
 
   if (!open) return null
 
@@ -77,7 +80,7 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
               </div>
               <button
                 className="px-3 py-1.5 rounded-lg glass-light hover:bg-red-600/30 transition-smooth text-xs font-medium border border-accent-700/20 hover:border-red-500/50"
-                onClick={async () => { await signOut(); onClose() }}
+                onClick={async () => { await signOut(); closeOverlay() }}
               >
                 {t('auth.logout')}
               </button>
@@ -150,7 +153,7 @@ export function SettingsOverlay({ open, onClose }: { open: boolean; onClose: () 
         </section>
 
         <div className="flex justify-end pt-4 border-t border-accent-700/20">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium shadow" onClick={onClose}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium shadow" onClick={closeOverlay}>
             {t('overlay.close')}
           </button>
         </div>

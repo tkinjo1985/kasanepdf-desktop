@@ -151,8 +151,8 @@ function permissionInt(p: Permissions): number {
 
 async function aesCbcEncrypt(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
   const iv = crypto.getRandomValues(new Uint8Array(16))
-  const ck = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['encrypt'])
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, ck, data))
+  const ck = await crypto.subtle.importKey('raw', key as Uint8Array<ArrayBuffer>, 'AES-CBC', false, ['encrypt'])
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, ck, data as Uint8Array<ArrayBuffer>))
   // PDF format: IV (16) + ciphertext
   const out = new Uint8Array(16 + ct.length)
   out.set(iv)

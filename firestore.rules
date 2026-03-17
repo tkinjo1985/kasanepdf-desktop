@@ -3,11 +3,39 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /customers/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
-      match /{document=**} {
+
+      // Stripe extension: checkout_sessions
+      match /checkout_sessions/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // Stripe extension: payments
+      match /payments/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // Stripe extension: subscriptions
+      match /subscriptions/{document=**} {
         allow read: if request.auth != null && request.auth.uid == uid;
-        allow write: if request.auth != null && request.auth.uid == uid;
+      }
+
+      // Trial enforcement: only allow adding features, never removing
+      match /trial/{date} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['usedFeatures', 'updatedAt'])
+          && request.resource.data.usedFeatures is list
+          && request.resource.data.usedFeatures.size() == 1
+          && request.resource.data.updatedAt == request.time;
+        allow update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['usedFeatures', 'updatedAt'])
+          && request.resource.data.usedFeatures is list
+          && request.resource.data.usedFeatures.hasAll(resource.data.usedFeatures)
+          && request.resource.data.usedFeatures.size() == resource.data.usedFeatures.size() + 1
+          && request.resource.data.updatedAt == request.time;
       }
     }
+
     match /products/{id} {
       allow read: if true;
       match /{document=**} {

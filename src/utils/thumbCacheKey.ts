@@ -4,7 +4,7 @@ async function computeSha256Hex(data: Uint8Array): Promise<string | null> {
   const subtle = (globalThis.crypto && 'subtle' in globalThis.crypto) ? globalThis.crypto.subtle : null
   if (!subtle) return null
   try {
-    const hashBuffer = await subtle.digest('SHA-256', data)
+    const hashBuffer = await subtle.digest('SHA-256', data as Uint8Array<ArrayBuffer>)
     const hashArray = Array.from(new Uint8Array(hashBuffer))
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
   } catch {

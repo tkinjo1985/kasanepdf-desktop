@@ -22,6 +22,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
           }
         })
       })
-    }).catch(() => {/* no-op */})
+    }).catch((err) => { console.warn('[SW] registration failed:', err) })
   })
 }

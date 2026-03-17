@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { kvGet, kvSet } from '../utils/idbKv'
+import { fetchTrialFromFirestore, commitTrialToFirestore } from '../utils/firestoreTrial'
 
 type TrialData = {
   date: string // YYYY-MM-DD
@@ -117,6 +118,10 @@ export const useTrial = create<TrialState>((set, get) => ({
     const { pendingFeature, pendingUid } = get()
     if (pendingFeature && pendingUid) {
       get().useTrial(pendingFeature, pendingUid)
+      // Firestore に消費記録を非同期書き込み
+      commitTrialToFirestore(pendingUid, pendingFeature).catch((err) => {
+        console.warn('Trial Firestore commit failed:', err)
+      })
     }
     set({ pendingFeature: null, pendingUid: null })
   },
@@ -140,6 +145,17 @@ export const useTrial = create<TrialState>((set, get) => ({
           set({ usedFeatures: idbData.usedFeatures })
         }
       })
+
+      // Firestore から消費記録を取得しローカルとマージ
+      fetchTrialFromFirestore(uid).then(remoteFeatures => {
+        const current = loadTrialData(uid)
+        const merged = [...new Set([...current.usedFeatures, ...remoteFeatures])]
+        if (merged.length > current.usedFeatures.length) {
+          const newData: TrialData = { date: getTodayKey(), usedFeatures: merged }
+          saveTrialData(uid, newData)
+          set({ usedFeatures: merged })
+        }
+      }).catch(() => { /* オフライン時は無視 */ })
     }
   },
 }))

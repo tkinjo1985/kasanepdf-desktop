@@ -1,6 +1,8 @@
 {
   "name": "kasanepdf",
   "short_name": "kasanepdf",
+  "description": "結合・回転・抽出・軽量化。すべてブラウザ内で完結、ファイルのアップロードなし。無料で使えるPDF編集ツール。",
+  "categories": ["productivity", "utilities"],
   "start_url": "/",
   "display": "standalone",
   "background_color": "#111827",

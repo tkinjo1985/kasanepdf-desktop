@@ -1,14 +1,14 @@
 import { useRef } from 'react'
 import { FileText, Settings, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { navigateToLocale, type Locale } from '../i18n'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { useEntitlements } from '../state/entitlements'
 import { useAuth } from '../state/auth'
 import { useUiLayout } from '../state/uiLayout'
 import { useFileLoader } from '../hooks/useFileLoader'
 
-export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHelp?: () => void; onOpenPrivacy?: () => void; onOpenSettings?: () => void }) {
-  const { t, i18n } = useTranslation('common')
+export function Header() {
+  const { t } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement>(null)
   const { loadFiles } = useFileLoader()
   const plan = useEntitlements(s => s.entitlements.plan)
@@ -18,13 +18,7 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
   const signOut = useAuth(s => s.signOut)
   const toggleLeft = useUiLayout(s => s.toggleLeft)
   const toggleRight = useUiLayout(s => s.toggleRight)
-
-  function switchLang(lang: 'ja'|'en') {
-    try { localStorage.setItem('locale', lang) } catch {}
-    i18n.changeLanguage(lang)
-    // Update URL prefix and push state
-    navigateToLocale(lang as Locale)
-  }
+  const openOverlay = useUiLayout(s => s.openOverlay)
 
   return (
     <header className="glass flex items-center justify-between p-4 border-b border-accent-700/20 backdrop-blur-xl shadow-lg relative z-50">
@@ -75,7 +69,7 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
           </span>
         <button
             className="hidden lg:flex px-3 py-1.5 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth hover:scale-105 shadow"
-            onClick={() => onOpenSettings?.()}
+            onClick={() => openOverlay('settings')}
           >
             <span className="flex items-center gap-1.5">
               <Settings size={16} strokeWidth={1.5} />
@@ -84,18 +78,14 @@ export function Header({ onOpenHelp, onOpenPrivacy, onOpenSettings }: { onOpenHe
           </button>
         <button
           className="hidden lg:flex px-3 py-1.5 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth hover:scale-105 shadow"
-          onClick={() => onOpenHelp?.()}
+          onClick={() => openOverlay('help')}
         >
           <span className="flex items-center gap-1.5">
             <HelpCircle size={16} strokeWidth={1.5} />
             {t('ui.help')}
           </span>
         </button>
-        <div className="hidden lg:flex items-center gap-2 glass-light px-3 py-1.5 rounded-lg border border-accent-700/20">
-          <span className="text-[#E8E0D4]/80">{t('lang.switch')}:</span>
-          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('ja') ? 'bg-primary-600 text-white shadow' : 'hover:bg-primary-600/60'}`} onClick={() => switchLang('ja')}>{t('lang.ja')}</button>
-          <button className={`px-2 py-1 rounded-md transition-smooth ${i18n.language.startsWith('en') ? 'bg-primary-600 text-white shadow' : 'hover:bg-primary-600/60'}`} onClick={() => switchLang('en')}>{t('lang.en')}</button>
-        </div>
+        <LanguageSwitcher className="hidden lg:flex py-1.5" />
       </div>
     </header>
   )
