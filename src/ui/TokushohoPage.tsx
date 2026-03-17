@@ -150,18 +150,18 @@ export function TokushohoPage() {
 
   const content = useMemo(() => {
     if (isJa) {
-      return <div className="whitespace-pre-wrap text-sm text-slate-300">{contentText}</div>
+      return <div className="whitespace-pre-wrap text-sm text-[#E8E0D4]/80">{contentText}</div>
     } else {
-      return <div className="whitespace-pre-wrap text-sm text-slate-300">{contentTextEn}</div>
+      return <div className="whitespace-pre-wrap text-sm text-[#E8E0D4]/80">{contentTextEn}</div>
     }
   }, [isJa, contentText, contentTextEn])
 
   return (
-    <div className="min-h-screen h-screen bg-gray-900 text-slate-200 flex flex-col overflow-hidden">
+    <div className="min-h-screen h-screen bg-[#1A1A2E] text-[#E8E0D4] flex flex-col overflow-hidden">
       <div className="flex-1 p-4 overflow-auto pb-14">
         <div className="max-w-4xl mx-auto">
           <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
-          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <div className="bg-primary-700 border border-accent-700/20 rounded-lg p-6">
             <h1 className="text-xl font-semibold mb-4">{isJa ? '特定商取引法に基づく表記' : 'Seller Information'}</h1>
             <div className="prose prose-invert max-w-none">
               {content}

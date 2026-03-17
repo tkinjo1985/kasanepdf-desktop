@@ -4,6 +4,7 @@ import { prepareSaveHandle } from '../../utils/saveFile'
 import { useExport } from '../../state/export'
 import { useToast } from '../../state/toast'
 import { useExportResult } from '../../state/exportResult'
+import { Save } from 'lucide-react'
 
 type Meta = { title: string; author: string; subject: string; keywords: string }
 type Props = { clean: boolean; setClean: (v: boolean) => void; meta: Meta; baseBytesAll: number }
@@ -30,7 +31,7 @@ export function ExportSection({ clean, setClean, meta, baseBytesAll }: Props) {
   return (
     <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.4s' }}>
       <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
-        <span>💾</span>
+        <Save size={20} strokeWidth={1.5} />
         {t('right.export.title')}
       </h3>
       <label className="flex items-center gap-2 text-sm mb-3 cursor-pointer">

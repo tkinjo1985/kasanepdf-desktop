@@ -12,7 +12,7 @@ export function PrivacyPage() {
     if (isJa) {
       return (
         <>
-          <p className="text-xs text-slate-400">最終更新日: 2026年3月17日</p>
+          <p className="text-xs text-[#E8E0D4]/60">最終更新日: 2026年3月17日</p>
           <p className="mt-2">kasanepdf（以下、「本アプリ」といいます）は、ユーザーのプライバシーを尊重し、個人情報の保護に最大限の注意を払っています。</p>
 
           <h3 className="font-medium mt-4 mb-2">データの取り扱い</h3>
@@ -75,7 +75,7 @@ export function PrivacyPage() {
     }
     return (
       <>
-        <p className="text-xs text-slate-400">Last updated: March 17, 2026</p>
+        <p className="text-xs text-[#E8E0D4]/60">Last updated: March 17, 2026</p>
         <p className="mt-2">kasanepdf (hereinafter referred to as "this application") respects user privacy and pays the utmost attention to the protection of personal information.</p>
 
         <h3 className="font-medium mt-4 mb-2">Data Handling</h3>
@@ -138,11 +138,11 @@ export function PrivacyPage() {
   }, [isJa])
 
   return (
-    <div className="min-h-screen h-screen bg-gray-900 text-slate-200 flex flex-col overflow-hidden">
+    <div className="min-h-screen h-screen bg-[#1A1A2E] text-[#E8E0D4] flex flex-col overflow-hidden">
       <div className="flex-1 p-4 overflow-auto pb-14">
         <div className="max-w-4xl mx-auto">
           <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
-          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <div className="bg-primary-700 border border-accent-700/20 rounded-lg p-6">
             <h1 className="text-xl font-semibold mb-4">{isJa ? 'プライバシーポリシー' : 'Privacy Policy'}</h1>
             <div className="prose prose-invert max-w-none">
               {content}

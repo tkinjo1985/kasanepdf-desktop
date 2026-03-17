@@ -1,3 +1,4 @@
+import { Hash } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useExport } from '../state/export'
@@ -215,20 +216,20 @@ export function PageNumberingDialog({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('pro.page_numbering.dialog_title') as string}>
-      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(620px,95%)] max-h-[90vh] overflow-y-auto text-slate-200 shadow-2xl animate-scale-in">
+      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(620px,95%)] max-h-[90vh] overflow-y-auto text-[#E8E0D4] shadow-2xl animate-scale-in">
         <div className="flex items-center gap-3 mb-5">
-          <span className="text-4xl">#️⃣</span>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-pink-500 bg-clip-text text-transparent">{t('pro.page_numbering.dialog_title')}</h2>
+          <Hash size={32} strokeWidth={1.5} />
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-accent-600 bg-clip-text text-transparent">{t('pro.page_numbering.dialog_title')}</h2>
         </div>
 
         {/* Position */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.page_numbering.position')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-3 uppercase tracking-wide">{t('pro.page_numbering.position')}</h3>
           <div className="grid grid-cols-3 gap-2">
             {POSITIONS.map(pos => (
               <button
                 key={pos}
-                className={`px-3 py-2 rounded-lg text-xs font-medium transition-smooth ${position === pos ? 'btn-gradient text-white' : 'glass-light hover:bg-gray-700/60 border border-gray-600/50'}`}
+                className={`px-3 py-2 rounded-lg text-xs font-medium transition-smooth ${position === pos ? 'btn-gradient text-white' : 'glass-light hover:bg-primary-600/60 border border-accent-700/20'}`}
                 onClick={() => setPosition(pos)}
               >
                 {t(`pro.page_numbering.position.${pos.replace('-', '_')}`)}
@@ -238,59 +239,59 @@ export function PageNumberingDialog({
         </div>
 
         {/* Format & Start Number */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.page_numbering.format')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-3 uppercase tracking-wide">{t('pro.page_numbering.format')}</h3>
 
           <select
             value={format}
             onChange={e => setFormat(e.target.value as PageNumberFormat)}
-            className="w-full px-3 py-2 mb-3 glass-light border border-gray-600/50 rounded-lg focus:border-primary-500 transition-smooth bg-transparent text-slate-200"
+            className="w-full px-3 py-2 mb-3 glass-light border border-accent-700/20 rounded-lg focus:border-primary-500 transition-smooth bg-transparent text-[#E8E0D4]"
           >
             {FORMATS.map(f => (
-              <option key={f} value={f} className="bg-gray-800">{t(`pro.page_numbering.format.${f}`)}</option>
+              <option key={f} value={f} className="bg-primary-700">{t(`pro.page_numbering.format.${f}`)}</option>
             ))}
           </select>
 
-          <div className="text-xs text-slate-400 mb-4">
+          <div className="text-xs text-[#E8E0D4]/60 mb-4">
             {t('pro.page_numbering.preview')}: <span className="text-primary-400 font-mono">{previewText}</span>
           </div>
 
           <div className="flex items-center gap-3">
-            <label className="text-sm text-slate-300 font-medium">{t('pro.page_numbering.start_number')}</label>
+            <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.page_numbering.start_number')}</label>
             <input
               type="number"
               min={1}
               value={startNumber}
               onChange={e => setStartNumber(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-20 px-3 py-1.5 glass-light border border-gray-600/50 rounded-lg focus:border-primary-500 transition-smooth text-center"
+              className="w-20 px-3 py-1.5 glass-light border border-accent-700/20 rounded-lg focus:border-primary-500 transition-smooth text-center"
             />
           </div>
         </div>
 
         {/* Font Size & Color */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
           {/* Font size */}
           <div className="mb-4">
             <div className="flex justify-between items-center mb-2">
-              <label className="text-sm text-slate-300 font-medium">{t('pro.page_numbering.font_size', { value: fontSize })}</label>
+              <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.page_numbering.font_size', { value: fontSize })}</label>
               <span className="text-lg font-bold text-primary-400">{fontSize}</span>
             </div>
             <input
               type="range" min={6} max={36} value={fontSize}
               onChange={e => setFontSize(parseInt(e.target.value))}
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-primary-600"
               style={{ background: sliderBg(fontSize, 6, 36) }}
             />
           </div>
 
           {/* Color */}
           <div>
-            <label className="text-sm text-slate-300 font-medium block mb-2">{t('pro.page_numbering.color')}</label>
+            <label className="text-sm text-[#E8E0D4]/80 font-medium block mb-2">{t('pro.page_numbering.color')}</label>
             <div className="flex items-center gap-2">
               {COLOR_PRESETS.map(cp => (
                 <button
                   key={cp.css}
-                  className={`w-8 h-8 rounded-full border-2 transition-smooth ${rgbToHex(color) === cp.css ? 'border-white scale-110' : 'border-gray-600/50 hover:border-gray-400'}`}
+                  className={`w-8 h-8 rounded-full border-2 transition-smooth ${rgbToHex(color) === cp.css ? 'border-white scale-110' : 'border-accent-700/20 hover:border-[#E8E0D4]/60'}`}
                   style={{ backgroundColor: cp.css }}
                   onClick={() => setColor(cp.value)}
                   title={cp.label}
@@ -300,15 +301,15 @@ export function PageNumberingDialog({
                 type="color"
                 value={rgbToHex(color)}
                 onChange={e => setColor(hexToRgb(e.target.value))}
-                className="w-8 h-8 rounded cursor-pointer border border-gray-600/50"
+                className="w-8 h-8 rounded cursor-pointer border border-accent-700/20"
               />
             </div>
           </div>
         </div>
 
         {/* Scope */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <label className="text-sm font-semibold text-slate-300 block mb-3 uppercase tracking-wide">{t('pro.page_numbering.scope')}</label>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <label className="text-sm font-semibold text-[#E8E0D4]/80 block mb-3 uppercase tracking-wide">{t('pro.page_numbering.scope')}</label>
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <input type="radio" name="pn-scope" checked={scope === 'all'} onChange={() => setScope('all')} className="accent-primary-500" />
@@ -334,7 +335,7 @@ export function PageNumberingDialog({
                 value={customRange}
                 onChange={e => setCustomRange(e.target.value)}
                 placeholder={t('pro.page_numbering.custom_range_placeholder') as string}
-                className="w-full px-3 py-2 glass-light border border-gray-600/50 rounded-lg focus:border-primary-500 transition-smooth"
+                className="w-full px-3 py-2 glass-light border border-accent-700/20 rounded-lg focus:border-primary-500 transition-smooth"
               />
               {parsedRange && !parsedRange.ok && (
                 <div className="text-xs text-red-400 mt-1">{t('right.extract.error', { message: parsedRange.message })}</div>
@@ -347,16 +348,16 @@ export function PageNumberingDialog({
         </div>
 
         {/* Preview */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-2 uppercase tracking-wide">{t('pro.page_numbering.preview')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-2 uppercase tracking-wide">{t('pro.page_numbering.preview')}</h3>
           <div className="flex justify-center">
-            <canvas ref={canvasRef} width={300} height={424} className="rounded-lg border border-gray-600/50" />
+            <canvas ref={canvasRef} width={300} height={424} className="rounded-lg border border-accent-700/20" />
           </div>
         </div>
 
         {/* Actions */}
         <div className="flex justify-center gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
             {t('overlay.close')}
           </button>
           <button
@@ -366,7 +367,7 @@ export function PageNumberingDialog({
             onClick={handleRun}
           >
             <span className="flex items-center gap-2">
-              <span>#️⃣</span>
+              <Hash size={20} strokeWidth={1.5} />
               {t('pro.page_numbering.run')}
             </span>
           </button>

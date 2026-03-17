@@ -1,3 +1,4 @@
+import { Camera } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useExport } from '../state/export'
@@ -183,15 +184,15 @@ export function ImageExportDialog({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('pro.image_export.dialog_title') as string}>
-      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(580px,95%)] max-h-[90vh] overflow-y-auto text-slate-200 shadow-2xl animate-scale-in">
+      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(580px,95%)] max-h-[90vh] overflow-y-auto text-[#E8E0D4] shadow-2xl animate-scale-in">
         <div className="flex items-center gap-3 mb-5">
-          <span className="text-4xl">📷</span>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-pink-500 bg-clip-text text-transparent">{t('pro.image_export.dialog_title')}</h2>
+          <Camera size={32} strokeWidth={1.5} />
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-accent-600 bg-clip-text text-transparent">{t('pro.image_export.dialog_title')}</h2>
         </div>
 
         {/* Format */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.image_export.format')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-3 uppercase tracking-wide">{t('pro.image_export.format')}</h3>
           <div className="flex gap-3">
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <input type="radio" name="img-format" checked={format === 'png'} onChange={() => setFormat('png')} className="accent-primary-500" />
@@ -206,13 +207,13 @@ export function ImageExportDialog({
           {format === 'jpeg' && (
             <div className="mt-4">
               <div className="flex justify-between items-center mb-2">
-                <label className="text-sm text-slate-300 font-medium">{t('pro.image_export.quality', { value: jpegQuality })}</label>
+                <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.image_export.quality', { value: jpegQuality })}</label>
                 <span className="text-lg font-bold text-primary-400">{jpegQuality}</span>
               </div>
               <input
                 type="range" min={10} max={100} value={jpegQuality}
                 onChange={e => setJpegQuality(parseInt(e.target.value))}
-                className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+                className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-primary-600"
                 style={{ background: sliderBg(jpegQuality, 10, 100) }}
               />
             </div>
@@ -220,20 +221,20 @@ export function ImageExportDialog({
         </div>
 
         {/* Resolution */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.image_export.resolution')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-3 uppercase tracking-wide">{t('pro.image_export.resolution')}</h3>
           <div className="grid grid-cols-2 gap-2 mb-3">
             {DPI_PRESETS.map(d => (
               <button
                 key={d}
-                className={`px-3 py-2 rounded-lg text-xs font-medium transition-smooth ${!isCustomDpi && dpi === d ? 'btn-gradient text-white' : 'glass-light hover:bg-gray-700/60 border border-gray-600/50'}`}
+                className={`px-3 py-2 rounded-lg text-xs font-medium transition-smooth ${!isCustomDpi && dpi === d ? 'btn-gradient text-white' : 'glass-light hover:bg-primary-600/60 border border-accent-700/20'}`}
                 onClick={() => { setDpi(d); setIsCustomDpi(false) }}
               >
                 {t(`pro.image_export.resolution_${d === 72 ? 'screen' : d === 150 ? 'standard' : 'print'}`)}
               </button>
             ))}
             <button
-              className={`px-3 py-2 rounded-lg text-xs font-medium transition-smooth ${isCustomDpi ? 'btn-gradient text-white' : 'glass-light hover:bg-gray-700/60 border border-gray-600/50'}`}
+              className={`px-3 py-2 rounded-lg text-xs font-medium transition-smooth ${isCustomDpi ? 'btn-gradient text-white' : 'glass-light hover:bg-primary-600/60 border border-accent-700/20'}`}
               onClick={() => setIsCustomDpi(true)}
             >
               {t('pro.image_export.resolution_custom')}
@@ -241,27 +242,27 @@ export function ImageExportDialog({
           </div>
           {isCustomDpi && (
             <div className="flex items-center gap-3">
-              <label className="text-sm text-slate-300 font-medium">DPI:</label>
+              <label className="text-sm text-[#E8E0D4]/80 font-medium">DPI:</label>
               <input
                 type="number"
                 min={36}
                 max={600}
                 value={customDpi}
                 onChange={e => setCustomDpi(Math.max(36, Math.min(600, parseInt(e.target.value) || 36)))}
-                className="w-24 px-3 py-1.5 glass-light border border-gray-600/50 rounded-lg focus:border-primary-500 transition-smooth text-center"
+                className="w-24 px-3 py-1.5 glass-light border border-accent-700/20 rounded-lg focus:border-primary-500 transition-smooth text-center"
               />
             </div>
           )}
           {estimatedSize && (
-            <div className="text-xs text-slate-400 mt-2">
+            <div className="text-xs text-[#E8E0D4]/60 mt-2">
               {t('pro.image_export.estimated_size', { width: estimatedSize.width, height: estimatedSize.height })}
             </div>
           )}
         </div>
 
         {/* Scope */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <label className="text-sm font-semibold text-slate-300 block mb-3 uppercase tracking-wide">{t('pro.image_export.scope')}</label>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <label className="text-sm font-semibold text-[#E8E0D4]/80 block mb-3 uppercase tracking-wide">{t('pro.image_export.scope')}</label>
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <input type="radio" name="img-scope" checked={scope === 'all'} onChange={() => setScope('all')} className="accent-primary-500" />
@@ -283,7 +284,7 @@ export function ImageExportDialog({
                 value={customRange}
                 onChange={e => setCustomRange(e.target.value)}
                 placeholder={t('pro.page_numbering.custom_range_placeholder') as string}
-                className="w-full px-3 py-2 glass-light border border-gray-600/50 rounded-lg focus:border-primary-500 transition-smooth"
+                className="w-full px-3 py-2 glass-light border border-accent-700/20 rounded-lg focus:border-primary-500 transition-smooth"
               />
               {parsedRange && !parsedRange.ok && (
                 <div className="text-xs text-red-400 mt-1">{t('right.extract.error', { message: parsedRange.message })}</div>
@@ -296,7 +297,7 @@ export function ImageExportDialog({
         </div>
 
         {/* Info */}
-        <div className="text-xs text-slate-400 mb-4 text-center">
+        <div className="text-xs text-[#E8E0D4]/60 mb-4 text-center">
           {getTargetCount() > 1
             ? t('pro.image_export.zip_hint', { count: getTargetCount() })
             : t('pro.image_export.single_hint')}
@@ -304,7 +305,7 @@ export function ImageExportDialog({
 
         {/* Actions */}
         <div className="flex justify-center gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
             {t('overlay.close')}
           </button>
           <button
@@ -314,7 +315,7 @@ export function ImageExportDialog({
             onClick={handleRun}
           >
             <span className="flex items-center gap-2">
-              <span>📷</span>
+              <Camera size={20} strokeWidth={1.5} />
               {t('pro.image_export.run')}
             </span>
           </button>

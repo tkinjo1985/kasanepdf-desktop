@@ -1,17 +1,18 @@
-import { useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Camera, Droplet, Hash, KeyRound, Lock, Palette, Shield } from 'lucide-react'
 import { Footer } from './Footer'
 
-const PRO_FEATURES = [
-  { key: 'flatten', icon: '🎨' },
-  { key: 'sanitize_embeds', icon: '🛡️' },
-  { key: 'strip_js', icon: '🔒' },
-  { key: 'watermark', icon: '💧' },
-  { key: 'password_protect', icon: '🔐' },
-  { key: 'page_numbering', icon: '#️⃣' },
-  { key: 'image_export', icon: '📷' },
-] as const
+const PRO_FEATURES: readonly { key: string; icon: ReactNode }[] = [
+  { key: 'flatten', icon: <Palette size={24} /> },
+  { key: 'sanitize_embeds', icon: <Shield size={24} /> },
+  { key: 'strip_js', icon: <Lock size={24} /> },
+  { key: 'watermark', icon: <Droplet size={24} /> },
+  { key: 'password_protect', icon: <KeyRound size={24} /> },
+  { key: 'page_numbering', icon: <Hash size={24} /> },
+  { key: 'image_export', icon: <Camera size={24} /> },
+]
 
 export function AboutPage() {
   const { t, i18n } = useTranslation('common')
@@ -23,7 +24,7 @@ export function AboutPage() {
     if (isJa) {
       return (
         <>
-          <p className="text-xs text-slate-400">最終更新日: 2026年3月17日</p>
+          <p className="text-xs text-[#E8E0D4]/60">最終更新日: 2026年3月17日</p>
 
           <h3 className="font-medium mt-4 mb-2">kasanepdf について</h3>
           <p>kasanepdfは、ブラウザ上で動作するPDF編集ツールです。すべての処理がユーザーのデバイス内で完結し、ファイルのアップロードは一切行いません。PDF.js（pdfjs-dist）によるPDFの表示・レンダリングと、pdf-libによるPDFの編集・生成を組み合わせて、高速かつ安全なPDF処理を実現しています。PWAとしてインストールすることで、オフラインでもご利用いただけます。</p>
@@ -46,7 +47,7 @@ export function AboutPage() {
     } else {
       return (
         <>
-          <p className="text-xs text-slate-400">Last updated: March 17, 2026</p>
+          <p className="text-xs text-[#E8E0D4]/60">Last updated: March 17, 2026</p>
 
           <h3 className="font-medium mt-4 mb-2">About kasanepdf</h3>
           <p>kasanepdf is a PDF editing tool that runs entirely in your browser. All processing is done within your device, and no files are ever uploaded. It combines PDF.js (pdfjs-dist) for PDF rendering with pdf-lib for PDF editing and generation, delivering fast and secure PDF processing. Install it as a PWA for offline use.</p>
@@ -74,11 +75,11 @@ export function AboutPage() {
       {PRO_FEATURES.map(f => (
         <div
           key={f.key}
-          className="bg-gray-900/40 border border-gray-700/50 rounded-xl p-4 text-center"
+          className="bg-[#1A1A2E]/40 border border-accent-700/20 rounded-xl p-4 text-center"
         >
-          <span className="text-2xl block mb-2">{f.icon}</span>
+          <span className="block mb-2 flex justify-center">{f.icon}</span>
           <div className="font-semibold text-slate-100 text-sm mb-1">{t(`pro.feature.${f.key}`)}</div>
-          <div className="text-xs text-slate-400 leading-relaxed">{t(`pro.feature.${f.key}_desc`)}</div>
+          <div className="text-xs text-[#E8E0D4]/60 leading-relaxed">{t(`pro.feature.${f.key}_desc`)}</div>
         </div>
       ))}
     </div>
@@ -101,7 +102,7 @@ export function AboutPage() {
             <li><strong>pdf-lib:</strong> MIT License</li>
             <li><strong>React / TypeScript / Tailwind CSS</strong></li>
           </ul>
-          <pre className="text-xs whitespace-pre-wrap bg-gray-900/60 p-3 rounded border border-gray-700 mt-2">
+          <pre className="text-xs whitespace-pre-wrap bg-[#1A1A2E]/60 p-3 rounded border border-accent-700/20 mt-2">
 {`PDF.js
 Copyright 2012 Mozilla Foundation
 Licensed under the Apache License, Version 2.0`}
@@ -138,7 +139,7 @@ Licensed under the Apache License, Version 2.0`}
             <li><strong>pdf-lib:</strong> MIT License</li>
             <li><strong>React / TypeScript / Tailwind CSS</strong></li>
           </ul>
-          <pre className="text-xs whitespace-pre-wrap bg-gray-900/60 p-3 rounded border border-gray-700 mt-2">
+          <pre className="text-xs whitespace-pre-wrap bg-[#1A1A2E]/60 p-3 rounded border border-accent-700/20 mt-2">
 {`PDF.js
 Copyright 2012 Mozilla Foundation
 Licensed under the Apache License, Version 2.0`}
@@ -163,11 +164,11 @@ Licensed under the Apache License, Version 2.0`}
   }, [isJa, email, handle])
 
   return (
-    <div className="min-h-screen bg-gray-900 text-slate-200 flex flex-col">
+    <div className="min-h-screen bg-[#1A1A2E] text-[#E8E0D4] flex flex-col">
       <div className="flex-1 p-4 overflow-auto pb-14">
         <div className="max-w-4xl mx-auto">
           <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
-          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <div className="bg-primary-700 border border-accent-700/20 rounded-lg p-6">
             <h1 className="text-xl font-semibold mb-4">{isJa ? 'このアプリについて' : 'About'}</h1>
             <div className="prose prose-invert max-w-none">
               {content}

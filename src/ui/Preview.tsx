@@ -2,26 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { useTranslation } from 'react-i18next'
 import { useFileLoader } from '../hooks/useFileLoader'
-
-const features = [
-  { key: 'rotate',   icon: '🔄', labelKey: 'empty.feature.rotate',   descKey: 'empty.feature.rotate_desc' },
-  { key: 'delete',   icon: '🗑️', labelKey: 'empty.feature.delete',   descKey: 'empty.feature.delete_desc' },
-  { key: 'metadata', icon: '📝', labelKey: 'empty.feature.metadata', descKey: 'empty.feature.metadata_desc' },
-  { key: 'merge',    icon: '🔗', labelKey: 'empty.feature.merge',    descKey: 'empty.feature.merge_desc' },
-  { key: 'export',   icon: '💾', labelKey: 'empty.feature.export',   descKey: 'empty.feature.export_desc' },
-  { key: 'extract',  icon: '📑', labelKey: 'empty.feature.extract',  descKey: 'empty.feature.extract_desc' },
-  { key: 'compress', icon: '📦', labelKey: 'empty.feature.compress', descKey: 'empty.feature.compress_desc' },
-] as const
-
-const proFeatures = [
-  { key: 'flatten',          icon: '🎨', labelKey: 'pro.feature.flatten',          descKey: 'pro.feature.flatten_desc' },
-  { key: 'sanitize_embeds',  icon: '🛡️', labelKey: 'pro.feature.sanitize_embeds',  descKey: 'pro.feature.sanitize_embeds_desc' },
-  { key: 'strip_js',         icon: '🔒', labelKey: 'pro.feature.strip_js',         descKey: 'pro.feature.strip_js_desc' },
-  { key: 'watermark',        icon: '💧', labelKey: 'pro.feature.watermark',        descKey: 'pro.feature.watermark_desc' },
-  { key: 'password_protect', icon: '🔐', labelKey: 'pro.feature.password_protect', descKey: 'pro.feature.password_protect_desc' },
-  { key: 'page_numbering',   icon: '#️⃣', labelKey: 'pro.feature.page_numbering',  descKey: 'pro.feature.page_numbering_desc' },
-  { key: 'image_export',     icon: '📷', labelKey: 'pro.feature.image_export',     descKey: 'pro.feature.image_export_desc' },
-] as const
+import { FileText, Lock, ChevronLeft, ChevronRight, Maximize, Plus, Minus, RotateCw, Trash2, FileEdit, Link as LinkIcon, Save, Scissors, Package, Palette, Shield, Droplet, KeyRound, Hash, Camera, Sparkles } from 'lucide-react'
 
 export function Preview() {
   const { t } = useTranslation('common')
@@ -219,10 +200,10 @@ export function Preview() {
           </div>
         ) : (
           <div
-            className={`w-full max-w-3xl text-center space-y-3 p-3 sm:p-4 border-2 border-dashed rounded-2xl transition-smooth animate-scale-in ${
+            className={`w-full max-w-4xl text-center space-y-3 p-3 sm:p-4 border-2 border-dashed rounded-2xl transition-smooth animate-scale-in ${
               isDragging
-                ? 'border-blue-400 bg-blue-500/10'
-                : 'border-gray-600/50 hover:border-gray-500/70'
+                ? 'border-accent-400 bg-accent-500/10'
+                : 'border-accent-700/30 hover:border-gray-500/70'
             }`}
             onDragOver={handleDragOver}
             onDragEnter={handleDragEnter}
@@ -231,78 +212,98 @@ export function Preview() {
           >
             <input ref={inputRef} type="file" multiple accept="application/pdf" className="hidden" onChange={async e => { await loadFiles(e.target.files); if (inputRef.current) inputRef.current.value = '' }} />
             <div className="space-y-2">
-              <div className="text-4xl animate-float">📄</div>
-              <p className="text-slate-200 text-lg font-semibold">{t('empty.headline')}</p>
-              <p className="text-slate-400 text-sm">{t('empty.drop_hint')}</p>
+              <FileText size={48} strokeWidth={1.5} className="text-[#E8E0D4]/30 mx-auto" />
+              <p className="text-[#E8E0D4] text-lg font-display font-semibold">{t('empty.headline')}</p>
+              <p className="text-[#E8E0D4]/50 text-sm">{t('empty.drop_hint')}</p>
               <button className="px-5 py-2 rounded-xl btn-gradient text-white font-medium shadow-lg hover:scale-105 transition-smooth" onClick={() => inputRef.current?.click()}>
                 {t('ui.add_file')}
               </button>
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                {t('plan.free')}
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {features.map(f => (
-                  <div key={f.key} className="glass-light rounded-xl p-2 space-y-1">
-                    <div className="text-2xl">{f.icon}</div>
-                    <div className="text-sm font-medium text-slate-200">{t(f.labelKey)}</div>
-                    <div className="text-xs text-slate-400">{t(f.descKey)}</div>
+
+            {/* FREE features */}
+            <div className="w-full space-y-2 pt-2">
+              <p className="text-[#E8E0D4]/50 text-xs font-semibold tracking-wider uppercase">{t('plan.free')}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {([
+                  { icon: RotateCw, name: 'empty.feature.rotate', desc: 'empty.feature.rotate_desc' },
+                  { icon: Trash2, name: 'empty.feature.delete', desc: 'empty.feature.delete_desc' },
+                  { icon: FileEdit, name: 'empty.feature.metadata', desc: 'empty.feature.metadata_desc' },
+                  { icon: LinkIcon, name: 'empty.feature.merge', desc: 'empty.feature.merge_desc' },
+                  { icon: Save, name: 'empty.feature.export', desc: 'empty.feature.export_desc' },
+                  { icon: Scissors, name: 'empty.feature.extract', desc: 'empty.feature.extract_desc' },
+                  { icon: Package, name: 'empty.feature.compress', desc: 'empty.feature.compress_desc' },
+                ] as const).map(({ icon: Icon, name, desc }) => (
+                  <div key={name} className="border border-accent-700/20 rounded-xl p-3 text-center space-y-1">
+                    <Icon size={20} strokeWidth={1.5} className="text-[#E8E0D4]/60 mx-auto" />
+                    <p className="text-[#E8E0D4] text-xs font-semibold">{t(name)}</p>
+                    <p className="text-[#E8E0D4]/40 text-[10px] leading-tight">{t(desc)}</p>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-semibold text-accent-400 uppercase tracking-wider flex items-center justify-center gap-1">
-                <span>✨</span> {t('plan.pro')}
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {proFeatures.map(f => (
-                  <div key={f.key} className="glass-light rounded-xl p-2 space-y-1 border border-accent-600/30">
-                    <div className="text-2xl">{f.icon}</div>
-                    <div className="text-sm font-medium text-slate-200">{t(f.labelKey)}</div>
-                    <div className="text-xs text-slate-400">{t(f.descKey)}</div>
+
+            {/* PRO features */}
+            <div className="w-full space-y-2">
+              <div className="flex items-center justify-center gap-1.5">
+                <Sparkles size={14} strokeWidth={1.5} className="text-amber-400" />
+                <p className="text-amber-400/80 text-xs font-semibold tracking-wider uppercase">{t('plan.pro')}</p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {([
+                  { icon: Palette, name: 'pro.feature.flatten', desc: 'pro.feature.flatten_desc' },
+                  { icon: Shield, name: 'pro.feature.sanitize_embeds', desc: 'pro.feature.sanitize_embeds_desc' },
+                  { icon: Lock, name: 'pro.feature.strip_js', desc: 'pro.feature.strip_js_desc' },
+                  { icon: Droplet, name: 'pro.feature.watermark', desc: 'pro.feature.watermark_desc' },
+                  { icon: KeyRound, name: 'pro.feature.password_protect', desc: 'pro.feature.password_protect_desc' },
+                  { icon: Hash, name: 'pro.feature.page_numbering', desc: 'pro.feature.page_numbering_desc' },
+                  { icon: Camera, name: 'pro.feature.image_export', desc: 'pro.feature.image_export_desc' },
+                ] as const).map(({ icon: Icon, name, desc }) => (
+                  <div key={name} className="border border-accent-700/20 rounded-xl p-3 text-center space-y-1">
+                    <Icon size={20} strokeWidth={1.5} className="text-amber-400/60 mx-auto" />
+                    <p className="text-[#E8E0D4] text-xs font-semibold">{t(name)}</p>
+                    <p className="text-[#E8E0D4]/40 text-[10px] leading-tight">{t(desc)}</p>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
-              <span>🔒</span>
+
+            <div className="flex items-center justify-center gap-2 text-sm text-[#E8E0D4]/40">
+              <Lock size={14} strokeWidth={1.5} />
               <span>{t('empty.privacy_badge')}</span>
             </div>
           </div>
         )}
       </div>
       {pages.length > 0 && <div className="absolute bottom-6 right-6 z-10 flex flex-col items-center gap-3">
-        <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">
+        <div className="flex items-center gap-4 text-[#E8E0D4] glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-accent-700/20">
           <button
-            className={`p-2 rounded-full transition-smooth ${curIndex>0 ? 'hover:bg-gray-700 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
+            className={`p-2 rounded-full transition-smooth ${curIndex>0 ? 'hover:bg-primary-600 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
             aria-label={t('preview.prev_page') as string}
             disabled={curIndex===0}
             onClick={()=>{ if (curIndex>0) selectOnly(ids[curIndex-1]) }}
           >
-            <span className="text-xl">⟨</span>
+            <ChevronLeft size={20} strokeWidth={1.5} />
           </button>
           <span className="text-sm font-medium select-none min-w-[60px] text-center">{curIndex+1} / {pages.length}</span>
           <button
-            className={`p-2 rounded-full transition-smooth ${curIndex<pages.length-1 ? 'hover:bg-gray-700 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
+            className={`p-2 rounded-full transition-smooth ${curIndex<pages.length-1 ? 'hover:bg-primary-600 hover:scale-110' : 'opacity-50 cursor-not-allowed'}`}
             aria-label={t('preview.next_page') as string}
             disabled={curIndex>=pages.length-1}
             onClick={()=>{ if (curIndex<pages.length-1) selectOnly(ids[curIndex+1]) }}
           >
-            <span className="text-xl">⟩</span>
+            <ChevronRight size={20} strokeWidth={1.5} />
           </button>
         </div>
-        <div className="flex items-center gap-4 text-slate-200 glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-gray-600/50">
-          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_fit') as string} onClick={handleResetZoom}>
-            <span className="text-lg font-bold">⤢</span>
+        <div className="flex items-center gap-4 text-[#E8E0D4] glass px-4 py-2 rounded-full shadow-xl backdrop-blur-xl border border-accent-700/20">
+          <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_fit') as string} onClick={handleResetZoom}>
+            <Maximize size={18} strokeWidth={1.5} />
           </button>
-          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={handleZoomIn}>
-            <span className="text-xl font-bold">＋</span>
+          <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_in') as string} onClick={handleZoomIn}>
+            <Plus size={20} strokeWidth={1.5} />
           </button>
           <span className="text-sm font-medium w-16 text-center select-none">{Math.round(zoom * 100)}%</span>
-          <button className="p-2 rounded-full hover:bg-gray-700 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={handleZoomOut}>
-            <span className="text-xl font-bold">−</span>
+          <button className="p-2 rounded-full hover:bg-primary-600 hover:scale-110 transition-smooth" aria-label={t('preview.zoom_out') as string} onClick={handleZoomOut}>
+            <Minus size={20} strokeWidth={1.5} />
           </button>
         </div>
       </div>}

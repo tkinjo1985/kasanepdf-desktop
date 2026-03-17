@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Scissors } from 'lucide-react'
 import { useStore } from '../../state/store'
 import { useTranslation } from 'react-i18next'
 import { parseRanges } from '../../utils/rangeParser'
@@ -35,14 +36,14 @@ export function ExtractSection({ clean, meta }: Props) {
   return (
     <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.5s' }}>
       <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
-        <span>✂️</span>
+        <Scissors size={20} strokeWidth={1.5} />
         {t('right.extract.title')}
       </h3>
-      <label className="block text-sm text-slate-300 mb-2 font-medium" htmlFor="extract-input">{t('right.extract.label')}</label>
-      <input id="extract-input" value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
+      <label className="block text-sm text-[#E8E0D4]/80 mb-2 font-medium" htmlFor="extract-input">{t('right.extract.label')}</label>
+      <input id="extract-input" value={ranges} onChange={e => setRanges(e.target.value)} className="w-full px-3 py-2 rounded-lg glass-light border border-accent-700/20 focus:border-primary-500 transition-smooth" placeholder={t('right.extract.placeholder', { pages: pages.length }) as string} aria-describedby="extract-help" />
       <div id="extract-help" className="mt-1 text-xs" aria-live="polite">
         {parsed == null ? null : parsed.ok ? (
-          <span className="text-slate-300">{t('right.extract.target', { count: parsed.pages.length, norm: parsed.norm || '—' })}</span>
+          <span className="text-[#E8E0D4]/80">{t('right.extract.target', { count: parsed.pages.length, norm: parsed.norm || '—' })}</span>
         ) : (
           <span className="text-red-300">{t('right.extract.error', { message: (parsed as any).message })}</span>
         )}

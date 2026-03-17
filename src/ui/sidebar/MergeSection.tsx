@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link as LinkIcon } from 'lucide-react'
 import { useStore } from '../../state/store'
 import { useTranslation } from 'react-i18next'
 import { prepareSaveHandle } from '../../utils/saveFile'
@@ -46,11 +47,11 @@ export function MergeSection({ clean, meta, baseBytesAll }: Props) {
   return (
     <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.3s' }}>
       <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
-        <span>🔗</span>
+        <LinkIcon size={20} strokeWidth={1.5} />
         {t('right.merge.title')}
       </h3>
-      <div className="text-xs text-slate-300 mb-2 font-medium">{t('right.merge.loaded', { count: fileOrder.length })}</div>
-      <ul className="max-h-24 overflow-auto text-xs text-slate-400 mb-3 list-disc pl-5 space-y-1">
+      <div className="text-xs text-[#E8E0D4]/80 mb-2 font-medium">{t('right.merge.loaded', { count: fileOrder.length })}</div>
+      <ul className="max-h-24 overflow-auto text-xs text-[#E8E0D4]/60 mb-3 list-disc pl-5 space-y-1">
         {fileOrder.map(f => (
           <li key={f.id}>{f.name}{t('right.merge.file_pages', { count: f.count })}</li>
         ))}

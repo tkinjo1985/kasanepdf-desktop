@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Package } from 'lucide-react'
 import { useStore } from '../../state/store'
 import { useTranslation } from 'react-i18next'
 import { prepareSaveHandle } from '../../utils/saveFile'
@@ -51,23 +52,23 @@ export function LightweightSection({ clean, meta, baseBytesAll }: Props) {
   return (
     <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.6s' }}>
       <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
-        <span>🗜️</span>
+        <Package size={20} strokeWidth={1.5} />
         {t('right.lw.title')}
       </h3>
       <div className="flex flex-wrap gap-2 mb-3 text-xs">
         <button className="px-3 py-1.5 rounded-lg glass-light hover:bg-primary-600/30 hover:scale-105 transition-smooth font-medium" onClick={()=>{ applyPreset('quality') }}>{t('right.lw.preset.quality')}</button>
         <button className="px-3 py-1.5 rounded-lg glass-light hover:bg-primary-600/30 hover:scale-105 transition-smooth font-medium" onClick={()=>{ applyPreset('size') }}>{t('right.lw.preset.size')}</button>
       </div>
-      <div className="text-xs text-slate-400 mb-2">{t('right.lw.current', { name: displayPreset === 'quality' ? t('right.lw.preset_name.quality') : displayPreset === 'size' ? t('right.lw.preset_name.size') : t('right.lw.preset_name.custom') })}</div>
-      <div className="text-xs text-slate-300 mb-1">{t('right.lw.quality', { value: lwQuality, preset: displayPreset })}</div>
+      <div className="text-xs text-[#E8E0D4]/60 mb-2">{t('right.lw.current', { name: displayPreset === 'quality' ? t('right.lw.preset_name.quality') : displayPreset === 'size' ? t('right.lw.preset_name.size') : t('right.lw.preset_name.custom') })}</div>
+      <div className="text-xs text-[#E8E0D4]/80 mb-1">{t('right.lw.quality', { value: lwQuality, preset: displayPreset })}</div>
       <input type="range" min={10} max={100} value={lwQuality} onChange={e=>{ setLwQuality(parseInt(e.target.value)) }} className="w-full" aria-label={t('right.lw.quality_label')} />
       <div className="flex items-center gap-2 mt-2 text-sm">
         <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='hybrid'} onChange={()=>setLwMode('hybrid')} /> {t('right.lw.mode.hybrid')}</label>
         <label className="flex items-center gap-1"><input type="radio" checked={lwMode==='raster_all'} onChange={()=>setLwMode('raster_all')} /> {t('right.lw.mode.raster_all')}</label>
       </div>
-      <div className="mt-2 text-xs text-slate-300">
+      <div className="mt-2 text-xs text-[#E8E0D4]/80">
         <label htmlFor="lw-long-edge">{t('right.lw.long_edge')}</label>
-        <input id="lw-long-edge" className="ml-2 w-24 bg-gray-600 rounded px-1" type="number" min={512} max={4096} value={lwLongEdge} onChange={e=>{ setLwLongEdge(parseInt(e.target.value||'0')||2048) }} />
+        <input id="lw-long-edge" className="ml-2 w-24 bg-primary-600 rounded px-1" type="number" min={512} max={4096} value={lwLongEdge} onChange={e=>{ setLwLongEdge(parseInt(e.target.value||'0')||2048) }} />
       </div>
       <button className="mt-3 w-full px-3 py-2 btn-gradient text-white rounded-lg font-medium shadow-lg hover:scale-105 transition-smooth" onClick={async ()=>{
         if (!pages.length) return

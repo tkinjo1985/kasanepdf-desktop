@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useExport } from '../state/export'
@@ -109,22 +110,22 @@ export function ProtectDialog({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('protect.dialog_title') as string}>
-      <div ref={containerRef} className="card-modern border-2 border-primary-600/50 rounded-2xl p-6 w-[min(500px,92%)] text-slate-200 shadow-2xl animate-scale-in max-h-[90vh] overflow-y-auto">
+      <div ref={containerRef} className="card-modern border-2 border-primary-600/50 rounded-2xl p-6 w-[min(500px,92%)] text-[#E8E0D4] shadow-2xl animate-scale-in max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-            <span>🔒</span>{t('protect.dialog_title')}
+            <Lock size={24} strokeWidth={1.5} />{t('protect.dialog_title')}
           </h3>
-          <button ref={closeBtnRef} className="text-slate-400 hover:text-white text-lg" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }} aria-label={t('overlay.close') as string}>&times;</button>
+          <button ref={closeBtnRef} className="text-[#E8E0D4]/60 hover:text-white text-lg" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }} aria-label={t('overlay.close') as string}>&times;</button>
         </div>
 
         {/* User password */}
         <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-300 mb-1">{t('protect.user_password')}</label>
-          <p className="text-xs text-slate-500 mb-1">{t('protect.user_password_hint')}</p>
+          <label className="block text-sm font-medium text-[#E8E0D4]/80 mb-1">{t('protect.user_password')}</label>
+          <p className="text-xs text-[#E8E0D4]/50 mb-1">{t('protect.user_password_hint')}</p>
           <div className="flex gap-2">
             <input
               type={showUserPw ? 'text' : 'password'}
-              className="flex-1 px-3 py-2 rounded-lg bg-gray-800/80 border border-gray-600 text-slate-100 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+              className="flex-1 px-3 py-2 rounded-lg bg-primary-700/80 border border-accent-700/20 text-slate-100 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
               value={userPw}
               onChange={e => setUserPw(e.target.value)}
             />
@@ -136,12 +137,12 @@ export function ProtectDialog({
 
         {/* Owner password */}
         <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-300 mb-1">{t('protect.owner_password')}</label>
-          <p className="text-xs text-slate-500 mb-1">{t('protect.owner_password_hint')}</p>
+          <label className="block text-sm font-medium text-[#E8E0D4]/80 mb-1">{t('protect.owner_password')}</label>
+          <p className="text-xs text-[#E8E0D4]/50 mb-1">{t('protect.owner_password_hint')}</p>
           <div className="flex gap-2">
             <input
               type={showOwnerPw ? 'text' : 'password'}
-              className="flex-1 px-3 py-2 rounded-lg bg-gray-800/80 border border-gray-600 text-slate-100 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+              className="flex-1 px-3 py-2 rounded-lg bg-primary-700/80 border border-accent-700/20 text-slate-100 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
               value={ownerPw}
               onChange={e => setOwnerPw(e.target.value)}
             />
@@ -153,11 +154,11 @@ export function ProtectDialog({
 
         {/* Permissions */}
         <div className="mb-5">
-          <h4 className="text-sm font-medium text-slate-300 mb-2">{t('protect.permissions')}</h4>
+          <h4 className="text-sm font-medium text-[#E8E0D4]/80 mb-2">{t('protect.permissions')}</h4>
           <div className="grid grid-cols-2 gap-2">
             {(['print', 'copy', 'modify', 'annotate'] as const).map(key => (
-              <label key={key} className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-                <input type="checkbox" checked={perms[key]} onChange={() => togglePerm(key)} className="rounded border-gray-600 bg-gray-800/80 text-primary-500 focus:ring-primary-500" />
+              <label key={key} className="flex items-center gap-2 text-sm text-[#E8E0D4]/80 cursor-pointer">
+                <input type="checkbox" checked={perms[key]} onChange={() => togglePerm(key)} className="rounded border-accent-700/20 bg-primary-700/80 text-primary-500 focus:ring-primary-500" />
                 {t(`protect.perm_${key}`)}
               </label>
             ))}
@@ -166,7 +167,7 @@ export function ProtectDialog({
 
         {/* Actions */}
         <div className="flex justify-end gap-3">
-          <button className="px-4 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
+          <button className="px-4 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
             {t('overlay.close')}
           </button>
           <button

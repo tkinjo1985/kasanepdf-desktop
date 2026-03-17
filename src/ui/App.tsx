@@ -28,7 +28,6 @@ import { PrivacyPage } from './PrivacyPage'
 import { TokushohoPage } from './TokushohoPage'
 import { ContactPage } from './ContactPage'
 import { AboutPage } from './AboutPage'
-import { Footer } from './Footer'
 
 export function App() {
   const { t } = useTranslation('common')
@@ -62,7 +61,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={
-        <div className="flex flex-col h-screen bg-animated-gradient text-slate-200 overflow-hidden pb-14">
+        <div className="flex flex-col h-screen bg-animated-gradient text-[#E8E0D4] overflow-hidden pb-0">
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-primary-700 focus:text-white focus:px-3 focus:py-1 rounded">Skip to main content</a>
   <Header onOpenHelp={()=>setHelpOpen(true)} onOpenPrivacy={()=>setPrivacyOpen(true)} onOpenSettings={()=>setSettingsOpen(true)} />
           <main id="main" className="flex flex-1 min-h-0 overflow-hidden relative">
@@ -73,7 +72,6 @@ export function App() {
             <Preview />
             <SidebarRight />
           </main>
-          <Footer />
           <ExportOverlay />
           <LoadingOverlay />
   <ExportResultDialog />

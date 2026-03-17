@@ -12,7 +12,7 @@ export function TermsPage() {
     if (isJa) {
       return (
         <>
-          <p className="text-xs text-slate-400">最終改定日: 2026年3月17日</p>
+          <p className="text-xs text-[#E8E0D4]/60">最終改定日: 2026年3月17日</p>
           <h3 className="font-medium mt-4 mb-2">利用規約</h3>
           <p>連絡先：{contactEmail}</p>
 
@@ -126,7 +126,7 @@ export function TermsPage() {
     } else {
       return (
         <>
-          <p className="text-xs text-slate-400">Last Revised: March 17, 2026</p>
+          <p className="text-xs text-[#E8E0D4]/60">Last Revised: March 17, 2026</p>
           <h3 className="font-medium mt-4 mb-2">Terms of Use</h3>
           <p>Contact: {contactEmail}</p>
 
@@ -241,11 +241,11 @@ export function TermsPage() {
   }, [isJa])
 
   return (
-    <div className="min-h-screen h-screen bg-gray-900 text-slate-200 flex flex-col overflow-hidden">
+    <div className="min-h-screen h-screen bg-[#1A1A2E] text-[#E8E0D4] flex flex-col overflow-hidden">
       <div className="flex-1 p-4 overflow-auto pb-14">
         <div className="max-w-4xl mx-auto">
           <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
-          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <div className="bg-primary-700 border border-accent-700/20 rounded-lg p-6">
             <h1 className="text-xl font-semibold mb-4">{isJa ? '利用規約' : 'Terms of Use'}</h1>
             <div className="prose prose-invert max-w-none">
               {content}

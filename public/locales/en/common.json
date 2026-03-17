@@ -9,6 +9,10 @@
   "sidebar_left.title": "Page Thumbnails",
   "sidebar.tools": "Tools",
 
+  "tab.edit": "Edit",
+  "tab.output": "Output",
+  "tab.pro": "Pro",
+
   "right.pages.title": "Page Tools",
   "right.pages.clear_all": "Clear All",
   "right.pages.clear_all_confirm": "This will clear all loaded PDFs and pages. Are you sure?",

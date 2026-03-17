@@ -1,3 +1,4 @@
+import { Droplet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useExport } from '../state/export'
@@ -198,20 +199,20 @@ export function WatermarkDialog({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('pro.watermark.dialog_title') as string}>
-      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(620px,95%)] max-h-[90vh] overflow-y-auto text-slate-200 shadow-2xl animate-scale-in">
+      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(620px,95%)] max-h-[90vh] overflow-y-auto text-[#E8E0D4] shadow-2xl animate-scale-in">
         <div className="flex items-center gap-3 mb-5">
-          <span className="text-4xl">💧</span>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-pink-500 bg-clip-text text-transparent">{t('pro.watermark.dialog_title')}</h2>
+          <Droplet size={32} strokeWidth={1.5} />
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-accent-600 bg-clip-text text-transparent">{t('pro.watermark.dialog_title')}</h2>
         </div>
 
         {/* Presets */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-2 uppercase tracking-wide">{t('pro.watermark.presets')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-2 uppercase tracking-wide">{t('pro.watermark.presets')}</h3>
           <div className="flex flex-wrap gap-2">
             {presets.map(p => (
               <button
                 key={p.key}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth ${text === p.label ? 'btn-gradient text-white' : 'glass-light hover:bg-gray-700/60 border border-gray-600/50'}`}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth ${text === p.label ? 'btn-gradient text-white' : 'glass-light hover:bg-primary-600/60 border border-accent-700/20'}`}
                 onClick={() => setText(p.label)}
               >
                 {p.label}
@@ -221,39 +222,39 @@ export function WatermarkDialog({
         </div>
 
         {/* Settings */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.watermark.text_label')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-3 uppercase tracking-wide">{t('pro.watermark.text_label')}</h3>
 
           <input
             type="text"
             value={text}
             onChange={e => setText(e.target.value)}
             placeholder={t('pro.watermark.text_placeholder') as string}
-            className="w-full px-3 py-2 mb-4 glass-light border border-gray-600/50 rounded-lg focus:border-primary-500 transition-smooth"
+            className="w-full px-3 py-2 mb-4 glass-light border border-accent-700/20 rounded-lg focus:border-primary-500 transition-smooth"
           />
 
           {/* Font size */}
           <div className="mb-4">
             <div className="flex justify-between items-center mb-2">
-              <label className="text-sm text-slate-300 font-medium">{t('pro.watermark.font_size', { value: fontSize })}</label>
+              <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.watermark.font_size', { value: fontSize })}</label>
               <span className="text-lg font-bold text-primary-400">{fontSize}</span>
             </div>
             <input
               type="range" min={12} max={200} value={fontSize}
               onChange={e => setFontSize(parseInt(e.target.value))}
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-primary-600"
               style={{ background: sliderBg(fontSize, 200) }}
             />
           </div>
 
           {/* Color */}
           <div className="mb-4">
-            <label className="text-sm text-slate-300 font-medium block mb-2">{t('pro.watermark.color')}</label>
+            <label className="text-sm text-[#E8E0D4]/80 font-medium block mb-2">{t('pro.watermark.color')}</label>
             <div className="flex items-center gap-2">
               {COLOR_PRESETS.map(cp => (
                 <button
                   key={cp.css}
-                  className={`w-8 h-8 rounded-full border-2 transition-smooth ${rgbToHex(color) === cp.css ? 'border-white scale-110' : 'border-gray-600/50 hover:border-gray-400'}`}
+                  className={`w-8 h-8 rounded-full border-2 transition-smooth ${rgbToHex(color) === cp.css ? 'border-white scale-110' : 'border-accent-700/20 hover:border-[#E8E0D4]/60'}`}
                   style={{ backgroundColor: cp.css }}
                   onClick={() => setColor(cp.value)}
                   title={cp.label}
@@ -263,7 +264,7 @@ export function WatermarkDialog({
                 type="color"
                 value={rgbToHex(color)}
                 onChange={e => setColor(hexToRgb(e.target.value))}
-                className="w-8 h-8 rounded cursor-pointer border border-gray-600/50"
+                className="w-8 h-8 rounded cursor-pointer border border-accent-700/20"
               />
             </div>
           </div>
@@ -271,13 +272,13 @@ export function WatermarkDialog({
           {/* Opacity */}
           <div className="mb-4">
             <div className="flex justify-between items-center mb-2">
-              <label className="text-sm text-slate-300 font-medium">{t('pro.watermark.opacity', { value: opacityPct })}</label>
+              <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.watermark.opacity', { value: opacityPct })}</label>
               <span className="text-lg font-bold text-primary-400">{opacityPct}%</span>
             </div>
             <input
               type="range" min={1} max={100} value={opacity}
               onChange={e => setOpacity(parseInt(e.target.value))}
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-primary-600"
               style={{ background: sliderBg(opacity, 100) }}
             />
           </div>
@@ -285,20 +286,20 @@ export function WatermarkDialog({
           {/* Angle */}
           <div className="mb-4">
             <div className="flex justify-between items-center mb-2">
-              <label className="text-sm text-slate-300 font-medium">{t('pro.watermark.angle', { value: angle })}</label>
+              <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.watermark.angle', { value: angle })}</label>
               <span className="text-lg font-bold text-primary-400">{angle}°</span>
             </div>
             <input
               type="range" min={-90} max={90} value={angle}
               onChange={e => setAngle(parseInt(e.target.value))}
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-primary-600"
               style={{ background: sliderBg(angle + 90, 180) }}
             />
           </div>
 
           {/* Scope */}
           <div>
-            <label className="text-sm text-slate-300 font-medium block mb-2">{t('pro.watermark.scope')}</label>
+            <label className="text-sm text-[#E8E0D4]/80 font-medium block mb-2">{t('pro.watermark.scope')}</label>
             <div className="flex gap-4">
               <label className="flex items-center gap-2 text-sm cursor-pointer">
                 <input type="radio" name="wm-scope" checked={scope === 'all'} onChange={() => setScope('all')} className="accent-primary-500" />
@@ -313,16 +314,16 @@ export function WatermarkDialog({
         </div>
 
         {/* Preview */}
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-2 uppercase tracking-wide">{t('pro.watermark.preview')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-2 uppercase tracking-wide">{t('pro.watermark.preview')}</h3>
           <div className="flex justify-center">
-            <canvas ref={canvasRef} width={300} height={424} className="rounded-lg border border-gray-600/50" />
+            <canvas ref={canvasRef} width={300} height={424} className="rounded-lg border border-accent-700/20" />
           </div>
         </div>
 
         {/* Actions */}
         <div className="flex justify-center gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
             {t('overlay.close')}
           </button>
           <button
@@ -332,7 +333,7 @@ export function WatermarkDialog({
             onClick={handleRun}
           >
             <span className="flex items-center gap-2">
-              <span>💧</span>
+              <Droplet size={20} strokeWidth={1.5} />
               {fontLoading ? t('pro.watermark.loading_font') : t('pro.watermark.run')}
             </span>
           </button>

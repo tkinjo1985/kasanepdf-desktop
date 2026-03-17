@@ -12,7 +12,7 @@ export function ContactPage() {
     if (isJa) {
       return (
         <>
-          <p className="text-xs text-slate-400">最終更新日: 2026年3月17日</p>
+          <p className="text-xs text-[#E8E0D4]/60">最終更新日: 2026年3月17日</p>
           <h3 className="font-medium mt-4 mb-2">お問い合わせ</h3>
           <p>このアプリに関するご質問、ご意見、ご要望などがございましたら、以下の連絡先までお気軽にお問い合わせください。</p>
 
@@ -35,7 +35,7 @@ export function ContactPage() {
     } else {
       return (
         <>
-          <p className="text-xs text-slate-400">Last updated: March 17, 2026</p>
+          <p className="text-xs text-[#E8E0D4]/60">Last updated: March 17, 2026</p>
           <h3 className="font-medium mt-4 mb-2">Contact</h3>
           <p>If you have any questions, feedback, or requests regarding this app, please feel free to contact us using the information below.</p>
 
@@ -59,11 +59,11 @@ export function ContactPage() {
   }, [isJa])
 
   return (
-    <div className="min-h-screen bg-gray-900 text-slate-200 flex flex-col">
+    <div className="min-h-screen bg-[#1A1A2E] text-[#E8E0D4] flex flex-col">
       <div className="flex-1 p-4 overflow-auto pb-14">
         <div className="max-w-4xl mx-auto">
           <Link to="/" className="text-blue-400 hover:underline mb-4 inline-block">&larr; {isJa ? '戻る' : 'Back'}</Link>
-          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6">
+          <div className="bg-primary-700 border border-accent-700/20 rounded-lg p-6">
             <h1 className="text-xl font-semibold mb-4">{isJa ? 'お問い合わせ' : 'Contact'}</h1>
             <div className="prose prose-invert max-w-none">
               {content}

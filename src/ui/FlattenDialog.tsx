@@ -1,3 +1,4 @@
+import { Palette } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useExport } from '../state/export'
@@ -60,18 +61,18 @@ export function FlattenDialog({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center animate-fade-in" role="dialog" aria-modal="true" aria-label={t('pro.flatten.dialog_title') as string}>
-      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(580px,95%)] text-slate-200 shadow-2xl animate-scale-in">
+      <div className="card-modern border-2 border-accent-600/50 rounded-2xl p-6 w-[min(580px,95%)] text-[#E8E0D4] shadow-2xl animate-scale-in">
         <div className="flex items-center gap-3 mb-5">
-          <span className="text-4xl">🎨</span>
-          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-pink-500 bg-clip-text text-transparent">{t('pro.flatten.dialog_title')}</h2>
+          <Palette size={32} strokeWidth={1.5} />
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-accent-400 to-accent-600 bg-clip-text text-transparent">{t('pro.flatten.dialog_title')}</h2>
         </div>
         
-        <div className="glass-light p-4 rounded-xl mb-4 border border-gray-600/50">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wide">{t('pro.flatten.settings')}</h3>
+        <div className="glass-light p-4 rounded-xl mb-4 border border-accent-700/20">
+          <h3 className="text-sm font-semibold text-[#E8E0D4]/80 mb-3 uppercase tracking-wide">{t('pro.flatten.settings')}</h3>
           
           <div className="mb-4">
             <div className="flex justify-between items-center mb-2">
-              <label className="text-sm text-slate-300 font-medium">{t('pro.flatten.quality', { value: quality })}</label>
+              <label className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.flatten.quality', { value: quality })}</label>
               <span className="text-lg font-bold text-primary-400">{quality}</span>
             </div>
             <input 
@@ -80,7 +81,7 @@ export function FlattenDialog({
               max={100} 
               value={quality} 
               onChange={e=> setQuality(parseInt(e.target.value))} 
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-gray-700"
+              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-primary-600"
               style={{
                 background: `linear-gradient(to right, rgb(59, 130, 246) 0%, rgb(168, 85, 247) ${quality}%, rgb(55, 65, 81) ${quality}%, rgb(55, 65, 81) 100%)`
               }}
@@ -89,22 +90,22 @@ export function FlattenDialog({
           </div>
           
           <div className="flex items-center gap-3">
-            <label htmlFor="flat-long-edge" className="text-sm text-slate-300 font-medium">{t('pro.flatten.long_edge')}</label>
+            <label htmlFor="flat-long-edge" className="text-sm text-[#E8E0D4]/80 font-medium">{t('pro.flatten.long_edge')}</label>
             <input 
-              id="flat-long-edge" 
-              className="flex-1 px-3 py-2 glass-light border border-gray-600/50 rounded-lg text-center font-mono focus:border-primary-500 transition-smooth" 
+              id="flat-long-edge"
+              className="flex-1 px-3 py-2 glass-light border border-accent-700/20 rounded-lg text-center font-mono focus:border-primary-500 transition-smooth" 
               type="number" 
               min={512} 
               max={4096} 
               value={longEdge} 
               onChange={e=> setLongEdge(parseInt(e.target.value||'0')||2560)} 
             />
-            <span className="text-xs text-slate-400">px</span>
+            <span className="text-xs text-[#E8E0D4]/60">px</span>
           </div>
         </div>
         
         <div className="flex justify-end gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-gray-700/60 transition-smooth text-sm font-medium" onClick={handleClose}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={handleClose}>
             {t('overlay.close')}
           </button>
           <button ref={runBtnRef} className="px-5 py-2 rounded-lg btn-gradient text-white font-semibold shadow-lg hover:scale-105 transition-smooth" onClick={async ()=>{
@@ -130,7 +131,7 @@ export function FlattenDialog({
             }catch(e){ console.error(e); exp.finish() }
           }}>
             <span className="flex items-center gap-2">
-              <span>🎨</span>
+              <Palette size={20} strokeWidth={1.5} />
               {t('pro.flatten.run')}
             </span>
           </button>

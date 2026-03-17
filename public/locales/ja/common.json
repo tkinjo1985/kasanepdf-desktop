@@ -14,6 +14,10 @@
   "sidebar_left.title": "ページサムネイル",
   "sidebar.tools": "ツール",
 
+  "tab.edit": "編集",
+  "tab.output": "出力",
+  "tab.pro": "Pro",
+
   "right.pages.title": "ページ操作",
   "right.pages.clear_all": "すべてクリア",
   "right.pages.clear_all_confirm": "読み込んだPDFとページをすべてクリアします。よろしいですか？",

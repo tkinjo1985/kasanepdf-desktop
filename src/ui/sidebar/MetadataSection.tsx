@@ -2,6 +2,7 @@ import { useStore } from '../../state/store'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pdfjsLib } from '../../pdf/pdfLoader'
+import { FileEdit, BookOpen, Trash2 } from 'lucide-react'
 
 type Meta = { title: string; author: string; subject: string; keywords: string }
 type MetaSetters = {
@@ -22,29 +23,29 @@ export function MetadataSection({ meta, setTitle, setAuthor, setSubject, setKeyw
   return (
     <section className="card-modern p-4 rounded-xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
       <h3 className="font-bold mb-3 text-lg flex items-center gap-2 text-slate-100">
-        <span>📝</span>
+        <FileEdit size={20} strokeWidth={1.5} />
         {t('right.meta.title')}
       </h3>
       <div className="grid grid-cols-1 gap-3 text-sm">
         <label className="flex flex-col gap-1.5">
-          <span className="text-slate-300 font-medium">{t('right.meta.field.title')}</span>
-          <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" value={meta.title} onChange={e=>setTitle(e.target.value)} />
+          <span className="text-[#E8E0D4]/80 font-medium">{t('right.meta.field.title')}</span>
+          <input className="px-3 py-2 rounded-lg glass-light border border-accent-700/20 focus:border-primary-500 transition-smooth" value={meta.title} onChange={e=>setTitle(e.target.value)} />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-slate-300 font-medium">{t('right.meta.field.author')}</span>
-          <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" value={meta.author} onChange={e=>setAuthor(e.target.value)} />
+          <span className="text-[#E8E0D4]/80 font-medium">{t('right.meta.field.author')}</span>
+          <input className="px-3 py-2 rounded-lg glass-light border border-accent-700/20 focus:border-primary-500 transition-smooth" value={meta.author} onChange={e=>setAuthor(e.target.value)} />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-slate-300 font-medium">{t('right.meta.field.subject')}</span>
-          <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" value={meta.subject} onChange={e=>setSubject(e.target.value)} />
+          <span className="text-[#E8E0D4]/80 font-medium">{t('right.meta.field.subject')}</span>
+          <input className="px-3 py-2 rounded-lg glass-light border border-accent-700/20 focus:border-primary-500 transition-smooth" value={meta.subject} onChange={e=>setSubject(e.target.value)} />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-slate-300 font-medium">{t('right.meta.field.keywords')}</span>
-          <input className="px-3 py-2 rounded-lg glass-light border border-gray-600/50 focus:border-primary-500 transition-smooth" placeholder={t('right.meta.field.keywords_hint') as string} value={meta.keywords} onChange={e=>setKeywords(e.target.value)} />
+          <span className="text-[#E8E0D4]/80 font-medium">{t('right.meta.field.keywords')}</span>
+          <input className="px-3 py-2 rounded-lg glass-light border border-accent-700/20 focus:border-primary-500 transition-smooth" placeholder={t('right.meta.field.keywords_hint') as string} value={meta.keywords} onChange={e=>setKeywords(e.target.value)} />
         </label>
         <div className="flex items-center gap-2">
           <button
-            className={`px-3 py-2 rounded-lg font-medium transition-smooth flex-1 ${metaLoading ? 'glass-light opacity-60 cursor-wait' : 'glass-light hover:bg-gray-600/60 hover:scale-105'}`}
+            className={`px-3 py-2 rounded-lg font-medium transition-smooth flex-1 ${metaLoading ? 'glass-light opacity-60 cursor-wait' : 'glass-light hover:bg-primary-500/60 hover:scale-105'}`}
             disabled={metaLoading}
             aria-busy={metaLoading}
             onClick={async ()=>{
@@ -88,16 +89,16 @@ export function MetadataSection({ meta, setTitle, setAuthor, setSubject, setKeyw
               </span>
             ) : (
               <span className="flex items-center justify-center gap-1">
-                <span>📖</span>
+                <BookOpen size={16} strokeWidth={1.5} />
                 {t('right.meta.load_from_doc')}
               </span>
             )}
           </button>
-          <button className="px-3 py-2 rounded-lg glass-light hover:bg-gray-600/60 hover:scale-105 transition-smooth font-medium" onClick={()=>{ setTitle(''); setAuthor(''); setSubject(''); setKeywords('') }}>
-            <span>🗑️</span>
+          <button className="px-3 py-2 rounded-lg glass-light hover:bg-primary-500/60 hover:scale-105 transition-smooth font-medium" onClick={()=>{ setTitle(''); setAuthor(''); setSubject(''); setKeywords('') }}>
+            <Trash2 size={16} strokeWidth={1.5} />
           </button>
         </div>
-        <div className="text-xs text-slate-400 italic">{t('right.meta.note_apply_on_export')}</div>
+        <div className="text-xs text-[#E8E0D4]/60 italic">{t('right.meta.note_apply_on_export')}</div>
       </div>
     </section>
   )
