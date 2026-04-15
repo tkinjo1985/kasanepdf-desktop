@@ -79,6 +79,7 @@
 
   "overlay.export.title": "書き出し進捗",
   "overlay.export.message": "書き出し中",
+  "overlay.export.page_progress": "{{done}}/{{total}} ページ",
   "overlay.cancel": "キャンセル",
   "overlay.close": "閉じる",
   "overlay.result.title": "書き出し結果",

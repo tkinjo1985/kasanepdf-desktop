@@ -48,7 +48,7 @@ export function ExportOverlay() {
           <Loader size={24} strokeWidth={1.5} className="animate-spin" />
           <div>
             <h3 className="text-lg font-bold text-slate-100">{message || (t('overlay.export.message') as string)}</h3>
-            <div className="text-sm text-[#E8E0D4]/60 mt-0.5">{done}/{total} ページ</div>
+            <div className="text-sm text-[#E8E0D4]/60 mt-0.5">{t('overlay.export.page_progress', { done, total })}</div>
           </div>
         </div>
         

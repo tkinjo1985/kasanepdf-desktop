@@ -1,6 +1,7 @@
 import { Palette } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useToast } from '../state/toast'
 import { useExport } from '../state/export'
 import { useExportResult } from '../state/exportResult'
 import { prepareSaveHandle, saveBytes } from '../utils/saveFile'
@@ -32,6 +33,7 @@ export function FlattenDialog({
   onPersistSettings?: (q: number, L: number) => void
 }) {
   const { t } = useTranslation('common')
+  const toast = useToast()
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const runBtnRef = useRef<HTMLButtonElement>(null)
   const [quality, setQuality] = useState(initialQuality)
@@ -124,11 +126,10 @@ export function FlattenDialog({
                 meta,
               })
               await saveBytes(outBytes, suggested, handle)
-              exp.finish()
               showResult({ filename: suggested, outBytes: outBytes.byteLength, baseBytes: undefined, attempted: pages.length, added: pages.length })
               useTrial.getState().commitPendingTrial()
               onClose()
-            }catch(e){ console.error(e); exp.finish() }
+            }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
           }}>
             <span className="flex items-center gap-2">
               <Palette size={20} strokeWidth={1.5} />

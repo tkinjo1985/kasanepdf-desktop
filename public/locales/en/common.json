@@ -74,6 +74,7 @@
 
   "overlay.export.title": "Export Progress",
   "overlay.export.message": "Exporting",
+  "overlay.export.page_progress": "{{done}}/{{total}} pages",
   "overlay.cancel": "Cancel",
   "overlay.close": "Close",
   "overlay.result.title": "Export Summary",
