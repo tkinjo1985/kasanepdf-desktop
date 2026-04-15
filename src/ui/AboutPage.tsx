@@ -2,7 +2,6 @@ import { type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Camera, Droplet, Hash, KeyRound, Lock, Palette, Shield } from 'lucide-react'
-import { Footer } from './Footer'
 
 const PRO_FEATURES: readonly { key: string; icon: ReactNode }[] = [
   { key: 'flatten', icon: <Palette size={24} /> },
@@ -27,9 +26,9 @@ export function AboutPage() {
           <p className="text-xs text-[#E8E0D4]/60">最終更新日: 2026年3月17日</p>
 
           <h3 className="font-medium mt-4 mb-2">kasanepdf について</h3>
-          <p>kasanepdfは、ブラウザ上で動作するPDF編集ツールです。すべての処理がユーザーのデバイス内で完結し、ファイルのアップロードは一切行いません。PDF.js（pdfjs-dist）によるPDFの表示・レンダリングと、pdf-libによるPDFの編集・生成を組み合わせて、高速かつ安全なPDF処理を実現しています。PWAとしてインストールすることで、オフラインでもご利用いただけます。</p>
+          <p>kasanepdfは、デスクトップで動作するPDF編集ツールです。すべての処理がユーザーのデバイス内で完結し、ファイルのアップロードは一切行いません。PDF.js（pdfjs-dist）によるPDFの表示・レンダリングと、pdf-libによるPDFの編集・生成を組み合わせて、高速かつ安全なPDF処理を実現しています。</p>
 
-          <h4 className="font-medium mt-6 mb-2">基本機能（無料）</h4>
+          <h4 className="font-medium mt-6 mb-2">基本機能</h4>
           <ul className="list-disc pl-5 mt-1 space-y-1">
             <li><strong>PDF結合:</strong> 複数のPDFファイルを1つに結合</li>
             <li><strong>ページ抽出:</strong> 指定したページ範囲を新しいPDFとして抽出</li>
@@ -41,7 +40,7 @@ export function AboutPage() {
             <li><strong>元に戻す/やり直し:</strong> 50段階の操作履歴</li>
           </ul>
 
-          <h4 className="font-medium mt-6 mb-3">Pro機能</h4>
+          <h4 className="font-medium mt-6 mb-3">高度な機能</h4>
         </>
       )
     } else {
@@ -50,9 +49,9 @@ export function AboutPage() {
           <p className="text-xs text-[#E8E0D4]/60">Last updated: March 17, 2026</p>
 
           <h3 className="font-medium mt-4 mb-2">About kasanepdf</h3>
-          <p>kasanepdf is a PDF editing tool that runs entirely in your browser. All processing is done within your device, and no files are ever uploaded. It combines PDF.js (pdfjs-dist) for PDF rendering with pdf-lib for PDF editing and generation, delivering fast and secure PDF processing. Install it as a PWA for offline use.</p>
+          <p>kasanepdf is a desktop PDF editing tool. All processing is done within your device, and no files are ever uploaded. It combines PDF.js (pdfjs-dist) for PDF rendering with pdf-lib for PDF editing and generation, delivering fast and secure PDF processing.</p>
 
-          <h4 className="font-medium mt-6 mb-2">Basic Features (Free)</h4>
+          <h4 className="font-medium mt-6 mb-2">Features</h4>
           <ul className="list-disc pl-5 mt-1 space-y-1">
             <li><strong>Merge PDFs:</strong> Combine multiple PDF files into one</li>
             <li><strong>Extract Pages:</strong> Extract specified page ranges as a new PDF</li>
@@ -64,7 +63,7 @@ export function AboutPage() {
             <li><strong>Undo/Redo:</strong> 50-step operation history</li>
           </ul>
 
-          <h4 className="font-medium mt-6 mb-3">Pro Features</h4>
+          <h4 className="font-medium mt-6 mb-3">Advanced Features</h4>
         </>
       )
     }
@@ -89,13 +88,6 @@ export function AboutPage() {
     if (isJa) {
       return (
         <>
-          <h4 className="font-medium mt-6 mb-2">料金・トライアル</h4>
-          <ul className="list-disc pl-5 mt-1 space-y-1">
-            <li><strong>Pro機能:</strong> ¥1,980（税込）の買い切り。一度購入すれば、すべてのPro機能を無制限にご利用いただけます。</li>
-            <li><strong>無料トライアル:</strong> Googleアカウントでログインすると、各Pro機能を1日1回無料でお試しいただけます。</li>
-            <li><strong>決済:</strong> Stripeの安全な決済システムを利用しています。</li>
-          </ul>
-
           <h4 className="font-medium mt-6 mb-2">技術情報・ライセンス</h4>
           <ul className="list-disc pl-5 mt-1 space-y-1">
             <li><strong>pdfjs-dist (PDF.js):</strong> Mozilla Foundation — Apache License 2.0</li>
@@ -109,7 +101,7 @@ Licensed under the Apache License, Version 2.0`}
           </pre>
 
           <h4 className="font-medium mt-6 mb-2">対応環境</h4>
-          <p>最新版のChrome、Edge、Firefox、Safariに対応しています。</p>
+          <p>Windows 10 / 11 に対応しています。</p>
 
           <h4 className="font-medium mt-6 mb-2">開発者・お問い合わせ</h4>
           <p>このアプリは個人開発者によって作成されています。</p>
@@ -126,13 +118,6 @@ Licensed under the Apache License, Version 2.0`}
     } else {
       return (
         <>
-          <h4 className="font-medium mt-6 mb-2">Pricing & Trial</h4>
-          <ul className="list-disc pl-5 mt-1 space-y-1">
-            <li><strong>Pro Features:</strong> One-time purchase of ¥1,980 (tax included). Once purchased, you get unlimited access to all Pro features.</li>
-            <li><strong>Free Trial:</strong> Sign in with your Google account to try each Pro feature once per day for free.</li>
-            <li><strong>Payment:</strong> Powered by Stripe's secure payment system.</li>
-          </ul>
-
           <h4 className="font-medium mt-6 mb-2">Technology & Licenses</h4>
           <ul className="list-disc pl-5 mt-1 space-y-1">
             <li><strong>pdfjs-dist (PDF.js):</strong> Mozilla Foundation — Apache License 2.0</li>
@@ -146,7 +131,7 @@ Licensed under the Apache License, Version 2.0`}
           </pre>
 
           <h4 className="font-medium mt-6 mb-2">Supported Environments</h4>
-          <p>Supports the latest versions of Chrome, Edge, Firefox, and Safari.</p>
+          <p>Supports Windows 10 / 11.</p>
 
           <h4 className="font-medium mt-6 mb-2">Developer & Contact</h4>
           <p>This app is created by an individual developer.</p>
@@ -178,7 +163,6 @@ Licensed under the Apache License, Version 2.0`}
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   )
 }

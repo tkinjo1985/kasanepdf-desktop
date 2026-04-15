@@ -7,7 +7,6 @@ import { useToast } from '../state/toast'
 import { saveBlob } from '../utils/saveFile'
 import { parseRanges } from '../utils/rangeParser'
 import { exportPagesToImages, type ImageExportFormat } from '../pdf/imageExport'
-import { useTrial } from '../state/trial'
 import { zipSync } from 'fflate'
 
 type FilesMap = Record<string, { id: string; name: string; data: Uint8Array; pageCount?: number; doc?: any }>
@@ -62,7 +61,7 @@ export function ImageExportDialog({
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     ;(runBtnRef.current || closeBtnRef.current)?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); useTrial.getState().clearPendingTrial(); onClose() } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); prev?.focus() }
   }, [open, onClose])
@@ -164,7 +163,6 @@ export function ImageExportDialog({
         })
       }
 
-      useTrial.getState().commitPendingTrial()
       onClose()
     } catch (e: any) {
       if (e?.code === 'USER_CANCELLED' || e?.code === 'CANCELLED') {
@@ -305,7 +303,7 @@ export function ImageExportDialog({
 
         {/* Actions */}
         <div className="flex justify-center gap-3">
-          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={() => { useTrial.getState().clearPendingTrial(); onClose() }}>
+          <button ref={closeBtnRef} className="px-5 py-2 rounded-lg glass-light hover:bg-primary-600/60 transition-smooth text-sm font-medium" onClick={() => { onClose() }}>
             {t('overlay.close')}
           </button>
           <button

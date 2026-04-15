@@ -7,7 +7,6 @@ import { useExportResult } from '../state/exportResult'
 import { prepareSaveHandle, saveBytes } from '../utils/saveFile'
 import { sliderToJpegQ } from '../utils/quality'
 import { flattenPagesRaster } from '../pdf/pro'
-import { useTrial } from '../state/trial'
 
 type FilesMap = Record<string, { id: string; name: string; data: Uint8Array; pageCount?: number; doc?: any }>
 
@@ -40,7 +39,7 @@ export function FlattenDialog({
   const [longEdge, setLongEdge] = useState(initialLongEdge)
   const exp = useExport()
   const showResult = useExportResult(s => s.show)
-  const handleClose = () => { useTrial.getState().clearPendingTrial(); onClose() }
+  const handleClose = () => { onClose() }
 
   useEffect(() => {
     if (!open) return
@@ -127,7 +126,6 @@ export function FlattenDialog({
               })
               await saveBytes(outBytes, suggested, handle)
               showResult({ filename: suggested, outBytes: outBytes.byteLength, baseBytes: undefined, attempted: pages.length, added: pages.length })
-              useTrial.getState().commitPendingTrial()
               onClose()
             }catch(e){ console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
           }}>

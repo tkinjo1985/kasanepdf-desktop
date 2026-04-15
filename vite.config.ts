@@ -17,7 +17,6 @@ export default defineConfig({
         manualChunks: {
           'pdfjs': ['pdfjs-dist/legacy/build/pdf.mjs'],
           'pdf-lib': ['pdf-lib'],
-          'firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
         }
       }

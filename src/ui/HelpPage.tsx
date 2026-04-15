@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Footer } from './Footer'
 import { HelpContent } from './HelpContent'
 
 export function HelpPage() {
@@ -18,7 +17,6 @@ export function HelpPage() {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   )
 }

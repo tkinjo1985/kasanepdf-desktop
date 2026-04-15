@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://kasanepdf.com/sitemap.xml

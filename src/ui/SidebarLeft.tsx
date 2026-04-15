@@ -7,8 +7,6 @@ import { ThumbScheduler, calcPriority } from '../pdf/thumbScheduler'
 import { useTranslation } from 'react-i18next'
 import { useUiLayout } from '../state/uiLayout'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { useEntitlements } from '../state/entitlements'
-import { useAuth } from '../state/auth'
 import { Settings, HelpCircle } from 'lucide-react'
 
 function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; pageNumber: number; pos: number; setsize: number; focusable: boolean }) {
@@ -146,11 +144,6 @@ export function SidebarLeft() {
   const leftOpen = useUiLayout(s => s.leftOpen)
   const closeAll = useUiLayout(s => s.closeAll)
   const openOverlay = useUiLayout(s => s.openOverlay)
-  const plan = useEntitlements(s => s.entitlements.plan)
-  const user = useAuth(s => s.user)
-  const authLoading = useAuth(s => s.loading)
-  const signIn = useAuth(s => s.signIn)
-  const signOut = useAuth(s => s.signOut)
 
   const focusUid = selection[selection.length - 1] || pages[0]?.uid
   useEffect(() => {
@@ -208,33 +201,6 @@ export function SidebarLeft() {
 
       {/* Mobile-only menu section */}
       <div className="lg:hidden mt-auto pt-4 border-t border-accent-700/20 space-y-2 text-sm">
-        {!authLoading && !user && (
-          <button
-            className="w-full px-3 py-2 rounded-lg btn-gradient text-sm font-medium text-white shadow hover:shadow-lg transition-smooth"
-            onClick={() => { signIn(); closeAll() }}
-          >
-            {t('auth.login')}
-          </button>
-        )}
-        {user && (
-          <div className="flex items-center gap-2 px-2 py-1.5">
-            {user.photoURL && (
-              <img src={user.photoURL} alt="" className="w-7 h-7 rounded-full border border-accent-700/20" referrerPolicy="no-referrer" />
-            )}
-            <span className="text-xs text-[#E8E0D4]/80 truncate flex-1">{user.displayName || user.email}</span>
-            <button
-              className="px-2 py-1 rounded-lg glass-light hover:bg-primary-600/60 text-xs text-[#E8E0D4]/80 transition-smooth"
-              onClick={() => { signOut(); closeAll() }}
-            >
-              {t('auth.logout')}
-            </button>
-          </div>
-        )}
-        <div className="flex items-center justify-between px-2">
-          <span aria-live="polite" className={`px-3 py-1.5 rounded-lg font-medium text-xs transition-smooth ${plan==='pro' ? 'bg-gradient-to-r from-accent-500/30 to-accent-600/30 border border-accent-500/50 text-accent-100 shadow-lg' : 'glass-light text-[#E8E0D4]'}`}>
-            {t(plan === 'pro' ? 'plan.pro' : 'plan.free')}
-          </span>
-        </div>
         <button
           className="w-full px-3 py-2 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth text-left"
           onClick={() => { closeAll(); openOverlay('settings') }}
