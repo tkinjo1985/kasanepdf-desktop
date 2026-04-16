@@ -75,16 +75,11 @@ export function HelpContent() {
             </div>
           ))}
         </div>
-        <div className="glass-light rounded-lg p-2.5 mt-2.5 text-center text-xs text-[#E8E0D4]/60 border border-accent-700/20">
-          <Sparkles size={12} className="inline mr-1 text-accent-400" />
-          {t('help.pro_cta')}
-        </div>
       </section>
 
       {/* Footer info */}
       <div className="glass-light rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E8E0D4]/50">
         <span>{t('ui.app_title')} {t('ui.version', { version: __APP_VERSION__ })}</span>
-        <span>Chrome / Edge / Firefox / Safari</span>
         <a href={`mailto:${email}`} className="text-blue-400 hover:underline">
           {t('contact.email', { email })}
         </a>

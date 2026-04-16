@@ -22,7 +22,7 @@ export function HelpOverlay() {
   if (!open) return null
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={isJa ? 'ヘルプ' : 'Help'}>
-      <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(860px,95%)] max-h-[min(80vh,720px)] text-slate-200 shadow-lg flex flex-col">
+      <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 w-[min(1000px,95%)] max-h-[95vh] text-slate-200 shadow-lg flex flex-col">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-semibold">{t('ui.help')}</h2>
           <button ref={closeBtnRef} className="px-2 py-1 rounded bg-gray-600 hover:bg-gray-500 text-sm" onClick={closeOverlay}>{isJa ? '閉じる' : 'Close'}</button>
