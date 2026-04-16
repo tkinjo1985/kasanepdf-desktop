@@ -42,9 +42,9 @@ export async function sanitizeEmbedsBytes(bytes: Uint8Array): Promise<{ bytes: U
         const aRef: any = annots.get(i)
         const aDict = ctx.lookup(aRef, PDFDict) as PDFDict
         if (!aDict) continue
-        const subtype = aDict.get(PDFName.of('Subtype')) as any
-        const name = (subtype as any)?.name || ''
-        if (name === 'FileAttachment' || name === 'RichMedia' || name === 'Movie' || name === 'Sound' || name === 'Screen' || name === '3D') { removedAnnots++; continue }
+        const subtype = aDict.get(PDFName.of('Subtype'))
+        const removeTypes = [PDFName.of('FileAttachment'), PDFName.of('RichMedia'), PDFName.of('Movie'), PDFName.of('Sound'), PDFName.of('Screen'), PDFName.of('3D')]
+        if (removeTypes.some(t => t === subtype)) { removedAnnots++; continue }
         kept.push(aRef)
       }
       const arr = ctx.obj(kept)
@@ -66,8 +66,8 @@ export async function stripJavaScriptBytes(bytes: Uint8Array): Promise<{ bytes: 
       const A = d.get(PDFName.of('A')) as any
       if (A) {
         const act = ctx.lookup(A, PDFDict) as PDFDict
-        const s = act?.get(PDFName.of('S')) as any
-        const isJS = (s as any)?.name === 'JavaScript'
+        const s = act?.get(PDFName.of('S'))
+        const isJS = s === PDFName.of('JavaScript')
         if (isJS) d.delete(PDFName.of('A'))
         if (act?.get(PDFName.of('JS'))) act.delete(PDFName.of('JS'))
       }
