@@ -80,7 +80,7 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
                   `${t('pro.summary.removed_portfolio')}: ${res.summary.removedPortfolio}`,
                   `${t('pro.summary.removed_names_embedded')}: ${res.summary.removedNamesEmbedded}`,
                 ] })
-              } catch (e) { console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
+              } catch (e: any) { console.error(e); const isEnc = String(e?.message || '').toLowerCase().includes('encrypted'); toast.error(t(isEnc ? 'error.pdf_encrypted_unsupported_export' : 'error.export_failed') as string) } finally { exp.finish() }
             }}
           >
             <span className="flex items-center gap-2"><Shield size={16} strokeWidth={1.5} />{t('pro.feature.sanitize_embeds')}</span>
@@ -105,7 +105,7 @@ export function ProSection({ clean, meta, flatQuality, flatLongEdge, onPersistFl
                   `${t('pro.summary.removed_field_actions')}: ${res.summary.removedFieldActions}`,
                   `${t('pro.summary.cleaned_outlines')}: ${res.summary.cleanedOutlines}`,
                 ] })
-              } catch (e) { console.error(e); toast.error(t('error.export_failed') as string) } finally { exp.finish() }
+              } catch (e: any) { console.error(e); const isEnc = String(e?.message || '').toLowerCase().includes('encrypted'); toast.error(t(isEnc ? 'error.pdf_encrypted_unsupported_export' : 'error.export_failed') as string) } finally { exp.finish() }
             }}
           >
             <span className="flex items-center gap-2"><Lock size={16} strokeWidth={1.5} />{t('pro.feature.strip_js')}</span>

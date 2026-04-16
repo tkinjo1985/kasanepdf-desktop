@@ -40,6 +40,10 @@ export async function addWatermarkBytes(
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false })
 
+  if (config.fontBytes) {
+    const fontkit = (await import('@pdf-lib/fontkit')).default
+    doc.registerFontkit(fontkit)
+  }
   const font = config.fontBytes
     ? await doc.embedFont(config.fontBytes)
     : await doc.embedFont(StandardFonts.Helvetica)

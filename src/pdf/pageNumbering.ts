@@ -5,11 +5,7 @@ export type PageNumberPosition =
   | 'bottom-left' | 'bottom-center' | 'bottom-right'
 
 export type PageNumberFormat =
-  | 'number'        // "1"
-  | 'number_total'  // "1/5"
-  | 'page_number'   // "Page 1"
-  | 'page_n_of_m'   // "Page 1 of 5"
-  | 'dash_number'   // "- 1 -"
+  | 'number' | 'number_total' | 'page_number' | 'page_n_of_m' | 'dash_number'
 
 export type PageNumberingConfig = {
   position: PageNumberPosition
@@ -17,8 +13,8 @@ export type PageNumberingConfig = {
   format: PageNumberFormat
   fontSize: number
   color: { r: number; g: number; b: number }
-  margin?: number
   pageIndices?: number[]
+  margin?: number
   fontBytes?: Uint8Array
   onPage?: (done: number, total: number) => void
   shouldCancel?: () => boolean
@@ -47,44 +43,57 @@ export function computePosition(
   fontSize: number,
   margin: number,
 ): { x: number; y: number; rotateAngle: number } {
-  const isLandscape = rotation === 90 || rotation === 270
-  const vw = isLandscape ? height : width
-  const vh = isLandscape ? width : height
+  const rot = ((rotation % 360) + 360) % 360
+  const isLandscape = rot === 90 || rot === 270
+
+  const visW = isLandscape ? height : width
+  const visH = isLandscape ? width : height
 
   const [vSide, hAlign] = position.split('-') as [string, string]
 
-  let vx: number
-  if (hAlign === 'left') vx = margin
-  else if (hAlign === 'center') vx = (vw - textWidth) / 2
-  else vx = vw - margin - textWidth
+  let visLeft: number
+  if (hAlign === 'left') visLeft = margin
+  else if (hAlign === 'center') visLeft = (visW - textWidth) / 2
+  else visLeft = visW - margin - textWidth
 
-  let vy: number
-  if (vSide === 'top') vy = vh - margin - fontSize
-  else vy = margin
+  let visBottom: number
+  if (vSide === 'top') visBottom = visH - margin - fontSize
+  else visBottom = margin
 
   let x: number, y: number
-  const rot = ((rotation % 360) + 360) % 360
 
   switch (rot) {
     case 0:
-      x = vx
-      y = vy
+      if (hAlign === 'left') x = margin
+      else if (hAlign === 'center') x = (width - textWidth) / 2
+      else x = width - margin - textWidth
+      if (vSide === 'top') y = height - margin - fontSize
+      else y = margin
       break
     case 90:
-      x = vy
-      y = vw - vx - textWidth
+      if (vSide === 'top') x = margin + fontSize
+      else x = width - margin
+      if (hAlign === 'left') y = margin
+      else if (hAlign === 'center') y = (height - textWidth) / 2
+      else y = height - margin - textWidth
       break
     case 180:
-      x = vw - vx - textWidth
-      y = vh - vy - fontSize
+      if (hAlign === 'left') x = width - margin
+      else if (hAlign === 'center') x = (width + textWidth) / 2
+      else x = margin + textWidth
+      if (vSide === 'top') y = height - margin
+      else y = margin + fontSize
       break
     case 270:
-      x = vh - vy - fontSize
-      y = vx
+      if (vSide === 'top') x = width - margin - fontSize
+      else x = margin
+      if (hAlign === 'left') y = height - margin
+      else if (hAlign === 'center') y = (height + textWidth) / 2
+      else y = margin + textWidth
       break
     default:
-      x = vx
-      y = vy
+      x = margin
+      y = margin
   }
 
   return { x, y, rotateAngle: rot }
@@ -96,6 +105,10 @@ export async function addPageNumberingBytes(
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false })
 
+  if (config.fontBytes) {
+    const fontkit = (await import('@pdf-lib/fontkit')).default
+    doc.registerFontkit(fontkit)
+  }
   const font = config.fontBytes
     ? await doc.embedFont(config.fontBytes)
     : await doc.embedFont(StandardFonts.Helvetica)
@@ -103,7 +116,7 @@ export async function addPageNumberingBytes(
   const pages = doc.getPages()
   const targets = config.pageIndices ?? pages.map((_, i) => i)
   const total = targets.length
-  const margin = config.margin ?? 30
+  const margin = config.margin ?? 15
 
   for (let i = 0; i < targets.length; i++) {
     if (config.shouldCancel?.()) break

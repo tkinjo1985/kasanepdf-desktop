@@ -131,7 +131,8 @@ export async function generateLightweightPdfBytes(
       const viewport = page.getViewport({ scale, rotation: item.rotate })
       const wpx = Math.max(2, Math.round(viewport.width)) & ~1
       const hpx = Math.max(2, Math.round(viewport.height)) & ~1
-      const useOff = typeof (globalThis as any).OffscreenCanvas !== 'undefined'
+      const tauriEnv = !!(window as any).__TAURI_INTERNALS__ || !!(window as any).__TAURI__
+      const useOff = !tauriEnv && typeof (globalThis as any).OffscreenCanvas !== 'undefined'
       let blob: Blob
       if (useOff) {
         const canvas = new (globalThis as any).OffscreenCanvas(wpx, hpx)

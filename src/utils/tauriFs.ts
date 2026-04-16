@@ -9,12 +9,12 @@ export async function saveViaTauri(
   filters: { name: string; extensions: string[] }[],
 ): Promise<void> {
   const { save } = await import('@tauri-apps/plugin-dialog')
-  const { writeFile } = await import('@tauri-apps/plugin-fs')
+  const { invoke } = await import('@tauri-apps/api/core')
   const path = await save({ defaultPath: suggestedName, filters })
   if (!path) {
     const err: any = new Error('USER_CANCELLED')
     err.code = 'USER_CANCELLED'
     throw err
   }
-  await writeFile(path, bytes)
+  await invoke('save_bytes_to_path', { path, bytes: Array.from(bytes) })
 }

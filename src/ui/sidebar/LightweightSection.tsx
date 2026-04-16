@@ -96,7 +96,10 @@ export function LightweightSection({ clean, meta, baseBytesAll }: Props) {
         }catch(e: any){
           if (e?.code === 'USER_CANCELLED' || e?.message === 'USER_CANCELLED') return
           console.error(e)
-          if (String((e as any)?.message) !== 'CANCELLED') toast.error(t('error.export_failed') as string)
+          if (String((e as any)?.message) !== 'CANCELLED') {
+            const isEncrypted = String(e?.message || '').toLowerCase().includes('encrypted')
+            toast.error(t(isEncrypted ? 'error.pdf_encrypted_unsupported_export' : 'error.export_failed') as string)
+          }
           exp.finish()
         }
       }}>{t('right.lw.run')}</button>

@@ -103,6 +103,8 @@
   ,
   "error.export_failed": "Export failed",
   "error.pdf_open_failed": "Failed to open PDF: {{name}}",
+  "error.pdf_encrypted_unsupported": "\"{{name}}\" is encrypted and cannot be edited. Please remove the password protection first.",
+  "error.pdf_encrypted_unsupported_export": "Encrypted PDFs cannot be exported",
   "footer.local_only": "All processing happens in your browser. No uploads.",
   "ui.help": "Help",
   "ui.privacy": "Privacy",

@@ -45,8 +45,8 @@ export function useFileLoader() {
             throw e
           }
         }
-        const fileId = allocateFileId()
         const dataForPdfLib = new Uint8Array(buf)
+        const fileId = allocateFileId()
         let hasPageLabels = false
         try {
           const labels = await (doc as any).getPageLabels?.()

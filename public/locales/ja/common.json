@@ -108,6 +108,8 @@
   ,
   "error.export_failed": "書き出しに失敗しました",
   "error.pdf_open_failed": "PDFを開けませんでした: {{name}}",
+  "error.pdf_encrypted_unsupported": "「{{name}}」は暗号化されているため編集できません。先にパスワード保護を解除してください。",
+  "error.pdf_encrypted_unsupported_export": "暗号化されたPDFは書き出しできません",
   "footer.local_only": "すべての処理はお使いのブラウザー内で行われます。ファイルのアップロードはありません。",
   "ui.help": "ヘルプ",
   "ui.privacy": "プライバシー",
