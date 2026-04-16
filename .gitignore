@@ -6,6 +6,9 @@ dist/
 src-tauri/target/
 src-tauri/gen/schemas/
 
+# Claude Code worktrees
+.claude/worktrees/
+
 .DS_Store
 *.log
 coverage/
