@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 export function AboutPage() {
   const { t, i18n } = useTranslation('common')
   const isJa = i18n.language.startsWith('ja')
-  const email = import.meta.env.VITE_CONTACT_EMAIL || 't.kinjo@tkdeveloper.jp'
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 'contact@example.com'
   const handle = (import.meta.env.VITE_CONTACT_TW as string) || 'tkdeveloper1985'
 
   const content = useMemo(() => {

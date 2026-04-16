@@ -1,7 +1,9 @@
 {
   "name": "kasanepdf-desktop",
   "version": "0.1.0",
-  "private": true,
+  "description": "Offline desktop PDF editor for Windows — merge, rotate, extract, compress, watermark, encrypt and more",
+  "license": "MIT",
+  "author": "tkdeveloper",
   "type": "module",
   "scripts": {
     "dev": "vite",

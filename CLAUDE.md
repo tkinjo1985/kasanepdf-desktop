@@ -1,21 +1,23 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code when working with this repository.
 
 ## Project Overview
 
-kasanepdf is a browser-only PDF editor (merge, rotate, extract, compress, sanitize). All processing runs client-side — no server uploads. Built as a PWA with service worker caching.
+kasanepdf-desktop is a Windows desktop PDF editor built with Tauri 2 + Vite + React. All PDF processing runs client-side in WebView2 — no server uploads. All features are free and unlimited.
 
 ## Commands
 
 ```bash
-npm run dev          # Vite dev server (localhost:5173)
-npm run build        # Production build → dist/
-npm run preview      # Preview production build
-npm test             # Unit tests (Vitest)
-npm test -- -t <pattern>  # Run single test by name pattern
-npx playwright test  # E2E tests (Chromium, requires dev server)
-npx playwright test --ui  # E2E with interactive UI
+npm run dev                # Vite dev server (localhost:5173)
+npm run build              # Production build → dist/
+npm test                   # Unit tests (Vitest)
+npm test -- -t <pattern>   # Run single test by name pattern
+npx tsc --noEmit           # Type check
+
+# Tauri (requires MSVC vcvars64 env)
+powershell -ExecutionPolicy Bypass -File scripts/tauri-dev.ps1    # Dev with desktop window
+powershell -ExecutionPolicy Bypass -File scripts/tauri-build.ps1  # Release build (.msi)
 ```
 
 `postinstall` copies PDF.js worker and cmaps from `node_modules` into `public/pdfjs/`.
@@ -26,50 +28,53 @@ npx playwright test --ui  # E2E with interactive UI
 src/
   ui/        → React components (PascalCase filenames)
   state/     → Zustand stores (camelCase filenames)
-  pdf/       → PDF loading, export, thumbnails, pro features
-  utils/     → Helpers (license verification, IndexedDB, file save, etc.)
-  i18n.ts    → i18next setup, locale detection from URL prefix (/{ja|en}/)
-  main.tsx   → Entry: React root, i18n init, SW registration
+  pdf/       → PDF loading, export, thumbnails, advanced features
+  utils/     → Helpers (file save, IndexedDB, Tauri FS wrapper, etc.)
+  hooks/     → React hooks (useFileLoader)
+  i18n.ts    → i18next setup, locale from localStorage + navigator.language
+  main.tsx   → Entry: React root, i18n init, MemoryRouter
+
+src-tauri/
+  src/main.rs  → Windows entry point
+  src/lib.rs   → Tauri builder, plugins (dialog, log), custom command (save_bytes_to_path)
+  tauri.conf.json → App config, CSP, window settings
+  capabilities/  → Tauri permissions
 ```
 
 ### Key modules
 
-- **store.ts** — Main Zustand store: pages array, file records, selection, 50-step undo/redo with ~10MB memory cap. History uses intelligent diff vs full snapshots, groups ops within 500ms.
-- **exporter.ts** — PDF export: copies pages via pdf-lib respecting rotation, handles metadata/XMP sync, object streams for compression, batch progress + cancel support.
-- **pdfLoader.ts** — Loads PDFs via pdfjs-dist. Rejects encrypted files. Worker at `/pdfjs/pdf.worker.min.mjs`, CMap at `/pdfjs/cmaps/`.
-- **thumbScheduler.ts** — Priority queue for thumbnail rendering (proximity + selection based), cached in IndexedDB with LRU eviction (400 max).
-- **pro.ts** — Pro-only: `sanitizeEmbedsBytes` (strips attachments/annotations), `stripJavaScriptBytes` (removes JS actions, OpenAction, AA trees).
-- **entitlements.ts** (state + utils) — EdDSA license verification, stored in localStorage + IndexedDB, cross-tab broadcast.
-- **trial.ts** — 1 daily free Pro feature use, localStorage-scoped by date.
+- **store.ts** — Main Zustand store: pages array, file records, selection, 50-step undo/redo.
+- **exporter.ts** — PDF export: copies pages via pdf-lib, metadata/XMP sync, batch progress + cancel.
+- **lightweightExporter.ts** — Hybrid vector/raster export for compression. Uses OffscreenCanvas (browser) or DOM canvas (Tauri).
+- **pdfLoader.ts** — Loads PDFs via pdfjs-dist. Rejects encrypted files needing passwords.
+- **thumbScheduler.ts** — Priority queue for thumbnail rendering, cached in IndexedDB (LRU 400).
+- **pro.ts** — sanitizeEmbedsBytes, stripJavaScriptBytes, flattenPagesRaster, buildMergedBytesBasic.
+- **saveFile.ts** — Dual-mode: Tauri (native dialog + Rust write) or browser (showSaveFilePicker / anchor download).
+- **tauriFs.ts** — Thin wrapper: isTauri() detection, saveViaTauri() via invoke('save_bytes_to_path').
 
 ### Routing
 
-React Router v7 with locale-prefixed paths (`/{ja|en}/`). Footer links (privacy, terms, tokushoho, contact) have both overlay modals and standalone page versions.
+MemoryRouter (no URL-based routing). Language switcher uses localStorage + i18n.changeLanguage().
 
-### Paywall flow
+### File saving in Tauri
 
-`guard()` in `utils/paywall.ts` checks entitlements → trial availability → opens paywall overlay. Pro features: flatten, sanitize_embeds, strip_js.
+File writes use a custom Rust command (`save_bytes_to_path`) instead of `@tauri-apps/plugin-fs` to avoid scope restrictions. The dialog plugin handles native save/open dialogs.
 
 ## Coding Conventions
 
 - TypeScript ES2022, React 18, 2-space indent
 - PascalCase for components, camelCase for utils/state files
-- TailwindCSS for styling; shared styles in `src/index.css` (glass morphism, gradient buttons)
+- TailwindCSS for styling; shared styles in `src/index.css`
 - Relative imports within `src/`; respect module boundaries (ui/, state/, pdf/, utils/)
-- CSP in `index.html` is strict — no external scripts beyond Google Analytics
-- Browser-only app — do not introduce server dependencies
 - PDF.js assets must stay at `public/pdfjs/`; worker path must not change
+- Desktop-only app — no server dependencies
+- All features are free — no paywall, auth, or trial logic
 
 ## Testing
 
-- **Unit**: Vitest, files in `tests/*.test.ts`. Focus on utils, pdf logic, store selectors.
-- **E2E**: Playwright (Chromium only), files in `e2e/*.spec.ts`. Includes @axe-core accessibility tests.
-
-## Deployment
-
-Firebase Hosting (site: `kasanepdf-20260227`). SPA rewrites all paths to `index.html`. Config in `firebase.json`.
+- **Unit**: Vitest, files in `tests/*.test.ts`.
+- **E2E**: Playwright (Chromium only), files in `e2e/*.spec.ts`. Tauri E2E planned for later phase.
 
 ## Environment Variables
 
-- `VITE_LICENSE_AUD` — License audience validation (default: `kasanepdf`)
-- `VITE_ENABLE_ANALYTICS` / `VITE_GA_ID` / `VITE_GA_DEBUG` — Google Analytics (disabled by default)
+- `VITE_CONTACT_EMAIL` — Contact email shown in Help/About (default: placeholder)

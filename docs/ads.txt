@@ -1,6 +1,0 @@
-ads.txt 運用メモ
-
-- 実ファイル: `public/ads.txt`
-- 現在の内容:
-  google.com, pub-5273892211018907, DIRECT, f08c47fec0942fa0
-- 変更する場合は `public/ads.txt` を更新し、同内容をここにも記録する

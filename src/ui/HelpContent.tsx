@@ -32,7 +32,7 @@ const PRO_FEATURES: readonly { key: string; icon: ReactNode }[] = [
 
 export function HelpContent() {
   const { t } = useTranslation('common')
-  const email = import.meta.env.VITE_CONTACT_EMAIL || 't.kinjo@tkdeveloper.jp'
+  const email = import.meta.env.VITE_CONTACT_EMAIL || 'contact@example.com'
 
   return (
     <div className="space-y-5">
