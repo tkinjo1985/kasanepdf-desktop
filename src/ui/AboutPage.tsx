@@ -6,7 +6,7 @@ export function AboutPage() {
   const { t, i18n } = useTranslation('common')
   const isJa = i18n.language.startsWith('ja')
   const email = import.meta.env.VITE_CONTACT_EMAIL || 't.kinjo@tkdeveloper.jp'
-  const handle = (import.meta.env.VITE_CONTACT_TW as string) || 'tkinjo1'
+  const handle = (import.meta.env.VITE_CONTACT_TW as string) || 'tkdeveloper1985'
 
   const content = useMemo(() => {
     if (isJa) {
@@ -39,7 +39,7 @@ Licensed under the Apache License, Version 2.0`}
               メール: <a className="text-blue-400 hover:underline" href={`mailto:${email}`}>{email}</a>
             </li>
             <li>
-              Twitter: <a className="text-blue-400 hover:underline" href={`https://twitter.com/${handle}`} target="_blank" rel="noreferrer noopener">@{handle}</a>
+              X: <a className="text-blue-400 hover:underline" href={`https://x.com/${handle}`} target="_blank" rel="noreferrer noopener">@{handle}</a>
             </li>
           </ul>
         </>
@@ -74,7 +74,7 @@ Licensed under the Apache License, Version 2.0`}
               Email: <a className="text-blue-400 hover:underline" href={`mailto:${email}`}>{email}</a>
             </li>
             <li>
-              Twitter: <a className="text-blue-400 hover:underline" href={`https://twitter.com/${handle}`} target="_blank" rel="noreferrer noopener">@{handle}</a>
+              X: <a className="text-blue-400 hover:underline" href={`https://x.com/${handle}`} target="_blank" rel="noreferrer noopener">@{handle}</a>
             </li>
           </ul>
         </>
