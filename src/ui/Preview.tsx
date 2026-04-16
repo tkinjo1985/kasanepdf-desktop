@@ -244,11 +244,11 @@ export function Preview() {
               </div>
             </div>
 
-            {/* PRO features */}
+            {/* Advanced features */}
             <div className="w-full space-y-2">
               <div className="flex items-center justify-center gap-1.5">
-                <Sparkles size={14} strokeWidth={1.5} className="text-amber-400" />
-                <p className="text-amber-400/80 text-xs font-semibold tracking-wider uppercase">{t('plan.pro')}</p>
+                <Sparkles size={14} strokeWidth={1.5} className="text-[#E8E0D4]/50" />
+                <p className="text-[#E8E0D4]/50 text-xs font-semibold tracking-wider uppercase">{t('plan.pro')}</p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 {([
@@ -261,7 +261,7 @@ export function Preview() {
                   { icon: Camera, name: 'pro.feature.image_export', desc: 'pro.feature.image_export_desc' },
                 ] as const).map(({ icon: Icon, name, desc }) => (
                   <div key={name} className="border border-accent-700/20 rounded-xl p-3 text-center space-y-1">
-                    <Icon size={20} strokeWidth={1.5} className="text-amber-400/60 mx-auto" />
+                    <Icon size={20} strokeWidth={1.5} className="text-[#E8E0D4]/50 mx-auto" />
                     <p className="text-[#E8E0D4] text-xs font-semibold">{t(name)}</p>
                     <p className="text-[#E8E0D4]/40 text-[10px] leading-tight">{t(desc)}</p>
                   </div>

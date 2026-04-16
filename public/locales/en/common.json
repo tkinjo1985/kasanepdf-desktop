@@ -11,7 +11,7 @@
 
   "tab.edit": "Edit",
   "tab.output": "Output",
-  "tab.pro": "Pro",
+  "tab.pro": "Advanced",
 
   "right.pages.title": "Page Tools",
   "right.pages.clear_all": "Clear All",
@@ -110,13 +110,13 @@
   "ui.privacy": "Privacy",
   "ui.privacy_policy": "Privacy Policy",
   "ui.settings": "Settings",
-  "plan.free": "Free",
-  "plan.pro": "Pro",
+  "plan.free": "Basic",
+  "plan.pro": "Advanced",
   
-  "pro.title": "Pro Features (Locked)",
-  "pro.title_locked": "Pro Features (Locked)",
-  "pro.title_unlocked": "Pro Features",
-  "pro.desc": "The following features are available with a Pro license.",
+  "pro.title": "Advanced Features",
+  "pro.title_locked": "Advanced Features",
+  "pro.title_unlocked": "Advanced Features",
+  "pro.desc": "Advanced tools for PDF conversion and protection.",
   "pro.buy_url": "https://buy.stripe.com/00wfZa46U4ITa5ybUffIs00",
   "pro.buy_link_text": "Buy Now ¥1,980",
   "pro.feature.flatten": "Flatten annotations/forms",
@@ -302,7 +302,7 @@
 
   "help.intro": "Edit PDFs entirely in your browser. No uploads.",
   "help.section.basic": "Basic Operations",
-  "help.section.pro": "Pro Features",
+  "help.section.pro": "Advanced Features",
   "help.basic.load": "Load",
   "help.basic.load_desc": "Add PDF files to start editing",
   "help.basic.reorder": "Reorder",

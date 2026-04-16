@@ -16,7 +16,7 @@
 
   "tab.edit": "編集",
   "tab.output": "出力",
-  "tab.pro": "Pro",
+  "tab.pro": "高度",
 
   "right.pages.title": "ページ操作",
   "right.pages.clear_all": "すべてクリア",
@@ -115,13 +115,13 @@
   "ui.privacy": "プライバシー",
   "ui.privacy_policy": "プライバシーポリシー",
   "ui.settings": "設定",
-  "plan.free": "Free",
-  "plan.pro": "Pro",
+  "plan.free": "基本機能",
+  "plan.pro": "高度な機能",
   
-  "pro.title": "Pro 機能 (ロック中)",
-  "pro.title_locked": "Pro 機能 (ロック中)",
-  "pro.title_unlocked": "Pro 機能",
-    "pro.desc": "下記の機能は、有料のPro機能としてご提供しております。",
+  "pro.title": "高度な機能",
+  "pro.title_locked": "高度な機能",
+  "pro.title_unlocked": "高度な機能",
+    "pro.desc": "PDF の変換・保護に関する高度な機能です。",
   "pro.buy_url": "https://buy.stripe.com/00wfZa46U4ITa5ybUffIs00",
   "pro.buy_link_text": "¥1,980で今すぐ購入",
   "pro.feature.flatten": "注釈/フォームのフラット化",
@@ -308,7 +308,7 @@
 
   "help.intro": "ブラウザだけでPDF編集。アップロード不要。",
   "help.section.basic": "基本操作",
-  "help.section.pro": "Pro機能",
+  "help.section.pro": "高度な機能",
   "help.basic.load": "読み込み",
   "help.basic.load_desc": "PDFファイルを追加して編集開始",
   "help.basic.reorder": "並べ替え",
