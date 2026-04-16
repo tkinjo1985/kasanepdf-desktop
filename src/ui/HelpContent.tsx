@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   Plus, GripVertical, RotateCw, Trash2, Scissors,
   Link as LinkIcon, Save, FileEdit, Package,
@@ -78,11 +79,14 @@ export function HelpContent() {
       </section>
 
       {/* Footer info */}
-      <div className="glass-light rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E8E0D4]/50">
-        <span>{t('ui.app_title')} {t('ui.version', { version: __APP_VERSION__ })}</span>
-        <a href={`mailto:${email}`} className="text-blue-400 hover:underline">
-          {t('contact.email', { email })}
-        </a>
+      <div className="glass-light rounded-lg p-3 flex flex-col items-center gap-2 text-xs text-[#E8E0D4]/50">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <span>{t('ui.app_title')} {t('ui.version', { version: __APP_VERSION__ })}</span>
+          <a href={`mailto:${email}`} className="text-blue-400 hover:underline">
+            {t('contact.email', { email })}
+          </a>
+        </div>
+        <Link to="/about" className="text-blue-400 hover:underline">{t('footer.about')}</Link>
       </div>
     </div>
   )

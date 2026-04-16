@@ -7,7 +7,7 @@ import { ThumbScheduler, calcPriority } from '../pdf/thumbScheduler'
 import { useTranslation } from 'react-i18next'
 import { useUiLayout } from '../state/uiLayout'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { Settings, HelpCircle } from 'lucide-react'
+import { HelpCircle } from 'lucide-react'
 
 function ThumbItem({ uid, pageNumber, pos, setsize, focusable }: { uid: string; pageNumber: number; pos: number; setsize: number; focusable: boolean }) {
   const selection = useStore(s => s.selection)
@@ -201,15 +201,6 @@ export function SidebarLeft() {
 
       {/* Mobile-only menu section */}
       <div className="lg:hidden mt-auto pt-4 border-t border-accent-700/20 space-y-2 text-sm">
-        <button
-          className="w-full px-3 py-2 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth text-left"
-          onClick={() => { closeAll(); openOverlay('settings') }}
-        >
-          <span className="flex items-center gap-1.5">
-            <Settings size={16} strokeWidth={1.5} />
-            {t('ui.settings')}
-          </span>
-        </button>
         <button
           className="w-full px-3 py-2 rounded-lg glass-light hover:bg-primary-600/60 border border-accent-700/20 text-[#E8E0D4] transition-smooth text-left"
           onClick={() => { closeAll(); openOverlay('help') }}

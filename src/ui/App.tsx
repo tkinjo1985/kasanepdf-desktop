@@ -13,7 +13,6 @@ import { ExportResultDialog } from './ExportResultDialog'
 import { ConfirmDialog } from './ConfirmDialog'
 import { PasswordDialog } from './PasswordDialog'
 import { useUiLayout } from '../state/uiLayout'
-import { SettingsOverlay } from './SettingsOverlay'
 import { Routes, Route } from 'react-router-dom'
 import { AboutPage } from './AboutPage'
 import { HelpPage } from './HelpPage'
@@ -58,7 +57,6 @@ export function App() {
           <PasswordDialog />
           <Toast />
           <HelpOverlay />
-          <SettingsOverlay />
         </div>
       } />
       <Route path="/about" element={<AboutPage />} />
