@@ -1,33 +1,26 @@
 # ストレージ/プライバシー
 
 ## 端末内処理
-- PDFの読み込み・編集・書き出しはブラウザ内で完結
-- サーバーへのアップロードは行わない
+- PDFの読み込み・編集・書き出しはすべて端末内（WebView2）で完結
+- サーバーへのアップロード・外部送信は一切行わない
+- ネットワーク通信は発生しない（アップデータ等を実装する場合は明示的に追加）
 
-## ブラウザストレージ
+## ストレージ
 ### localStorage
-- `entitlements@v1`: ライセンス/機能解放情報
-- `locale`: 言語選択
+- `locale`: 言語選択（`ja` / `en`）
 
-### IndexedDB
-- DB名 `kasanepdf@v1`
-- `thumbs` ストア: サムネイルの LRU キャッシュ
-- `kv` ストア: 設定値などの汎用保存（entitlements 同期）
+### IndexedDB (`kasanepdf@v1`)
+- `thumbs` ストア: サムネイルの LRU キャッシュ（最大400件、`ts` インデックスで古いものから削除）
+- `kv` ストア: 設定値などの汎用保存
 
-### sessionStorage
-- `__CACHE_CLEARED_ONCE__`: 初回アクセス時の SW キャッシュクリア制御
+### ファイルシステム
+- 書き出し先ユーザー指定のパスのみ。ユーザーが選んだファイルに対して Rust 側の `save_bytes_to_path` コマンドで書き込む
+- Tauri の capabilities (`src-tauri/capabilities/`) で許可された操作のみ実行可能
 
 ## 分析/計測
-- `src/analytics.ts` で GA を条件付きロード
-- 有効化条件:
-  - `VITE_ENABLE_ANALYTICS=true`
-  - `VITE_GA_ID` 設定
-- CSP 許可が必要（`script-src` と `connect-src`）
-
-## PWA/キャッシュ
-- `sw.js` によるキャッシュ運用
-- 更新時は `UpdateToast` で適用を促す
+- アプリ内では分析・計測を行わない（GA 等の組み込みなし）
 
 ## セキュリティ注意
-- ライセンス検証は Ed25519 署名の JWS を使用
-- 公開鍵は `src/utils/licenseVerify.ts` にハードコード（本番更新時は要差し替え）
+- CSP は `src-tauri/tauri.conf.json` で厳格に管理。外部スクリプト導入時は要調整
+- PDF.js worker/cmaps は `public/pdfjs/` に同梱。パスを変更しないこと
+- 暗号化PDFは `pdfLoader.ts` がパスワード入力を促すか、非対応エラーを返す
